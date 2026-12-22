@@ -1,0 +1,21 @@
+# 비밀 값
+.env
+# 실행 환경·만들어지는 파일
+.venv/
+__pycache__/
+demo/goyo_single.html
+rag_store/
+server/data/
+server/models/*.joblib
+*.safetensors
+# 공개하지 않는 자료: AI Hub 말뭉치와 그 문장이 든 결과, 작가님 원고, 책 데이터, 문서
+018.감성대화/
+emotion-eval/**/*.csv
+reading_shelf/
+시/
+소설/
+books_data/
+docs/
+_backup*/
+_incoming/
+rag_diag_out.json
