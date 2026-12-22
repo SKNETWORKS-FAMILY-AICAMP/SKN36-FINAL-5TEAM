@@ -1,0 +1,19 @@
+﻿drink_id,name,season,menu_role,shelf_id,is_sweet_pick,temp,cup_model,topping,topping_ko,liquid_color,caffeine,night_alt_id,sweetness,ingredients,mood_tags,keywords,description,sort_order,is_active,data_version
+spring_cherry_milk_tea,벚꽃 밀크티,봄,pairing,1,true,hot,cup_mug,cherry_petals,분홍 우유 거품 위 벚꽃잎 다섯 장,#F3C6CF,true,spring_chamomile_honey_latte,3,홍차|우유|벚꽃 시럽,분노|당황|불안|기쁨,달콤|달달|설렘|벚꽃,연분홍 거품에 벚꽃잎을 띄웠어요. 엉킨 생각이 봄바람에 조금씩 풀리길 바라요.,1,true,drinks-20261215
+spring_chamomile_honey_latte,캐모마일 꿀 라테,봄,pairing,2,false,hot,cup_mug,honey_swirl,우유 거품 위 꿀 두 바퀴,#F1D79A,false,,2,캐모마일|우유|꿀,불안,잠|새벽|불면,캐모마일에 꿀을 한 숟갈 풀었어요. 잠들기 전 마음을 느슨하게 해 줘요.,2,true,drinks-20261215
+spring_mugwort_latte,쑥 라테,봄,pairing,3,false,hot,cup_mug,mugwort_dust,연둣빛 거품 가운데 쑥 가루,#A9C08A,false,,2,쑥 가루|우유,상처|슬픔,지침|피곤,봄 들판의 쑥을 곱게 갈아 넣었어요. 지친 하루 끝에 천천히 드세요.,3,true,drinks-20261215
+spring_forest_green_tea,숲 향 녹차,봄,pairing,4,false,hot,cup_tea,tea_leaf,찻물에 띄운 찻잎 한 장,#B8C97A,true,spring_mugwort_latte,1,햇녹차,기쁨,산책|기쁨,햇잎을 우린 맑은 녹차예요. 좋은 기분을 숲 냄새와 함께 오래 머금어요.,4,true,drinks-20261215
+summer_green_tangerine_ade,청귤 에이드,여름,pairing,1,false,iced,cup_ice,tangerine_slice_bubbles,잔 가장자리 청귤 슬라이스와 탄산 기포,#C9DE6A,false,,2,청귤청|탄산수|얼음,분노|당황|불안,상쾌|답답,새콤한 청귤에 탄산을 더했어요. 머릿속이 한결 맑아질 거예요.,5,true,drinks-20261215
+summer_cold_brew_chamomile,냉침 캐모마일,여름,pairing,2,false,iced,cup_ice,chamomile_flower,얼음 위 캐모마일 꽃 한 송이,#F0D98A,false,,1,캐모마일|얼음,불안,잠|열대야,밤새 찬물에 우린 캐모마일이에요. 더운 밤에도 잠이 가까워지게요.,6,true,drinks-20261215
+summer_cold_brew_barley,보리 냉침차,여름,pairing,3,false,iced,cup_ice,basic_ice,토핑 없이 얼음과 빨대만,#C99A5E,false,,1,볶은 보리|얼음,상처|슬픔,지침|갈증,구수한 보리를 차게 우렸어요. 지친 몸에 물 한 잔처럼 편하게 스며요.,7,true,drinks-20261215
+summer_mint_iced_tea,민트 아이스티,여름,pairing,4,false,iced,cup_ice,mint_leaves,얼음 위 민트 잎 세 장,#A8DCC0,false,,1,페퍼민트|레몬|얼음,기쁨,시원|기쁨,페퍼민트를 차게 우려 레몬을 살짝 짰어요. 가벼운 기분 그대로 시원하게요.,8,true,drinks-20261215
+summer_patbingsu,팥빙수,여름,sweet,,true,iced,cup_bingsu,patbingsu_set,"통팥, 과일 칵테일, 인절미 떡, 연유, 체리 한 알",#FFFAF2,false,,3,얼음|통팥|연유|인절미|과일 칵테일,기쁨,달콤|달달|단 거|단것|빙수,"곱게 간 얼음에 통팥과 과일, 인절미를 올렸어요. 달콤한 게 당기는 날엔 이거예요.",9,true,drinks-20261215
+autumn_baked_apple_cinnamon_tea,구운 사과 시나몬티,가을,pairing,1,false,hot,cup_tea,apple_slice_cinnamon,잔에 걸친 구운 사과 조각과 시나몬 스틱,#D98B5A,false,,2,구운 사과|시나몬|과일차,분노|당황|불안,생각|정리,구운 사과와 시나몬을 함께 우렸어요. 생각이 많은 날 향부터 천천히 맡아 보세요.,10,true,drinks-20261215
+autumn_chamomile_honey_latte,캐모마일 꿀 라테,가을,pairing,2,false,hot,cup_mug,honey_swirl,우유 거품 위 꿀 두 바퀴,#F1D79A,false,,2,캐모마일|우유|꿀,불안,잠|새벽|불면,캐모마일에 꿀을 한 숟갈 풀었어요. 긴 가을밤에 마음을 느슨하게 해 줘요.,11,true,drinks-20261215
+autumn_roasted_sweet_potato_latte,군고구마 라테,가을,pairing,3,true,hot,cup_mug,sweet_potato_crumble,우유 거품 위 군고구마 조각,#D9A46A,false,,3,군고구마|우유,상처|슬픔|기쁨,달콤|달달|지침|고구마,군고구마를 곱게 으깨 우유에 풀었어요. 속이 든든해지면 마음도 조금 덜 지쳐요.,12,true,drinks-20261215
+autumn_yuja_black_tea,유자 홍차,가을,pairing,4,false,hot,cup_tea,yuja_slice,잔에 꽂은 유자 슬라이스,#D98A3A,true,autumn_baked_apple_cinnamon_tea,2,홍차|유자청,기쁨,산책|기쁨,홍차에 유자를 띄웠어요. 단풍길 걷는 기분을 한 모금 더 이어 가요.,13,true,drinks-20261215
+winter_yuja_tea,따뜻한 유자차,겨울,pairing,1,false,hot,cup_tea,yuja_peel,찻물에 뜬 유자 껍질채,#F2B33D,false,,2,유자청|뜨거운 물,분노|당황|불안,생각|감기,유자청을 뜨겁게 풀었어요. 차가운 머리를 따뜻하게 녹여 줄 거예요.,14,true,drinks-20261215
+winter_chamomile_honey_latte,캐모마일 꿀 라테,겨울,pairing,2,false,hot,cup_mug,honey_swirl,우유 거품 위 꿀 두 바퀴,#F1D79A,false,,2,캐모마일|우유|꿀,불안,잠|새벽|불면,"캐모마일에 꿀을 한 숟갈 풀었어요. 눈 오는 밤, 잠이 천천히 찾아오게요.",15,true,drinks-20261215
+winter_cinnamon_hot_chocolate,시나몬 핫초코,겨울,pairing,3,true,hot,cup_mug,whipped_marshmallow_cinnamon,"휘핑크림, 분홍 마시멜로 세 개, 시나몬 스틱",#7A4A32,true,winter_chamomile_honey_latte,3,코코아|우유|휘핑크림|마시멜로|시나몬,상처|슬픔|기쁨,달콤|달달|초코|지침,진한 코코아에 휘핑크림과 마시멜로를 얹었어요. 꽁꽁 언 마음이 녹을 만큼 달아요.,16,true,drinks-20261215
+winter_ginger_jujube_tea,생강 대추차,겨울,pairing,4,false,hot,cup_bowl,jujube_pine_nuts,대추 세 알과 잣 네 알,#A8553A,false,,2,생강|대추|잣|꿀,기쁨,추위|기쁨,생강과 대추를 오래 달였어요. 옹기 사발 가득 손까지 따뜻해져요.,17,true,drinks-20261215
+owner_earl_grey,얼그레이,사계절,owner,,false,hot,cup_mug,none,토핑 없음 (머그잔만),#B5733C,true,,1,얼그레이 홍차,,주인장|얼그레이,"주인장의 소설 속 한 잔이에요. ""한 잔의 얼 그레이처럼"" 천천히 음미해 보세요.",18,true,drinks-20261215

@@ -1,0 +1,724 @@
+{
+  "data_version": "drinks-20261215",
+  "source": "build_drinks.py (3D 시안 moodboard3d/index.html 계절 메뉴 기준)",
+  "requirements": [
+    "RF-3.1 음료 추천 (계절별 4종 이상)",
+    "RF-3.2 음료 서빙 연출 (잔·토핑 구분)",
+    "WBS 2.4"
+  ],
+  "shelves": {
+    "1": "맑은 생각",
+    "2": "잠 못 드는 밤",
+    "3": "지친 마음",
+    "4": "느린 걸음"
+  },
+  "shelf_moods": {
+    "1": [
+      "분노",
+      "당황",
+      "불안"
+    ],
+    "2": [
+      "불안"
+    ],
+    "3": [
+      "상처",
+      "슬픔"
+    ],
+    "4": [
+      "기쁨"
+    ]
+  },
+  "cups": {
+    "cup_mug": {
+      "ko": "머그잔",
+      "in_glb": true
+    },
+    "cup_tea": {
+      "ko": "유리 찻잔",
+      "in_glb": true
+    },
+    "cup_bowl": {
+      "ko": "옹기 사발",
+      "in_glb": true
+    },
+    "cup_ice": {
+      "ko": "아이스 유리잔(얼음·빨대)",
+      "in_glb": true
+    },
+    "cup_bingsu": {
+      "ko": "빙수 유리 볼(숟가락)",
+      "in_glb": false
+    }
+  },
+  "pick_rule": [
+    "달콤 요청(달콤·달달·단 거·빙수 등)이면 menu.<계절>.sweet",
+    "아니면 감정 → shelf_moods 로 서가 → menu.<계절>.by_shelf[서가]",
+    "밤이고 caffeine 이면 night_alt_id",
+    "AI 오류·한도 초과 때도 같은 규칙으로 고른다 (RF-1.9, RF-8.3)"
+  ],
+  "menu": {
+    "봄": {
+      "by_shelf": {
+        "1": "spring_cherry_milk_tea",
+        "2": "spring_chamomile_honey_latte",
+        "3": "spring_mugwort_latte",
+        "4": "spring_forest_green_tea"
+      },
+      "sweet": "spring_cherry_milk_tea",
+      "all": [
+        "spring_cherry_milk_tea",
+        "spring_chamomile_honey_latte",
+        "spring_mugwort_latte",
+        "spring_forest_green_tea"
+      ]
+    },
+    "여름": {
+      "by_shelf": {
+        "1": "summer_green_tangerine_ade",
+        "2": "summer_cold_brew_chamomile",
+        "3": "summer_cold_brew_barley",
+        "4": "summer_mint_iced_tea"
+      },
+      "sweet": "summer_patbingsu",
+      "all": [
+        "summer_green_tangerine_ade",
+        "summer_cold_brew_chamomile",
+        "summer_cold_brew_barley",
+        "summer_mint_iced_tea",
+        "summer_patbingsu"
+      ]
+    },
+    "가을": {
+      "by_shelf": {
+        "1": "autumn_baked_apple_cinnamon_tea",
+        "2": "autumn_chamomile_honey_latte",
+        "3": "autumn_roasted_sweet_potato_latte",
+        "4": "autumn_yuja_black_tea"
+      },
+      "sweet": "autumn_roasted_sweet_potato_latte",
+      "all": [
+        "autumn_baked_apple_cinnamon_tea",
+        "autumn_chamomile_honey_latte",
+        "autumn_roasted_sweet_potato_latte",
+        "autumn_yuja_black_tea"
+      ]
+    },
+    "겨울": {
+      "by_shelf": {
+        "1": "winter_yuja_tea",
+        "2": "winter_chamomile_honey_latte",
+        "3": "winter_cinnamon_hot_chocolate",
+        "4": "winter_ginger_jujube_tea"
+      },
+      "sweet": "winter_cinnamon_hot_chocolate",
+      "all": [
+        "winter_yuja_tea",
+        "winter_chamomile_honey_latte",
+        "winter_cinnamon_hot_chocolate",
+        "winter_ginger_jujube_tea"
+      ]
+    },
+    "owner": [
+      "owner_earl_grey"
+    ]
+  },
+  "drinks": [
+    {
+      "drink_id": "spring_cherry_milk_tea",
+      "name": "벚꽃 밀크티",
+      "season": "봄",
+      "menu_role": "pairing",
+      "shelf_id": 1,
+      "is_sweet_pick": true,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "cherry_petals",
+      "topping_ko": "분홍 우유 거품 위 벚꽃잎 다섯 장",
+      "liquid_color": "#F3C6CF",
+      "caffeine": true,
+      "night_alt_id": "spring_chamomile_honey_latte",
+      "sweetness": 3,
+      "ingredients": [
+        "홍차",
+        "우유",
+        "벚꽃 시럽"
+      ],
+      "mood_tags": [
+        "분노",
+        "당황",
+        "불안",
+        "기쁨"
+      ],
+      "keywords": [
+        "달콤",
+        "달달",
+        "설렘",
+        "벚꽃"
+      ],
+      "description": "연분홍 거품에 벚꽃잎을 띄웠어요. 엉킨 생각이 봄바람에 조금씩 풀리길 바라요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 1
+    },
+    {
+      "drink_id": "spring_chamomile_honey_latte",
+      "name": "캐모마일 꿀 라테",
+      "season": "봄",
+      "menu_role": "pairing",
+      "shelf_id": 2,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "honey_swirl",
+      "topping_ko": "우유 거품 위 꿀 두 바퀴",
+      "liquid_color": "#F1D79A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "캐모마일",
+        "우유",
+        "꿀"
+      ],
+      "mood_tags": [
+        "불안"
+      ],
+      "keywords": [
+        "잠",
+        "새벽",
+        "불면"
+      ],
+      "description": "캐모마일에 꿀을 한 숟갈 풀었어요. 잠들기 전 마음을 느슨하게 해 줘요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 2
+    },
+    {
+      "drink_id": "spring_mugwort_latte",
+      "name": "쑥 라테",
+      "season": "봄",
+      "menu_role": "pairing",
+      "shelf_id": 3,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "mugwort_dust",
+      "topping_ko": "연둣빛 거품 가운데 쑥 가루",
+      "liquid_color": "#A9C08A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "쑥 가루",
+        "우유"
+      ],
+      "mood_tags": [
+        "상처",
+        "슬픔"
+      ],
+      "keywords": [
+        "지침",
+        "피곤"
+      ],
+      "description": "봄 들판의 쑥을 곱게 갈아 넣었어요. 지친 하루 끝에 천천히 드세요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 3
+    },
+    {
+      "drink_id": "spring_forest_green_tea",
+      "name": "숲 향 녹차",
+      "season": "봄",
+      "menu_role": "pairing",
+      "shelf_id": 4,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_tea",
+      "topping": "tea_leaf",
+      "topping_ko": "찻물에 띄운 찻잎 한 장",
+      "liquid_color": "#B8C97A",
+      "caffeine": true,
+      "night_alt_id": "spring_mugwort_latte",
+      "sweetness": 1,
+      "ingredients": [
+        "햇녹차"
+      ],
+      "mood_tags": [
+        "기쁨"
+      ],
+      "keywords": [
+        "산책",
+        "기쁨"
+      ],
+      "description": "햇잎을 우린 맑은 녹차예요. 좋은 기분을 숲 냄새와 함께 오래 머금어요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 4
+    },
+    {
+      "drink_id": "summer_green_tangerine_ade",
+      "name": "청귤 에이드",
+      "season": "여름",
+      "menu_role": "pairing",
+      "shelf_id": 1,
+      "is_sweet_pick": false,
+      "temp": "iced",
+      "cup_model": "cup_ice",
+      "topping": "tangerine_slice_bubbles",
+      "topping_ko": "잔 가장자리 청귤 슬라이스와 탄산 기포",
+      "liquid_color": "#C9DE6A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "청귤청",
+        "탄산수",
+        "얼음"
+      ],
+      "mood_tags": [
+        "분노",
+        "당황",
+        "불안"
+      ],
+      "keywords": [
+        "상쾌",
+        "답답"
+      ],
+      "description": "새콤한 청귤에 탄산을 더했어요. 머릿속이 한결 맑아질 거예요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 5
+    },
+    {
+      "drink_id": "summer_cold_brew_chamomile",
+      "name": "냉침 캐모마일",
+      "season": "여름",
+      "menu_role": "pairing",
+      "shelf_id": 2,
+      "is_sweet_pick": false,
+      "temp": "iced",
+      "cup_model": "cup_ice",
+      "topping": "chamomile_flower",
+      "topping_ko": "얼음 위 캐모마일 꽃 한 송이",
+      "liquid_color": "#F0D98A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 1,
+      "ingredients": [
+        "캐모마일",
+        "얼음"
+      ],
+      "mood_tags": [
+        "불안"
+      ],
+      "keywords": [
+        "잠",
+        "열대야"
+      ],
+      "description": "밤새 찬물에 우린 캐모마일이에요. 더운 밤에도 잠이 가까워지게요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 6
+    },
+    {
+      "drink_id": "summer_cold_brew_barley",
+      "name": "보리 냉침차",
+      "season": "여름",
+      "menu_role": "pairing",
+      "shelf_id": 3,
+      "is_sweet_pick": false,
+      "temp": "iced",
+      "cup_model": "cup_ice",
+      "topping": "basic_ice",
+      "topping_ko": "토핑 없이 얼음과 빨대만",
+      "liquid_color": "#C99A5E",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 1,
+      "ingredients": [
+        "볶은 보리",
+        "얼음"
+      ],
+      "mood_tags": [
+        "상처",
+        "슬픔"
+      ],
+      "keywords": [
+        "지침",
+        "갈증"
+      ],
+      "description": "구수한 보리를 차게 우렸어요. 지친 몸에 물 한 잔처럼 편하게 스며요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 7
+    },
+    {
+      "drink_id": "summer_mint_iced_tea",
+      "name": "민트 아이스티",
+      "season": "여름",
+      "menu_role": "pairing",
+      "shelf_id": 4,
+      "is_sweet_pick": false,
+      "temp": "iced",
+      "cup_model": "cup_ice",
+      "topping": "mint_leaves",
+      "topping_ko": "얼음 위 민트 잎 세 장",
+      "liquid_color": "#A8DCC0",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 1,
+      "ingredients": [
+        "페퍼민트",
+        "레몬",
+        "얼음"
+      ],
+      "mood_tags": [
+        "기쁨"
+      ],
+      "keywords": [
+        "시원",
+        "기쁨"
+      ],
+      "description": "페퍼민트를 차게 우려 레몬을 살짝 짰어요. 가벼운 기분 그대로 시원하게요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 8
+    },
+    {
+      "drink_id": "summer_patbingsu",
+      "name": "팥빙수",
+      "season": "여름",
+      "menu_role": "sweet",
+      "shelf_id": null,
+      "is_sweet_pick": true,
+      "temp": "iced",
+      "cup_model": "cup_bingsu",
+      "topping": "patbingsu_set",
+      "topping_ko": "통팥, 과일 칵테일, 인절미 떡, 연유, 체리 한 알",
+      "liquid_color": "#FFFAF2",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 3,
+      "ingredients": [
+        "얼음",
+        "통팥",
+        "연유",
+        "인절미",
+        "과일 칵테일"
+      ],
+      "mood_tags": [
+        "기쁨"
+      ],
+      "keywords": [
+        "달콤",
+        "달달",
+        "단 거",
+        "단것",
+        "빙수"
+      ],
+      "description": "곱게 간 얼음에 통팥과 과일, 인절미를 올렸어요. 달콤한 게 당기는 날엔 이거예요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 9
+    },
+    {
+      "drink_id": "autumn_baked_apple_cinnamon_tea",
+      "name": "구운 사과 시나몬티",
+      "season": "가을",
+      "menu_role": "pairing",
+      "shelf_id": 1,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_tea",
+      "topping": "apple_slice_cinnamon",
+      "topping_ko": "잔에 걸친 구운 사과 조각과 시나몬 스틱",
+      "liquid_color": "#D98B5A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "구운 사과",
+        "시나몬",
+        "과일차"
+      ],
+      "mood_tags": [
+        "분노",
+        "당황",
+        "불안"
+      ],
+      "keywords": [
+        "생각",
+        "정리"
+      ],
+      "description": "구운 사과와 시나몬을 함께 우렸어요. 생각이 많은 날 향부터 천천히 맡아 보세요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 10
+    },
+    {
+      "drink_id": "autumn_chamomile_honey_latte",
+      "name": "캐모마일 꿀 라테",
+      "season": "가을",
+      "menu_role": "pairing",
+      "shelf_id": 2,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "honey_swirl",
+      "topping_ko": "우유 거품 위 꿀 두 바퀴",
+      "liquid_color": "#F1D79A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "캐모마일",
+        "우유",
+        "꿀"
+      ],
+      "mood_tags": [
+        "불안"
+      ],
+      "keywords": [
+        "잠",
+        "새벽",
+        "불면"
+      ],
+      "description": "캐모마일에 꿀을 한 숟갈 풀었어요. 긴 가을밤에 마음을 느슨하게 해 줘요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 11
+    },
+    {
+      "drink_id": "autumn_roasted_sweet_potato_latte",
+      "name": "군고구마 라테",
+      "season": "가을",
+      "menu_role": "pairing",
+      "shelf_id": 3,
+      "is_sweet_pick": true,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "sweet_potato_crumble",
+      "topping_ko": "우유 거품 위 군고구마 조각",
+      "liquid_color": "#D9A46A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 3,
+      "ingredients": [
+        "군고구마",
+        "우유"
+      ],
+      "mood_tags": [
+        "상처",
+        "슬픔",
+        "기쁨"
+      ],
+      "keywords": [
+        "달콤",
+        "달달",
+        "지침",
+        "고구마"
+      ],
+      "description": "군고구마를 곱게 으깨 우유에 풀었어요. 속이 든든해지면 마음도 조금 덜 지쳐요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 12
+    },
+    {
+      "drink_id": "autumn_yuja_black_tea",
+      "name": "유자 홍차",
+      "season": "가을",
+      "menu_role": "pairing",
+      "shelf_id": 4,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_tea",
+      "topping": "yuja_slice",
+      "topping_ko": "잔에 꽂은 유자 슬라이스",
+      "liquid_color": "#D98A3A",
+      "caffeine": true,
+      "night_alt_id": "autumn_baked_apple_cinnamon_tea",
+      "sweetness": 2,
+      "ingredients": [
+        "홍차",
+        "유자청"
+      ],
+      "mood_tags": [
+        "기쁨"
+      ],
+      "keywords": [
+        "산책",
+        "기쁨"
+      ],
+      "description": "홍차에 유자를 띄웠어요. 단풍길 걷는 기분을 한 모금 더 이어 가요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 13
+    },
+    {
+      "drink_id": "winter_yuja_tea",
+      "name": "따뜻한 유자차",
+      "season": "겨울",
+      "menu_role": "pairing",
+      "shelf_id": 1,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_tea",
+      "topping": "yuja_peel",
+      "topping_ko": "찻물에 뜬 유자 껍질채",
+      "liquid_color": "#F2B33D",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "유자청",
+        "뜨거운 물"
+      ],
+      "mood_tags": [
+        "분노",
+        "당황",
+        "불안"
+      ],
+      "keywords": [
+        "생각",
+        "감기"
+      ],
+      "description": "유자청을 뜨겁게 풀었어요. 차가운 머리를 따뜻하게 녹여 줄 거예요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 14
+    },
+    {
+      "drink_id": "winter_chamomile_honey_latte",
+      "name": "캐모마일 꿀 라테",
+      "season": "겨울",
+      "menu_role": "pairing",
+      "shelf_id": 2,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "honey_swirl",
+      "topping_ko": "우유 거품 위 꿀 두 바퀴",
+      "liquid_color": "#F1D79A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "캐모마일",
+        "우유",
+        "꿀"
+      ],
+      "mood_tags": [
+        "불안"
+      ],
+      "keywords": [
+        "잠",
+        "새벽",
+        "불면"
+      ],
+      "description": "캐모마일에 꿀을 한 숟갈 풀었어요. 눈 오는 밤, 잠이 천천히 찾아오게요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 15
+    },
+    {
+      "drink_id": "winter_cinnamon_hot_chocolate",
+      "name": "시나몬 핫초코",
+      "season": "겨울",
+      "menu_role": "pairing",
+      "shelf_id": 3,
+      "is_sweet_pick": true,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "whipped_marshmallow_cinnamon",
+      "topping_ko": "휘핑크림, 분홍 마시멜로 세 개, 시나몬 스틱",
+      "liquid_color": "#7A4A32",
+      "caffeine": true,
+      "night_alt_id": "winter_chamomile_honey_latte",
+      "sweetness": 3,
+      "ingredients": [
+        "코코아",
+        "우유",
+        "휘핑크림",
+        "마시멜로",
+        "시나몬"
+      ],
+      "mood_tags": [
+        "상처",
+        "슬픔",
+        "기쁨"
+      ],
+      "keywords": [
+        "달콤",
+        "달달",
+        "초코",
+        "지침"
+      ],
+      "description": "진한 코코아에 휘핑크림과 마시멜로를 얹었어요. 꽁꽁 언 마음이 녹을 만큼 달아요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 16
+    },
+    {
+      "drink_id": "winter_ginger_jujube_tea",
+      "name": "생강 대추차",
+      "season": "겨울",
+      "menu_role": "pairing",
+      "shelf_id": 4,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_bowl",
+      "topping": "jujube_pine_nuts",
+      "topping_ko": "대추 세 알과 잣 네 알",
+      "liquid_color": "#A8553A",
+      "caffeine": false,
+      "night_alt_id": null,
+      "sweetness": 2,
+      "ingredients": [
+        "생강",
+        "대추",
+        "잣",
+        "꿀"
+      ],
+      "mood_tags": [
+        "기쁨"
+      ],
+      "keywords": [
+        "추위",
+        "기쁨"
+      ],
+      "description": "생강과 대추를 오래 달였어요. 옹기 사발 가득 손까지 따뜻해져요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 17
+    },
+    {
+      "drink_id": "owner_earl_grey",
+      "name": "얼그레이",
+      "season": "사계절",
+      "menu_role": "owner",
+      "shelf_id": null,
+      "is_sweet_pick": false,
+      "temp": "hot",
+      "cup_model": "cup_mug",
+      "topping": "none",
+      "topping_ko": "토핑 없음 (머그잔만)",
+      "liquid_color": "#B5733C",
+      "caffeine": true,
+      "night_alt_id": null,
+      "sweetness": 1,
+      "ingredients": [
+        "얼그레이 홍차"
+      ],
+      "mood_tags": [],
+      "keywords": [
+        "주인장",
+        "얼그레이"
+      ],
+      "description": "주인장의 소설 속 한 잔이에요. \"한 잔의 얼 그레이처럼\" 천천히 음미해 보세요.",
+      "is_active": true,
+      "data_version": "drinks-20261215",
+      "sort_order": 18
+    }
+  ]
+}
