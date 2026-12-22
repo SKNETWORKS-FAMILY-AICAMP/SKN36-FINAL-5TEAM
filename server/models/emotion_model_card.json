@@ -1,0 +1,44 @@
+{
+  "model": "TF-IDF(char1-4 + word1-2) + LogisticRegression",
+  "C": 0.5,
+  "labels": [
+    "기쁨",
+    "당황",
+    "분노",
+    "불안",
+    "상처",
+    "슬픔"
+  ],
+  "trained_at": "2026-12-22",
+  "scikit_learn": "1.10.0",
+  "train": "감성대화 정제본 train 46,462 대화 (전체 + 첫 발화)",
+  "test": {
+    "full": {
+      "accuracy": 0.738,
+      "macro_f1": 0.7321
+    },
+    "first": {
+      "accuracy": 0.7078,
+      "macro_f1": 0.7024
+    }
+  },
+  "valid_first_threshold": {
+    "0.35": {
+      "below_ratio": 0.299,
+      "accuracy_above": 0.652
+    },
+    "0.4": {
+      "below_ratio": 0.393,
+      "accuracy_above": 0.697
+    },
+    "0.45": {
+      "below_ratio": 0.474,
+      "accuracy_above": 0.736
+    },
+    "0.5": {
+      "below_ratio": 0.539,
+      "accuracy_above": 0.768
+    }
+  },
+  "source_notice": "이 서비스는 AI 허브(한국지능정보사회진흥원)의 「감성 대화 말뭉치」 데이터를 활용했습니다"
+}
