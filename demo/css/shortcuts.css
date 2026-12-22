@@ -48,6 +48,9 @@
  .bar #a-lb{flex:0 0 86px;height:86px;min-height:0;margin:-30px 4px 0;border-radius:50%;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
  .bar #a-lb svg.i{stroke:#3d2f27;width:28px;height:28px}.bar .ld{display:none}.bar .lm{display:inline}
  .chat{left:0;right:0;bottom:0;width:auto;max-height:66vh;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ /* 휴대폰: 대화창이 열려 있으면 책·구절 카드를 그 위쪽에 둔다 (예전에는 대화창 뒤에 가려졌다) */
+ .chat:has(~.bcard.on){max-height:56vh}.chat.on~.bcard{top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-8px);max-height:calc(44vh - 24px);overflow:auto;padding-bottom:0}.chat.on~.bcard.on{transform:translate(-50%,0)}
+ .chat.on~.bcard .ft{position:sticky;bottom:0;margin:0 -20px;padding:6px 20px 12px;background:rgba(255,251,242,.97)}
  .chat .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat .chips button{min-height:48px}
  .card{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px)}
  .gsheet .sp{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:88%;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
