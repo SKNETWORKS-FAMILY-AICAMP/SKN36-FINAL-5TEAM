@@ -264,9 +264,30 @@ class LibrarianTests(TestCase):
 
     def test_search_failure_still_recommends(self, books, quotes, _):
         books.side_effect = quotes.side_effect = RuntimeError
-        r = self.post({"chip": "tired"}).json()
+        with patch.object(quote, "early", return_value={3: [{**QUOTES[0], "id": "early"}]}):
+            r = self.post({"chip": "tired"}).json()
+            self.assertEqual((bool(r["book"]["title"]), r["quote"]["id"]), (True, "early"))
+        with patch.object(quote, "early", side_effect=OSError):  # 작품 파일이 없어도 책은 권한다
+            r = self.post({"chip": "tired"}).json()
         self.assertTrue(r["book"]["title"])
         self.assertIsNone(r["quote"])
+
+    def test_answers_at_once_while_warming(self, books, quotes, _):
+        """서버를 막 켰을 때: 검색을 기다리지 않고 구절까지 답한다. 위기에는 평소처럼 검색하고, 이 구절을 쓰지 않는다."""
+        books.side_effect = quotes.side_effect = RuntimeError
+        library.warming.set()
+        self.addCleanup(library.warming.clear)
+        with patch.object(quote, "early", return_value={i: [{**QUOTES[0], "id": "early"}] for i in rules.SHELVES}), \
+                patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.")) as ask:
+            for data in ({"chip": "think"}, {"chip": "sleep"}, {"chip": "tired"}, {"chip": "owner"}, {"message": LONG}):
+                self.assertEqual(self.post(data).json()["quote"]["id"], "early")
+            books.assert_not_called()
+            quotes.assert_not_called()
+            ask.return_value = llm_says("많이 힘드셨겠어요. 109에 이야기해 보세요.")
+            r = self.post({"message": "더는 살고 싶지 않아"}).json()
+        self.assertEqual((r["crisis_level"], r["quote"]), (2, None))
+        books.assert_called()
+        quotes.assert_called()
 
     def test_quote_is_always_there(self, books, quotes, _):
         near = [{**QUOTES[0], "id": "far", "fit": 0.1}, {**QUOTES[0], "id": "near", "fit": 0.9}]
