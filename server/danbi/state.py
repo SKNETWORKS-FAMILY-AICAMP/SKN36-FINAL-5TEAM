@@ -47,6 +47,11 @@ def trace(agent, t0, status="ok", **detail):
     return [{"agent": agent, "status": status, "ms": round((time.perf_counter() - t0) * 1000), **detail}]
 
 
+def skipped(agent):
+    """모델을 올리는 중이라 검색을 건너뛴 기록."""
+    return trace(agent, time.perf_counter(), "warming")
+
+
 def within(agent, pick, *args):
     """제한 시간 안에 골라 온다. 늦거나 실패하면 빈 목록을 돌려주고 기다리지 않는다."""
     t = time.perf_counter()

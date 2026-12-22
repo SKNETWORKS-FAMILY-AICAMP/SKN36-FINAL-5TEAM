@@ -9,9 +9,9 @@ import numpy as np
 from django.conf import settings
 
 from .. import rules
-from ..library import WEATHER_WORDS, reading_shelf
+from ..library import WEATHER_WORDS, not_ready, reading_shelf
 from ..passages import excerpts
-from ..state import State, within
+from ..state import State, skipped, within
 
 COVERS = settings.GOYO_DATA_DIR / "reading_shelf" / "covers.json"  # 작품별로 확인한 책과 표지, 필명을 쓰는 작가의 이름. 없으면 표지 없이 보여 준다
 WEATHER_ASK = {"rain": "비 오는 날 빗소리", "snow": "눈 내리는 겨울날"}
@@ -97,9 +97,44 @@ def prepare():
         _ready[shelf] = [_quote(h, ex[0][0]) for h in hits if not h.content_warnings and (ex := excerpts(h))]
 
 
-def spare(shelf, seen=()):
-    """미리 골라 둔 구절 하나. 되도록 아직 보여 주지 않은 것으로."""
+# 모델 없이 고를 때 보는 작품 분위기 (reading_shelf/_work_info.json의 moods)
+EARLY_MOODS = {
+    rules.CLEAR: {"성찰", "고요", "산사", "바람", "길", "하늘", "산책", "다짐"},
+    rules.SLEEP: {"밤", "별", "달", "달밤", "고요", "잠 못 드는 밤"},
+    rules.TIRED: {"위로", "희망", "다시 시작", "따뜻함", "감사"},
+    rules.SLOW: {"설렘", "봄", "꽃", "일상", "산책", "웃음"},
+}
+HEAVY_MOODS = {"이별", "상실", "비극", "애도", "체념", "슬픔", "무기력"}
+
+
+@lru_cache(maxsize=1)
+def early():
+    """서버를 막 켰거나 모델을 올리지 못했을 때 쓸 구절. 작품에 적어 둔 분위기만 보고 고르므로 모델이 없어도 바로 된다."""
+    from rag.reading_shelf import load_work_info
+    info, out = load_work_info(), {shelf: [] for shelf in rules.SHELVES}
+    for title, rows in works().items():
+        moods = set(info.get(title, {}).get("moods", []))
+        if rows[0]["author"] == "이란":
+            shelves, most, words = [rules.OWNER], 12, re.compile("사랑이란|사랑은|영혼|인간은")
+        elif len(rows) <= 3 and not moods & HEAVY_MOODS:  # 소설은 앞뒤를 모르고 첫 문장만 보면 어색해서 짧은 작품만
+            shelves, most, words = [shelf for shelf, want in EARLY_MOODS.items() if want & moods], 1, re.compile("")
+        else:
+            continue
+        calm = [SimpleNamespace(**{"section": "", **r}) for r in rows if r["calm_ok"] and not r["content_warnings"]]
+        found = [_quote(h, ex[0]) for h in calm if (ex := [raw for raw, _ in excerpts(h) if words.search(raw)])][:most]
+        for shelf in shelves:
+            out[shelf] += found
+    return out
+
+
+def spare(shelf, seen=(), crisis=0):
+    """미리 골라 둔 구절 하나. 되도록 아직 보여 주지 않은 것으로. 위기 신호에는 분위기만 보고 고른 구절을 쓰지 않는다."""
     rows = _ready.get(shelf, [])
+    if not rows and not crisis:
+        try:
+            rows = early()[shelf]
+        except Exception:
+            rows = []
     return [random.choice([q for q in rows if q["id"] not in seen] or rows)] if rows else []
 
 
@@ -136,8 +171,11 @@ def work_quote(title, seen=()):
 def run(s: State):
     """읽는 서가에서 구절을 고른다. 늦거나 못 찾으면 그 서가에 미리 골라 둔 구절을 쓴다."""
     shelf, seen = s["feel"]["shelf"], s["visit"].get("quote_ids", [])
-    quotes, steps = within("quote", pick, s["query"], shelf, seen, s["crisis"], CHOICES, s["weather"])
+    if not_ready(s["crisis"]):
+        quotes, steps = [], skipped("quote")
+    else:
+        quotes, steps = within("quote", pick, s["query"], shelf, seen, s["crisis"], CHOICES, s["weather"])
     if not quotes:
-        quotes = spare(shelf, seen)
+        quotes = spare(shelf, seen, s["crisis"])
         steps[0]["spare"] = len(quotes)
     return {"quotes": quotes, "trace": steps}

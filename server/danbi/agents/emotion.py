@@ -6,6 +6,7 @@ import joblib
 from django.conf import settings
 
 from .. import rules
+from ..library import warming
 from ..state import State, trace
 from . import quote
 
@@ -26,8 +27,10 @@ def classify(text):
 def read(text, crisis):
     """문장 → 감정과 서가. source: crisis / keyword / model / default"""
     try:
+        if warming.is_set() and not _model.cache_info().currsize:  # 막 켜서 모델이 아직 안 올라왔으면 기다리지 않는다. 위기 신호의 서가는 감정과 상관없이 정해진다
+            raise LookupError("warming")
         label, conf = classify(text)
-    except Exception:  # 모델 파일이 없거나 깨져도 단어 규칙으로 이어 간다
+    except Exception:  # 모델이 아직 없거나, 파일이 없거나 깨져도 단어 규칙으로 이어 간다
         label, conf = None, 0.0
     out = {"label": label, "confidence": conf, "ask_again": False}
     if crisis:

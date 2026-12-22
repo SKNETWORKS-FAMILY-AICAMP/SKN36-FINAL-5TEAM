@@ -6,8 +6,8 @@ import numpy as np
 from django.conf import settings
 
 from .. import rules
-from ..library import WEATHER_WORDS, books, reading_shelf
-from ..state import State, within
+from ..library import WEATHER_WORDS, books, not_ready, reading_shelf
+from ..state import State, skipped, within
 
 INDEX = settings.BASE_DIR / "data" / "book_index.npz"
 MOOD = {
@@ -89,6 +89,8 @@ def run(s: State):
     shelf_id, seen = s["feel"]["shelf"], s["visit"].get("book_ids", [])
     if shelf_id == rules.OWNER:
         return {"books": [OWNER_BOOK]}
+    if not_ready(s["crisis"]):
+        return {"books": popular(shelf_id, seen), "trace": skipped("books")}
     found, steps = within("books", pick, s["query"], shelf_id, s["feel"]["label"], s["season"], s["night"],
                            s["weather"], seen, s["crisis"], 6)
     return {"books": found or popular(shelf_id, seen, s["crisis"]), "trace": steps}

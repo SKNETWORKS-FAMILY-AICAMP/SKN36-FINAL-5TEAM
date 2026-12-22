@@ -13,6 +13,7 @@ WEATHER_WORDS = {
     "snow": re.compile(r"눈송이|함박눈|첫눈|싸락눈|눈꽃|눈발|눈보라|눈길을 걷|(흰|하얀) 눈(이|을|은|의|밭)|(?<![가-힣])눈(이|은)? ?(내리|내린|쌓|펑펑)|겨울(밤|날| 시골| 숲| 산)|(한|의) 겨울(?!호)"),
 }
 _lock = threading.Lock()
+warming = threading.Event()  # 서버를 켜고 모델을 올리는 동안만 켜져 있다
 
 
 @lru_cache(maxsize=1)
@@ -36,9 +37,18 @@ def reading_shelf():
 
 def warm_up():
     """서버가 켜질 때 모델을 미리 올린다."""
-    from .agents import books as book_agent, emotion, quote
-    from .rules import SLOW
-    emotion._model()
-    book_agent.book_vectors()
-    quote.pick("따뜻한 차 한 잔", SLOW)
-    quote.prepare()
+    warming.set()
+    try:
+        from .agents import books as book_agent, emotion, quote
+        from .rules import SLOW
+        emotion._model()
+        book_agent.book_vectors()
+        quote.pick("따뜻한 차 한 잔", SLOW)
+        quote.prepare()
+    finally:
+        warming.clear()
+
+
+def not_ready(crisis):
+    """아직 모델을 올리는 중인지. 이때는 검색을 기다리지 않고 미리 정한 책과 구절로 바로 답한다. 위기 신호에는 평소처럼 기다린다."""
+    return warming.is_set() and not crisis

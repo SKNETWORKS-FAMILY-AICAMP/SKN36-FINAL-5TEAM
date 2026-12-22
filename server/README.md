@@ -65,7 +65,7 @@ flowchart LR
 | `agents/emotion.py` | ② 감정 분류 (TF-IDF + 로지스틱 회귀) → 서가 | 단어 규칙 |
 | `agents/books.py` | ③ 책 검색과 다시 줄 세우기 | 그 서가에서 대출이 많은 책 |
 | `agents/drink.py` | ④ 계절 음료 | 카페인 없는 기본 음료 |
-| `agents/quote.py` | ⑤ 읽는 서가의 구절 | 서가마다 미리 골라 둔 구절 |
+| `agents/quote.py` | ⑤ 읽는 서가의 구절 | 서가마다 미리 골라 둔 구절. 서버를 막 켰을 때는 작품 분위기로 고른 구절 |
 | `agents/danbi.py` | ⑥ Claude가 고르고 쓰는 단비의 말 | 미리 쓴 대사 |
 | `state.py` | 공통 상태, 시간 제한, 기록 | |
 | `llm.py` | Claude 호출 창구 하나. 모델은 `.env`의 `LLM_MODEL`로 바꿈 | |
