@@ -1,0 +1,44 @@
+/* 글자, 위쪽과 아래쪽 버튼 */
+/* VOICE calm and restorative: a slow walk through an arboretum that ends at a glasshouse book cafe
+   IDEA a forest trail with reading stations, each a mood and a passage, like a book you walk through page by page
+   PICTURE full-screen low-poly forest: winding trail, tall mixed trees, light shafts and mist, a stream with an arched bridge, nooks, glasshouse at the end
+   COLOUR soft greens and mist cream, sky blue, butter light, apricot and oak accents; UI in warm translucent glass
+   TYPE Gowun Batang (signs, passages) + Gowun Dodum (UI)
+   LAYOUT scene fills the screen; trail pill and progress top-left, sound/time top-right, station card top-centre, action bar bottom */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#e6ecd6;font:15px/1.5 "Gowun Dodum",system-ui,sans-serif;color:#fff}
+#app{position:fixed;inset:0}
+#app canvas{display:block;touch-action:none;cursor:grab}
+.glass{background:rgba(52,46,36,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);color:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f8e3a3;outline-offset:2px}
+.tl{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;align-items:flex-start;z-index:5}
+.room{display:flex;align-items:center;gap:6px;border-radius:999px;padding:4px 16px 4px 6px;min-height:48px}
+.room button{width:40px;height:40px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center}
+.room button:hover,.room a.ex:hover{background:rgba(255,255,255,.14)}
+.room a.ex{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.room b{font-size:17px;margin-left:4px}.room span{opacity:.8;font-size:14px}
+.prog{display:flex;gap:6px;align-items:center;border-radius:999px;padding:8px 14px;font-size:13px}
+.prog i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8)}
+.prog .sg{display:flex;align-items:center;gap:6px}.prog .sg+.sg{margin-left:2px;padding-left:8px;border-left:1px solid rgba(255,255,255,.28)}
+.prog .si{border:0;background:transparent;width:28px;height:28px;margin:-4px -2px;padding:0;border-radius:50%;display:grid;place-items:center}.prog .si svg{width:17px;height:17px}.prog .si:hover,.prog .si.on{background:rgba(255,255,255,.22)}
+@media(max-width:600px){.prog .sg:not(.open) .pd{display:none}.prog .sg+.sg{padding-left:6px}.tl #prog{order:3}.tl .row2{order:2}}
+.prog .pd{border:0;background:transparent;padding:6px;margin:-6px -3px;border-radius:50%;display:grid;place-items:center}.prog .pd:hover i{background:rgba(255,255,255,.45)}.prog .pd:hover i.on{background:#f8e3a3}
+.prog i.on{background:#f8e3a3;border-color:#f8e3a3}
+.sm{font-size:13px;border-radius:999px;padding:6px 12px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.22);min-height:32px}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.tr{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
+.pills{display:flex;gap:4px;border-radius:999px;padding:4px}
+.pills button{width:40px;height:40px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center}
+.pills button[hidden]{display:none}
+.pills button:hover,.pills button[aria-pressed=true]{background:rgba(255,255,255,.18)}
+.seasons button{width:auto;min-width:44px;padding:0 12px;border-radius:999px;font-size:14px}
+.seasons button[aria-pressed=true]{background:rgba(255,255,255,.3);font-weight:700}
+.me-dot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2cf,#f4b896)}
+.pill{border-radius:999px;padding:0 18px;min-height:44px}
+.bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;border-radius:24px;padding:6px;z-index:5;max-width:calc(100% - 24px)}
+.bar button{border:0;background:transparent;border-radius:18px;min-width:84px;min-height:64px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:1.2}
+.bar button:hover,.bar button[aria-pressed=true]{background:rgba(255,255,255,.18)}
+.bar svg{width:24px;height:24px}
+svg.i{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
