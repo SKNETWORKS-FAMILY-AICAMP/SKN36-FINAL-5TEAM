@@ -1,0 +1,68 @@
+// 날씨: 비, 눈, 젖은 길, 우산, 오늘 서울 날씨
+// ---- weather: today's weather in Seoul (Open-Meteo, no key, no location prompt); on any failure the forest stays clear. #rain / #snow / #cloudy in the address (or ?weather=rain where query strings reach the page) forces it for demos; R cycles it
+const WXK=['clear','cloudy','rain','snow'],WXL={cloudy:'흐림',rain:'비',snow:'눈'};
+const wxPick=()=>{let h=location.hash.slice(1).split('-').find(x=>WXK.includes(x));if(!h)try{const q=new URLSearchParams(location.search).get('weather');if(WXK.includes(q))h=q}catch(e){}return h||null};
+let wxForced=wxPick();
+const LOWSPEC=/lite/.test(location.hash+location.search)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||matchMedia('(pointer: coarse)').matches||innerWidth<768;
+const WT={dark:0,wet:0,rain:0,snow:0},WN={dark:0,wet:0,rain:0,snow:0};
+const RN=reduce?0:LOWSPEC?260:900,SN=reduce?0:LOWSPEC?300:1000,RB=14,RH=12;
+// rain: thin slanted streaks in a box that follows the walker
+const rainG=new T.BufferGeometry(),rainA=new Float32Array(RN*6),rainS=new Float32Array(RN);
+for(let i=0;i<RN;i++){const x=(rnd()-.5)*2*RB,y=rnd()*RH,z=(rnd()-.5)*2*RB,l=.45+rnd()*.35;rainA.set([x,y,z,x+.06,y+l,z],i*6);rainS[i]=15+rnd()*7}
+rainG.setAttribute('position',new T.BufferAttribute(rainA,3));
+const rainM=new T.LineBasicMaterial({color:0xd6dee6,transparent:true,opacity:0,depthWrite:false});
+const rain=new T.LineSegments(rainG,rainM);rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+// snow: soft round flakes
+const snowG=new T.BufferGeometry(),snowA=new Float32Array(SN*3),snowO=new Float32Array(SN);
+for(let i=0;i<SN;i++){snowA.set([(rnd()-.5)*2*RB,rnd()*RH,(rnd()-.5)*2*RB],i*3);snowO[i]=rnd()*6}
+snowG.setAttribute('position',new T.BufferAttribute(snowA,3));
+const flakeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new T.CanvasTexture(c)})();
+const flakeM=new T.PointsMaterial({size:.16,map:flakeTex,transparent:true,opacity:0,depthWrite:false});
+const snowP=new T.Points(snowG,flakeM);snowP.frustumCulled=false;snowP.visible=false;scene.add(snowP);
+// wet trail: puddles that mirror the sky, with rings where the drops land
+const pudM=new T.MeshPhongMaterial({color:0x8a98a0,specular:0xdfe6ea,shininess:120,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const ripM=new T.MeshBasicMaterial({color:0xeef3f6,transparent:true,opacity:0,depthWrite:false});
+const puds=[],rips=[],pudGeo=new T.CircleGeometry(1,20),ripGeo=new T.RingGeometry(.86,1,24);
+for(let i=0;i<34;i++){const u=.01+i/34*.95+rnd()*.015,p=path.getPointAt(u),tg=path.getTangentAt(u),off=(rnd()-.5)*1.6;
+ const m=new T.Mesh(pudGeo,pudM);m.rotation.x=-PI/2;m.position.set(p.x-tg.z*off,.045,p.z+tg.x*off);m.scale.set(.7+rnd()*.8,.4+rnd()*.45,1);m.rotation.z=rnd()*PI;m.visible=false;scene.add(m);puds.push(m);
+ if(!reduce)for(let j=0;j<(LOWSPEC?1:2);j++){const r=new T.Mesh(ripGeo,ripM.clone());r.rotation.x=-PI/2;r.userData={p:m,o:rnd(),dx:(rnd()-.5)*.5,dz:(rnd()-.5)*.3};r.visible=false;scene.add(r);rips.push(r)}}
+// umbrella: held in the left hand on rain or snow days (the cup stays in the right)
+const umb=new T.Group();{const cm=new T.MeshPhongMaterial({color:0xf3b8a2,flatShading:true,shininess:10,specular:0x222222,side:T.DoubleSide}),dm=M(0x6b5446,false);
+ const can=new T.Mesh(new T.ConeGeometry(1.08,.42,10,1,true),cm);can.position.y=1.92;can.castShadow=true;umb.add(can);
+ const tip=new T.Mesh(new T.SphereGeometry(.05,6,4),dm);tip.position.y=2.15;umb.add(tip);
+ const sh=new T.Mesh(new T.CylinderGeometry(.025,.025,1.9,6),dm);sh.position.y=.95;umb.add(sh);
+ const hk=new T.Mesh(new T.TorusGeometry(.08,.025,5,10,PI),dm);hk.position.set(.08,0,0);hk.rotation.z=PI;umb.add(hk)}
+umb.position.set(-.37,.64,.3);umb.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(.2,1,-.2).normalize());umb.visible=false;me.b.add(umb);
+const uB=document.getElementById('umb');let umbOn=true;try{umbOn=localStorage.getItem('gy-umb')!=='0'}catch(e){}
+const syncUmb=()=>{const wet=WX.k==='rain'||WX.k==='snow';uB.hidden=!wet;uB.setAttribute('aria-pressed',umbOn)};
+uB.addEventListener('click',()=>{umbOn=!umbOn;try{localStorage.setItem('gy-umb',umbOn?'1':'0')}catch(e){}syncUmb()});
+const setWeather=(k,show)=>{if(!WXK.includes(k))k='clear';WX.k=k;
+ Object.assign(WT,{dark:{clear:0,cloudy:.5,rain:1,snow:.6}[k],wet:k==='rain'?1:0,rain:k==='rain'?1:0,snow:k==='snow'?1:0});syncUmb();if(show){toast();syncURL()}};
+// gentle rain sound, only while the forest sound is switched on
+let rainSnd=null;const rainAudio=on=>{if(!ac)return;try{
+ if(on&&!rainSnd){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3+(Math.random()*2-1)*.25}
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();g.gain.linearRampToValueAtTime(.05,ac.currentTime+2);rainSnd={s,g}}
+ else if(!on&&rainSnd){const r=rainSnd;rainSnd=null;r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setValueAtTime(r.g.gain.value,ac.currentTime);r.g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);setTimeout(()=>{try{r.s.stop()}catch(e){}},1400)}}catch(e){}};
+const wxTop=new T.Color(),wxBot=new T.Color(),wxC=new T.Color(),GD=[new T.Color(0x9ea8ad),new T.Color(0xc4c9c6),new T.Color(0xb3b9b7)],GN=[new T.Color(0x1e252c),new T.Color(0x2c333a),new T.Color(0x262c32)];
+const wxStep=(dt,t)=>{const k=Math.min(1,dt*.8);Object.keys(WN).forEach(n=>WN[n]+=(WT[n]-WN[n])*k);
+ const hp=me.g.position,inGH=Math.abs(hp.x-GH.x)<6.5&&Math.abs(hp.z-GH.z)<5,D=WN.dark,W=WN.wet;
+ if(D>.002){const a=.75*D;wxTop.copy(GD[0]).lerp(GN[0],nightT);wxBot.copy(GD[1]).lerp(GN[1],nightT);wxC.copy(GD[2]).lerp(GN[2],nightT);
+  skyU.top.value.lerp(wxTop,a);skyU.bot.value.lerp(wxBot,a);scene.fog.color.lerp(wxC,a);
+  hemi.intensity*=1-.22*D;sun.intensity*=1-.7*D;sunM.opacity*=1-D;shM.opacity*=1-D;spotM.opacity*=1-D;starM.opacity*=1-D;moonM.opacity*=1-.8*D;haloM.opacity*=1-.8*D}
+ scene.fog.near=16-7*D;scene.fog.far=72-30*D;
+ [groundM,pathM1,pathM2,bankM].forEach(m=>{m.color.multiplyScalar(1-.28*W);m.shininess=40*W;m.specular.setScalar(.28*W)});
+ const pv=W>.01;puds.forEach(p=>p.visible=pv);if(pv){pudM.opacity=.8*W;pudM.color.copy(skyU.bot.value).lerp(skyU.top.value,.4)}
+ const R=WN.rain*(inGH?0:1);rips.forEach(r=>{const d=r.userData,f=(t*.9+d.o)%1;r.visible=R>.05;if(!r.visible)return;r.position.set(d.p.position.x+d.dx,.05,d.p.position.z+d.dz);r.scale.setScalar(.04+f*.32);r.material.opacity=.7*(1-f)*R;if(f<.02){d.dx=(Math.random()-.5)*d.p.scale.x;d.dz=(Math.random()-.5)*d.p.scale.y}});
+ rain.visible=RN>0&&R>.02;if(rain.visible){rainM.opacity=.7*R;rainM.color.setHex(nightT>.5?0x9fb0c0:0xd6dee6);rain.position.set(hp.x,0,hp.z);
+  for(let i=0;i<RN;i++){const o=i*6;let y=rainA[o+1]-rainS[i]*dt;if(y<0){y+=RH;rainA[o]=(Math.random()-.5)*2*RB;rainA[o+2]=(Math.random()-.5)*2*RB;rainA[o+3]=rainA[o]+.06;rainA[o+5]=rainA[o+2]}const l=rainA[o+4]-rainA[o+1];rainA[o+1]=y;rainA[o+4]=y+l}rainG.attributes.position.needsUpdate=true}
+ const S=WN.snow*(inGH?0:1);snowP.visible=SN>0&&S>.02;if(snowP.visible){flakeM.opacity=.9*S;snowP.position.set(hp.x,0,hp.z);
+  for(let i=0;i<SN;i++){const o=i*3;let y=snowA[o+1]-dt*(.9+(i%5)*.12);snowA[o]+=Math.sin(t*.8+snowO[i])*dt*.3;if(y<0){y+=RH;snowA[o]=(Math.random()-.5)*2*RB;snowA[o+2]=(Math.random()-.5)*2*RB}snowA[o+1]=y}snowG.attributes.position.needsUpdate=true}
+ umb.visible=umbOn&&(WX.k==='rain'||WX.k==='snow')&&!inGH&&!hbook.visible;
+ rainAudio(sndOn&&WX.k==='rain'&&!document.hidden)};
+setWeather(wxForced||'clear');
+const wxFetch=()=>{if(wxForced)return;const c=new AbortController(),to=setTimeout(()=>c.abort(),6000);
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=weather_code&timezone=Asia%2FSeoul',{signal:c.signal}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(to);const w=j&&j.current?j.current.weather_code:null;if(typeof w!=='number'||wxForced)return;
+  setWeather((w>=71&&w<=77)||w===85||w===86?'snow':(w>=51&&w<=67)||(w>=80&&w<=82)||w>=95?'rain':(w===3||w===45||w===48)?'cloudy':'clear')}).catch(()=>clearTimeout(to))};
+wxFetch();setInterval(wxFetch,30*60*1000);
+const ambient=()=>{if(season==='summer'&&nightT>.5&&Math.random()<.5){[0,.09,.18,.27].forEach(d=>setTimeout(()=>tone(4300,0,.05,.012,'triangle'),d*1000));return}
+ if(nightT<.5&&season!=='winter'&&Math.random()<.6){const b=2600+Math.random()*900;[0,.14,.28].forEach((d,i)=>setTimeout(()=>tone(b,b*1.25,.12,.025),d*1000+i))}};

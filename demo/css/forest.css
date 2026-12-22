@@ -1,0 +1,46 @@
+/* 이름표, 말풍선, 쉼터 카드, 담은 문장, 숨 고르기 */
+.tag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:5px;background:rgba(255,253,248,.92);color:#4a3f38;border-radius:999px;padding:2px 10px 2px 3px;font-size:13px;box-shadow:0 2px 8px rgba(80,90,50,.15)}
+.tag i{font-style:normal;background:#7a6a5e;color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+.tag.npc{padding-left:10px}.tag.own i{background:#e8958a}.tag.lib i{background:#8fb486}
+.bub{position:fixed;left:0;top:0;z-index:4;pointer-events:none;max-width:250px;background:#fff;color:#4a3f38;border-radius:16px;padding:8px 12px;font-size:14px;box-shadow:0 6px 18px rgba(80,90,50,.18);opacity:0;transition:opacity .4s ease;text-align:center}
+.bub.on{opacity:1}.bub.q{font-family:"Gowun Batang",serif;font-size:15px}
+.hint{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);border-radius:999px;padding:8px 16px;font-size:14px;z-index:5;transition:opacity .6s ease;pointer-events:none;text-align:center;max-width:calc(100% - 32px)}
+.card{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-12px);width:min(380px,calc(100% - 32px));background:rgba(255,251,242,.95);color:#4a3f38;border-radius:22px;padding:16px 18px;z-index:6;box-shadow:0 12px 30px rgba(60,70,40,.2);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+.card.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.card small{display:block;font-size:13px;color:#7d8f6e}
+.card b{display:block;font-family:"Gowun Batang",serif;font-size:20px;line-height:1.3}
+.card q{display:block;font-family:"Gowun Batang",serif;font-size:17px;line-height:1.55;margin:8px 0 10px;quotes:"“" "”"}
+.card .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card .ft span{font-size:13px;background:#eaf3e5;border-radius:999px;padding:2px 10px}
+.card .ft button{border:0;border-radius:999px;background:#f4a77e;color:#3d2f27;min-height:36px;padding:0 14px;font-size:14px}
+.card .ft button[disabled]{background:#e8e0d2;color:#8a7a6a;cursor:default}
+.drawer{position:fixed;left:max(14px,env(safe-area-inset-left));top:150px;width:min(320px,calc(100% - 28px));max-height:calc(100% - 270px);overflow:auto;background:rgba(255,251,242,.96);color:#4a3f38;border-radius:20px;padding:14px 16px;z-index:6;display:none;box-shadow:0 12px 30px rgba(60,70,40,.2)}
+.drawer.on{display:block}
+.dmail{border-top:1px solid #e8dfcc;margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}.dmail[hidden]{display:none}.dmail div{display:flex;gap:6px}.dmail input{flex:1;min-width:0;min-height:38px;border:1px solid #ddd2bb;border-radius:999px;padding:0 12px;font:inherit;background:#fff}.dmail input[aria-invalid]{border-color:#d2694a}.dmail button{border:0;border-radius:999px;min-height:38px;padding:0 14px;background:#f4a77e;color:#3d2f27;font:inherit}.dmail .dcopy{align-self:flex-start;background:#eef0e2;min-height:32px}.dmail small{color:#8a7a68}
+.drawer h3{margin:0 0 8px;font:700 17px "Gowun Batang",serif}
+.drawer p{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.5}
+.drawer p small{display:block;font-family:"Gowun Dodum",sans-serif;color:#7d8f6e;font-size:13px}
+.breath{position:fixed;inset:0;display:none;place-items:center;z-index:7;pointer-events:none;background:radial-gradient(circle,rgba(255,250,235,.25),rgba(60,80,50,.25))}
+.breath.on{display:grid}
+.breath{grid-template-rows:1fr auto auto 1fr;gap:18px;justify-items:center;background:radial-gradient(circle at 50% 45%,rgba(60,72,52,.35),rgba(24,30,24,.72));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+body.brm .card,body.brm .tag,body.brm .bub,body.brm .hint,body.bpo .card{visibility:hidden}
+.breath .ring{grid-row:2;width:170px;height:170px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,248,225,.22);display:grid;place-content:center;text-align:center;transform:scale(.7);box-shadow:0 0 40px rgba(255,240,200,.35)}
+.breath small{display:block;font-size:14px;color:#fff;opacity:.9;margin-top:2px}
+.breath .move{grid-row:3;max-width:min(460px,calc(100% - 40px));text-align:center;font:400 20px/1.55 "Gowun Batang",serif;min-height:54px}
+.breath .stop{grid-row:4;align-self:start;pointer-events:auto;border:1px solid rgba(255,255,255,.5);background:rgba(52,46,36,.4);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px}
+.bpanel{position:fixed;left:50%;bottom:104px;z-index:8;transform:translateX(-50%);width:min(400px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:rgba(255,251,242,.97);color:#4a3f38;border-radius:22px;padding:16px;display:none;box-shadow:0 12px 32px rgba(60,70,40,.25)}
+.bpanel.on{display:block}
+.bpanel header{display:flex;justify-content:space-between;align-items:center}
+.bpanel header b{font:700 18px "Gowun Batang",serif}
+.bpanel header button{width:36px;height:36px;border:0;border-radius:50%;background:#eef0e2;color:#4a3f38}
+.bpanel .sub{margin:4px 0 12px;font-size:14px;color:#6b6152}
+.bpanel h4{margin:12px 0 6px;font-size:13px;font-weight:400;color:#7d8f6e}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;border:1px solid #e3dcc6;border-radius:999px;background:#fff;color:#5a5244;font-size:14px}
+.seg button[aria-pressed=true]{background:#cfe0c8;border-color:#9cc58f;color:#2f3a2a;font-weight:700}
+.routs{display:grid;gap:6px}.routs button{text-align:left;border:1px solid #e3dcc6;border-radius:14px;background:#fff;color:#4a3f38;padding:9px 12px}
+.routs button b{display:block;font-size:15px}.routs button span{font-size:13px;color:#7a6f60}
+.routs button[aria-pressed=true]{background:#eef6e9;border-color:#9cc58f}
+.mus{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;cursor:pointer}.mus input{width:20px;height:20px;accent-color:#8fb486}
+.bpanel .go2{width:100%;min-height:46px;border:0;border-radius:999px;background:#f4a77e;color:#3d2f27;font-size:16px}
+.bpanel .disc{display:block;margin-top:10px;font-size:13px;color:#8a7a6a;line-height:1.45}
+.breath p{margin:0;font:700 24px "Gowun Batang",serif;color:#fff;text-shadow:0 1px 8px rgba(40,50,30,.5)}

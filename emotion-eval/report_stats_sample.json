@@ -1,0 +1,16 @@
+{
+  "lr_12000": {
+    "n": 12000,
+    "seconds": 38.3,
+    "valid_full": 0.6054,
+    "full": {
+      "accuracy": 0.6742,
+      "macro_f1": 0.6654
+    },
+    "first": {
+      "accuracy": 0.6402,
+      "macro_f1": 0.631
+    }
+  },
+  "total_seconds": 47.3
+}
