@@ -3,15 +3,17 @@ const bc=document.getElementById('bcard');
 // the book first, then the piece inside it: 이란 · 『사랑에 관한 6가지 단상』 중 「너에게」 · 퍼플 · 2023
 const srcOf=r=>[r.author,r.coll&&('『'+r.coll+'』'+(r.work&&r.work!==r.coll?' 중 「'+r.work+'」':'')),r.pub,r.year].filter(Boolean).join(' · ');
 // cover: shown only by the API's own URL (never downloaded), with its source and a link; anything missing, broken or not allowed gets the picture card
-const showCover=(r,i,md)=>{const cv=document.getElementById('bc-cover'),by=document.getElementById('bc-cvby'),tok=cv._tok=(cv._tok||0)+1;document.getElementById('bc-ct').textContent='';cv.setAttribute('role','img');by.hidden=true;by.textContent='';
+// cv: the box the cover goes in, by: the line for its source. The big card and the book bubble in the chat both use this
+const paintCover=(cv,by,r,i,md)=>{const tok=cv._tok=(cv._tok||0)+1;cv.setAttribute('role','img');by.hidden=true;by.textContent='';
  const card=()=>{if(cv._tok!==tok)return;const o={book:r.book,author:r.author,mood:i,c:md.c,season,line:r.quo?'숲길에서 만난 한 구절':''};const put=()=>{if(cv._tok===tok)cv.style.background='#fffaf0 url('+titleCardURL(o)+') center/cover no-repeat'};put();cardFonts(o).then(put);cv.setAttribute('aria-label',(r.quo?'「'+r.book+'」':'『'+r.book+'』')+(r.author?', '+r.author:'')+' (표지 대신 고요서가 그림 카드)')};
  const ext=/^https?:/i.test(r.cover||'');if(!r.cover||(ext&&!SHOW_COVERS))return card();
  cv.style.background=mixC(md.c,0xfffaf0,.5);cv.setAttribute('aria-label','『'+(r.cvName||r.book)+'』 표지');
  const im=new Image();im.referrerPolicy='no-referrer';const t0=setTimeout(()=>{im.onload=im.onerror=null;card()},5000);
  im.onerror=()=>{clearTimeout(t0);card()};r={...r,link:r.link||r.external_url};im.onload=()=>{clearTimeout(t0);if(cv._tok!==tok)return;if(im.naturalWidth<40||im.naturalHeight<40)return card();
   cv.style.background='#fff url("'+r.cover.replace(/"/g,'%22')+'") center/cover no-repeat';
-  if(ext){by.append('표지 이미지: '+(r.coverBy||(/kakao|daum/i.test(r.cover)?'카카오 책 검색':/data4library|nl\.go\.kr/i.test(r.cover)?'도서관 정보나루':'출판사 제공')));if(!r.api&&/^https?:/i.test(r.link||'')){const a=document.createElement('a');a.href=r.link;a.target='_blank';a.rel='noopener';a.textContent='책 정보 보기';by.append(' · ',a)}by.hidden=false}};
+  if(ext){by.append('표지 이미지: '+(r.coverBy||(/kakao|daum/i.test(r.cover)?'카카오 책 검색':/data4library|nl\.go\.kr/i.test(r.cover)?'도서관 정보나루':'출판사 제공')));if(!r.api&&/^https?:/i.test(r.link||'')){const a=document.createElement('a');a.href=r.link;a.target='_blank';a.rel='noopener';a.textContent='책 정보 보기';by.append(' · ',a)}const lg=cv.closest('.log'),end=lg&&lg.scrollHeight-lg.scrollTop-lg.clientHeight<4;by.hidden=false;if(end)lg.scrollTop=lg.scrollHeight}};
  im.src=r.cover};
+const showCover=(r,i,md)=>{document.getElementById('bc-ct').textContent='';paintCover(document.getElementById('bc-cover'),document.getElementById('bc-cvby'),r,i,md)};
 // the server hands over a book and a passage from a different work, so they never share a card: the passage card has only the work, its author, the passage and the drink
 // a cover goes on a passage card only when it is the book that holds that very work: the server sends it as in_book (reading_shelf/covers.json)
 // with no such cover, the picture card is drawn with the work's own title and author, so no other author's book ever shows up here

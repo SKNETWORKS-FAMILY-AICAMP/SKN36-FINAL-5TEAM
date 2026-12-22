@@ -8,7 +8,9 @@
 .m{align-self:flex-end;background:#fde1cc;padding:7px 12px;border-radius:16px 16px 4px 16px;max-width:85%}
 .l{align-self:flex-start;background:#fff;border:1px solid #e8e6d3;padding:9px 12px;border-radius:16px 16px 16px 4px;max-width:92%}
 .l q{display:block;font-family:"Gowun Batang",serif;font-size:15px;margin:5px 0;quotes:"“" "”"}
-.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:13px;border-radius:999px;padding:1px 9px;background:#eaf3e5}.tags span+span{background:#fdf0cf}
+.l .bk{display:grid;grid-template-columns:60px 1fr;gap:12px;margin:8px 0 6px;align-items:start}.l .bk .cov{height:87px;border-radius:3px 7px 7px 3px;box-shadow:0 3px 8px rgba(60,70,40,.22)}.l .bk b{display:block;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.35;margin:1px 0 4px;word-break:keep-all;overflow-wrap:anywhere}
+.l .cvby{display:block;font-size:11px;color:#7d6f60}.l .cvby[hidden]{display:none}.l .cvby a{color:#5f7a50}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tags span{font-size:13px;border-radius:999px;padding:1px 9px;background:#eaf3e5}.tags span{background:#fdf0cf}
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:none}
 .chat #ask{flex:none}.log{min-height:0}
 .chips button{flex:none;font-size:13px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #e3dcc6;background:#fff;color:#5a5244}

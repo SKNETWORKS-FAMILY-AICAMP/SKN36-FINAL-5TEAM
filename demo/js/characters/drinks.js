@@ -66,4 +66,4 @@ const serve=name=>{const d=DRINK[name]||[0xf1d79a];liqM.color.setHex(d[0]);const
  if(hbook.visible){hbook.visible=false;bkB.setAttribute('aria-pressed',false);cup.visible=true}
  yawT=me.g.rotation.y+.55;dist=5.5;say(lib,name+' 나왔어요. '+(d[1]?'시원할 때 드세요':'따뜻할 때 천천히 드세요'),3200);setTimeout(()=>say(me,'고마워요, 잘 마실게요',2200),1600);
  if(sndOn&&ac){tone(1568,0,.6,.04);setTimeout(()=>tone(2093,0,.8,.03),120)}
- const w=document.createElement('div');w.className='l';w.textContent='『'+name+'』이 나왔어요. 들고 숲길을 걸어도 좋아요.';log.appendChild(w);log.scrollTop=log.scrollHeight};
+ const w=document.createElement('div');w.className='l';w.textContent='『'+name+'』이 나왔어요. 들고 숲길을 걸어도 좋아요.';const end=log.scrollHeight-log.scrollTop-log.clientHeight<4;log.appendChild(w);if(end)log.scrollTop=log.scrollHeight};
