@@ -3,7 +3,7 @@ const openBook=(()=>{
  const $=i=>document.getElementById(i),sh=$('booksh'),tx=$('ob-text'),cv=$('ob-cover');let at=0,seen=0;
  const CALL=['마음에 닿은 구절을 담아 주세요','오늘의 구절을 담아 주세요','다음 장을 채울 구절을 담아 주세요'];
  // 예전에 담아 책 정보가 없는 구절은 가진 책에서 다시 찾는다. 없으면 구절만 보인다
- const dataOf=x=>{if(x.r)return x.r;const c=CLASSICS.find(c=>c.q===x.q);if(c)return pageOf(c,c.m);const p=OWN_P.find(p=>p.q===x.q);return p?pageOf({...OWN_BOOKS[0],own:1,work:p.work,para:p.para},4):null};
+ const dataOf=x=>{const c=CLASSICS.find(c=>c.q===x.q);if(x.r)return c&&!x.r.full&&!x.r.para?{...x.r,full:c.full,para:c.para}:x.r;if(c)return pageOf(c,c.m);const p=OWN_P.find(p=>p.q===x.q);return p?pageOf({...OWN_BOOKS[0],own:1,work:p.work,para:p.para},4):null};
  // 담은 구절이 전문이나 단락의 어디인지 찾는다. 줄바꿈과 빗금은 건너뛰고 견준다
  const findIn=(t,q)=>{const at=[];let a='';[...t].forEach((c,i)=>{if(!/[\s/]/.test(c)){a+=c;for(let k=0;k<c.length;k++)at.push(i)}});const b=q.replace(/[\s/]/g,''),i=b?a.indexOf(b):-1;return i<0?null:[at[i],at[i+b.length-1]+1]};
  const write=(t,q,poem)=>{const cs=[...t],m=findIn(t,q)||[0,0];let p=0;t.split('\n').forEach(l=>{const n=[...l].length,d=document.createElement('div');d.className=l.trim()?(poem?'pl':'pp'):'gap';
@@ -16,7 +16,7 @@ const openBook=(()=>{
  const draw=()=>{const n=pages();at=Math.max(0,Math.min(n-1,at));const x=saved[at];tx.textContent='';tx.scrollTop=0;sh.classList.toggle('blank',!x);
   if(!x)blank();else{const r=dataOf(x);if(r){const i=Math.max(0,Math.min(4,r.i|0)),full=r.full||r.para||'',own=r.own||r.book===OWN_BOOKS[0].book;
      paintCover(cv,$('ob-by'),{...r,q:x.q,cover:r.cover||(own?OWN_COVER:WORK_COVER[r.author+'|'+r.book]||'')},i,i===4?OWN:MOODS[i]);$('ob-t').textContent=(r.quo?'「'+r.book+'」':'『'+r.book+'』');$('ob-src').textContent=r.quo?[r.author,r.coll&&'『'+r.coll+'』',r.pub].filter(Boolean).join(' · '):r.coll===r.book?[r.author,r.work&&r.work!==r.book&&'「'+r.work+'」',r.pub,r.year].filter(Boolean).join(' · '):srcOf(r);
-     if(!full)quote(x.q);else if(!write(full,x.q,r.kind==='poem'||!r.full&&/\n/.test(full))){const e=tx.firstChild;quote(x.q);tx.insertBefore(tx.lastChild,e)}}
+     if(!full)quote(x.q);else if(!write(full,x.q,r.kind==='poem'||own&&/\n/.test(full))){const e=tx.firstChild;quote(x.q);tx.insertBefore(tx.lastChild,e)}}
    else{paintCover(cv,$('ob-by'),{book:(x.t.match(/[『「]([^』」]+)/)||[])[1]||'담은 구절',author:'',quo:1},3,MOODS[3]);$('ob-t').textContent=x.t;$('ob-src').textContent='';quote(x.q)}
    const k=tx.querySelector('mark');if(k)tx.scrollTop=Math.max(0,k.offsetTop-tx.clientHeight*.35)}
   $('ob-n').textContent=x?(at+1)+' / '+SAVE_MAX+(saved.length>=SAVE_MAX&&at===n-1?' · 오늘의 책이 다 채워졌어요':''):'담은 구절 '+saved.length+' / '+SAVE_MAX;$('ob-prev').disabled=at<=0;$('ob-next').disabled=at>=n-1};
