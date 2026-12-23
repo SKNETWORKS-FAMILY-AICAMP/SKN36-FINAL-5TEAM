@@ -8,11 +8,11 @@
   if(reduce){go();return}fade.classList.add('on');setTimeout(go,320)};
  G.jumpTo=jumpTo;
  G.toDanbi=()=>jumpTo(LIB_SPOT,'lib',openChat);
- // 산책하는 걸음은 5.5. 지도에서 고른 곳은 15초, 책 추천받기는 12초 안에 닿는다 (조금 여유를 두고 14초, 11초로 잡는다)
- const STROLL=5.5;
+ // 산책하는 걸음은 4. 어디든 20초 안에 닿게 하되(여유를 두고 19초로 잡는다) 걸음이 급해 보이지 않게 한다. 사서에게 갈 때는 지름길로 8, 이보다 빠르면 뛰는 것처럼 보인다
+ const STROLL=4;
  // 걸어가기: 산책로를 따라 저절로 걸어가고, 도착하면 after를 한다. 길이 정말 막혔을 때만 바로 옮긴다
  const ro=n=>{const j=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(j&&j!==8?'으로':'로')};
- const walkTo=(p,rot,name,after,cut)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),go=cut?routeFor(p,11,8,1):routeFor(p,14,STROLL);if(!go){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
+ const walkTo=(p,rot,name,after,cut)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),go=cut?routeFor(p,19,8,1):routeFor(p,19,STROLL);if(!go){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
   const v=go.v;route=go.pts;target=route.shift();auto=true;stuckN=0;walk={p,jump,v,done:()=>{const r=rot==='lib'?Math.atan2(lib.g.position.x-me.g.position.x,lib.g.position.z-me.g.position.z):rot;me.g.rotation.y=r;yawT=r+PI;after&&after()}};
   if(me.g.position.distanceTo(p)>9)say(me,ro(name)+' 걸어가는 중',2400)};
  // 사서에게 말 걸기: 온실까지 걸어가서 대화창을 연다

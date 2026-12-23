@@ -11,14 +11,14 @@ const frame=()=>{
  if(MOONS[season]&&moonM.map!==MOONS[season]){moonM.map=MOONS[season];moonM.needsUpdate=true}
  if(moon.visible){moon.position.copy(camera.position).add(MOON);halo.position.copy(camera.position).addScaledVector(MOON,1.01)}if(sunS.visible)sunS.position.copy(camera.position).addScaledVector(MOON,1.02);
  if(star2M.userData.k)star2M.opacity=star2M.userData.k*(.7+.3*Math.sin(performance.now()*.0011));
- const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
+ const dt=Math.min(clock.getDelta(),.08),t=clock.elapsedTime;
  fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));rgt.set(Math.cos(yaw),0,-Math.sin(yaw));mv.set(0,0,0);
  if(breathing<=0){if(keys['w']||keys['arrowup'])mv.add(fwd);if(keys['s']||keys['arrowdown'])mv.sub(fwd);if(keys['d']||keys['arrowright'])mv.add(rgt);if(keys['a']||keys['arrowleft'])mv.sub(rgt)}
  if(mv.lengthSq()>0){target=null;walk=null;auto=false;if(route.length||goal>=0){route=[];goal=-1;beacon.visible=false}}
  else if(target){routeDoor();mv.subVectors(target,me.g.position);mv.y=0;if(route.length&&mv.length()<.9){target=route.shift();mv.subVectors(target,me.g.position);mv.y=0}
   if(mv.length()<.2){target=null;mv.set(0,0,0);auto=false;if(walk){const w=walk;walk=null;w.done()}}}
  const moving=mv.lengthSq()>0;
- if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0?goalV:auto?(walk&&walk.v||8):4.3)*(keys['shift']?2:1)*dt));const wz=me.g.position.z-WC,r=Math.hypot(me.g.position.x,wz);if(r>WR){me.g.position.x*=WR/r;me.g.position.z=WC+wz*WR/r}
+ if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0?goalV:auto?(walk&&walk.v||8):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const wz=me.g.position.z-WC,r=Math.hypot(me.g.position.x,wz);if(r>WR){me.g.position.x*=WR/r;me.g.position.z=WC+wz*WR/r}
   let d=Math.atan2(mv.x,mv.z)-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*10)}
  collide(me.g.position);unstick(dt);me.g.position.y=bridgeY(me.g.position);
  const inGH=Math.abs(me.g.position.x-GH.x)<6&&Math.abs(me.g.position.z-GH.z)<4.5;if(inGH)me.g.position.y=.2;

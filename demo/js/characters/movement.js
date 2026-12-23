@@ -80,8 +80,8 @@ const pathTo=(dest,start)=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,M
 const trailRoute=dest=>{const p=me.g.position,mi=inGHp(p)?240:tIdx(p.x,p.z),di=inGHp(dest)?240:tIdx(dest.x,dest.z);if(Math.abs(mi-di)<12)return pathTo(dest);
  const a=Math.hypot(p.x-pP[mi].x,p.z-pP[mi].z)<1.2?[]:pathTo(pP[mi]),b=pathTo(dest,pP[di]);if(!a||!b)return pathTo(dest);
  const mid=[],dir=di<mi?-1:1;for(let i=mi+dir*2;dir>0?i<di:i>di;i+=dir*2)mid.push(pP[i].clone());return [...a,...mid,...b]};
-// 갈 길과 빠르기: limit초 안에 닿게 한다. 산책로로 돌아가면 뛰어야 할 만큼 멀 때(cut이면 언제나)는 지름길로 간다
-const RUN=8.5,routeFor=(dest,limit,base,cut)=>{const len=q=>{let l=0,a=me.g.position;q.forEach(b=>{l+=Math.hypot(a.x-b.x,a.z-b.z);a=b});return l};
+// 갈 길과 빠르기: limit초 안에 닿게 한다. 산책로로 돌아가면 걸음이 급해질 만큼 멀 때(cut이면 언제나)는 지름길로 간다
+const RUN=5,routeFor=(dest,limit,base,cut)=>{const len=q=>{let l=0,a=me.g.position;q.forEach(b=>{l+=Math.hypot(a.x-b.x,a.z-b.z);a=b});return l};
  let q=cut?null:trailRoute(dest);if(!q||len(q)/limit>RUN)q=pathTo(dest)||q;return q&&{pts:q,v:Math.max(base,len(q)/limit)}};
 // 걸어가다가 끼면 그 자리에서 길을 다시 찾고, 그래도 못 가면 그곳으로 바로 옮긴다
 let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?pathTo(walk.p):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;walk.jump()}};

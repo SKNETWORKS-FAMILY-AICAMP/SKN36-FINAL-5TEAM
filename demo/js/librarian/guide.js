@@ -6,7 +6,7 @@ let ownSeek=null;
 const seekBook=r=>{if(r.api){bc._r=r;bc._i=r.sh;bc._dk=r.dk;bc._own=false}if(r.own){chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;route=[];goal=-1;beacon.visible=false;ownSeen=true;ownSeek=r;
   target=V(OWN.pos.x+.5,OWN.pos.z);auto=true;walk=null;say(me,'주인장 서가로 가는 중',2400);return}
  const st=ST[r.st];chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=r.st;yawT=null;
- const go=routeFor(st.trig,14,5.5);route=go?go.pts:[st.trig.clone()];goalV=go?go.v:8;target=route.shift();auto=true;walk=null;
+ const go=routeFor(st.trig,19,4);route=go?go.pts:[st.trig.clone()];goalV=go?go.v:8;target=route.shift();auto=true;walk=null;
  beacon.position.set(st.trig.x,20,st.trig.z);beacon.visible=true;
  say(me,'『'+r.book+'』 찾으러 가는 중',2400);
  hintEl.textContent='『'+r.book+'』은 '+st.n+'에 있어요';hintEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>hintEl.style.opacity=0,3200)};

@@ -18,7 +18,7 @@
  let GY_ENTER=false;
  const enter=dan=>{land.classList.remove('on');
   if(land.dataset.s!==season)setSeason(land.dataset.s,true);const ln=land.classList.contains('night');if(ln!==!!night)setNight(ln,true);if(!matchMedia('(max-width:600px)').matches)sndAuto();
-  GY_ENTER=true;window.GY.dan=dan;let k=null;try{k=localStorage.getItem('gy-avatar')}catch(e){}if(dan&&(k==='f'||k==='m'))window.GY.afterEnter();else open()};
+  GY_ENTER=true;window.GY.dan=dan;open()};
  window.GY.endEnter=()=>{GY_ENTER=false};
  document.getElementById('lgo').addEventListener('click',()=>enter(false));
  document.getElementById('ldanbi').addEventListener('click',()=>enter(true));
