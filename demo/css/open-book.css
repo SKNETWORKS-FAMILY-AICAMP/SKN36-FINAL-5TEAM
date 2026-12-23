@@ -1,0 +1,22 @@
+/* 책 펼치기: 담은 구절을 한 장씩 보는 책 */
+#booksh .sp{width:min(820px,calc(100% - 48px));height:min(560px,calc(100% - 32px));padding:18px 18px 12px;display:flex;flex-direction:column;overflow:hidden;background:#d9bd94}
+#booksh .sx{z-index:2;right:24px;top:24px}
+.obk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:#fffaf0;border-radius:8px;overflow:hidden;box-shadow:0 8px 20px rgba(80,55,25,.25)}
+.obl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;min-width:0;background:linear-gradient(90deg,transparent 88%,rgba(90,65,35,.13))}
+.obc{width:min(170px,70%);aspect-ratio:300/430;flex:none;border-radius:4px 10px 10px 4px;background:#f4ead4;box-shadow:0 8px 18px rgba(60,50,30,.22)}
+.obm b{display:block;font:700 19px/1.4 "Gowun Batang",serif;word-break:keep-all}.obm small{display:block;margin-top:4px;font-size:13px;color:#7a6a58;word-break:keep-all}.obm #ob-by{font-size:11px;color:#8a7a68}.obm #ob-by[hidden]{display:none}.obm a{color:#5f7a50}
+.obr{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:34px 64px 30px 32px;font:16px/1.9 "Gowun Batang",serif;background:linear-gradient(90deg,rgba(90,65,35,.13),transparent 7%);outline-offset:-3px}
+.obr .gap{height:1em}.obr .pl{padding-left:1.3em;text-indent:-1.3em}.obr .pp{margin:0 0 .6em}
+.obr mark{background:linear-gradient(transparent 55%,#f8dfa0 55%);color:inherit}
+.obr q{display:block;white-space:pre-line;font-size:19px;line-height:1.8;quotes:"“" "”";margin:0 0 18px;word-break:keep-all}
+.obn{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:10px;font-size:14px;color:#4a3a28}
+.obn button{width:44px;height:44px;border:0;border-radius:50%;background:#fffaf0;color:#4a3f38;font-size:24px;line-height:1}.obn button:disabled{opacity:.4}.obn span{min-width:110px;text-align:center}
+.blank .obr{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}.blank .obr b{font-size:21px;line-height:1.5;word-break:keep-all}.blank .obr p{margin:0;font:15px/1.7 "Gowun Dodum",sans-serif;color:#7a6a58;word-break:keep-all}
+.blank .obr button{border:0;border-radius:999px;min-height:46px;padding:0 20px;background:#f4a77e;color:#3d2f27;font:15px "Gowun Dodum",sans-serif}
+.blank .obc{background:none;box-shadow:none;border:2px dashed #dcc9a4}.blank .obm{display:none}
+.obk.pgf{animation:obr .45s ease}.obk.pgb{animation:obl .45s ease}@keyframes obr{from{opacity:.2;transform:translateX(18px)}}@keyframes obl{from{opacity:.2;transform:translateX(-18px)}}
+@media(max-width:760px){
+ #booksh .sp{width:auto;height:88%;max-height:88%;padding:12px 12px max(10px,env(safe-area-inset-bottom))}#booksh .sx{right:18px;top:18px}
+ .obk{display:flex;flex-direction:column}.obl{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;padding:16px 60px 14px 16px;text-align:left;background:none;border-bottom:1px solid #eadfc8}
+ .obc{width:64px}.obm b{font-size:17px}.obm small{font-size:12px}.obr{flex:1;padding:18px 20px 22px;background:none}
+ .blank .obl{display:none}.blank .obr{align-items:center;text-align:center;padding:24px}}

@@ -26,13 +26,19 @@ let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
 const keepVisit=()=>{try{localStorage.setItem('gy-visit7',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
 const restStep=(dt,moving)=>{if(cur<0||moving||cur!==restI||visited.has(cur)||landEl.classList.contains('on')){restI=cur;restT=0;return}restT+=dt;if(restT<REST_S)return;markVisit(cur);keepVisit();if(visited.size===ST.length)doneChime()};
 try{const v=JSON.parse(localStorage.getItem('gy-visit7')||'{}');if(v.d===today()&&Array.isArray(v.v))v.v.forEach(i=>{if(Number.isInteger(i)&&ST[i])markVisit(i)})}catch(e){}
-try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q})});renderSaved();keep()}catch(e){}
+try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q,r:x.r&&typeof x.r==='object'?x.r:null})});renderSaved();keep()}catch(e){}
 // send the day's sentences to one's own mail: opens the mail app with them written in, nothing goes through us
-{const dm=document.getElementById('dmail'),de=document.getElementById('dmail-e'),dc=document.getElementById('dcopy');
+const copyText=t=>{const a=document.createElement('textarea'),f=document.activeElement;a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();f&&f.focus&&f.focus();return ok};
+{const dm=document.getElementById('dmail'),note=dm.querySelector('small'),de=document.getElementById('dmail-e'),dc=document.getElementById('dcopy');
  const body=()=>'오늘 고요서가 숲길에서 담은 문장\n\n'+saved.map(x=>x.t+'\n'+x.q).join('\n\n')+'\n\n— 고요서가 숲길';
  dm.addEventListener('submit',e=>{e.preventDefault();const to=de.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){de.focus();de.setAttribute('aria-invalid','true');return}de.removeAttribute('aria-invalid');
-  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent('고요서가 숲길에서 담은 문장 ('+today()+')')+'&body='+encodeURIComponent(body());a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
- dc.addEventListener('click',()=>{const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent='글로 복사',1800)};try{navigator.clipboard.writeText(body()).then(done,()=>{})}catch(e){}})}
+  // 컴퓨터에서는 메일 주소줄이 2,000자쯤을 넘으면 메일 창이 아예 열리지 않는다. 길면 글을 복사해 두고 붙여넣도록 안내한다
+  const link=b=>'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent('고요서가 숲길에서 담은 문장 ('+today()+')')+'&body='+encodeURIComponent(b);
+  const go=h=>{const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},full=link(body());
+  if(full.length<1800||matchMedia('(pointer:coarse)').matches){go(full);return}
+  const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "글로 복사"를 누른 뒤 메일에 붙여넣어 주세요.';
+  go(link(ok?'(여기에 붙여넣기를 해 주세요. Ctrl+V)':'(고요서가 숲길에서 복사한 글을 붙여넣어 주세요.)'))});
+ dc.addEventListener('click',()=>{const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent='글로 복사',1800)};if(copyText(body()))done();else try{navigator.clipboard.writeText(body()).then(done,()=>{})}catch(e){}})}
 // 담은 문장 창: ✕, 바깥 누르기, Esc, '담은 문장' 단추 어느 것으로도 닫힌다
 savedBtn.addEventListener('click',()=>drawer.classList.toggle('on'));
 {const shut=()=>drawer.classList.remove('on');document.getElementById('drawx').addEventListener('click',shut);
