@@ -7,6 +7,9 @@ const place=(c,y)=>{tmp.copy(c.g.position);tmp.y+=y;tmp.project(camera);if(tmp.z
 const doneChime=()=>{if(!ac||!sndOn)return;const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
  [1046.5,1318.5,1568,2093,1568,2093].forEach((f,k)=>{const t=t0+k*.16+(k>3?.12:0);[[1,1,2.4],[2,.06,.8]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.07,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})});
  setTimeout(()=>{try{out.disconnect()}catch(e){}},4000)};
+// 저절로 걷는 빠르기: 온실 안은 좁으니 더 천천히. 출발할 때 서서히 빨라지고 다 와서는 서서히 멈춘다
+const IN_V=2;let autoV=0,gait=0,yawV=0; // yawV: 화면이 저절로 도는 빠르기. 풍경이 휙 지나가지 않게 한 번에 도는 빠르기를 정해 둔다
+const autoSpeed=(left,dt)=>{let v=goal>=0?goalV:walk&&walk.v||4;if(inGHp(me.g.position))v=Math.min(v,IN_V);if(!route.length)v=Math.min(v,.7+left*1.6);autoV+=(v-autoV)*Math.min(1,dt*3.5);return autoV};
 const frame=()=>{
  if(MOONS[season]&&moonM.map!==MOONS[season]){moonM.map=MOONS[season];moonM.needsUpdate=true}
  if(moon.visible){moon.position.copy(camera.position).add(MOON);halo.position.copy(camera.position).addScaledVector(MOON,1.01)}if(sunS.visible)sunS.position.copy(camera.position).addScaledVector(MOON,1.02);
@@ -18,8 +21,9 @@ const frame=()=>{
  else if(target){routeDoor();mv.subVectors(target,me.g.position);mv.y=0;if(route.length&&mv.length()<.9){target=route.shift();mv.subVectors(target,me.g.position);mv.y=0}
   if(mv.length()<.2){target=null;mv.set(0,0,0);auto=false;if(walk){const w=walk;walk=null;w.done()}}}
  const moving=mv.lengthSq()>0;
- if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0?goalV:auto?(walk&&walk.v||8):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const r=inW(me.g.position.x,me.g.position.z);if(r>1){me.g.position.x=WOX+(me.g.position.x-WOX)/r;me.g.position.z=WC+(me.g.position.z-WC)/r}
-  let d=Math.atan2(mv.x,mv.z)-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*10)}
+ if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0||auto?autoSpeed(left,dt):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const r=inW(me.g.position.x,me.g.position.z);if(r>1){me.g.position.x=WOX+(me.g.position.x-WOX)/r;me.g.position.z=WC+(me.g.position.z-WC)/r}
+  let d=Math.atan2(mv.x,mv.z)-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*(auto&&inGHp(me.g.position)?5:10))}
+ if(!moving)autoV=0;gait+=dt*(auto&&moving?Math.max(6,Math.min(10,autoV*2.5)):10);
  collide(me.g.position);unstick(dt);me.g.position.y=bridgeY(me.g.position);
  const inGH=Math.abs(me.g.position.x-GH.x)<6&&Math.abs(me.g.position.z-GH.z)<4.5;if(inGH)me.g.position.y=.2;
  me.walk+=((moving||brW?1:0)-me.walk)*Math.min(1,dt*(brW?3:8));
@@ -27,8 +31,6 @@ const frame=()=>{
  // walker NPC
  const u=.08+(Math.sin(t*.025)*.5+.5)*.5,wp=path.getPointAt(u),wt=path.getTangentAt(u);walker.g.position.set(wp.x+1,bridgeY(wp),wp.z);walker.g.rotation.y=Math.atan2(wt.x,wt.z)+(Math.cos(t*.025)<0?PI:0);walker.walk=1;
  stepLib(dt);drawFeat();
- if(ownSeek&&Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z)<1.4){const r=ownSeek;ownSeek=null;target=null;route=[];auto=false;me.g.rotation.y=-PI/2;
-  showBook(r,bc._i,bc._dk);document.getElementById('bc-shelf').textContent='주인장의 서가에서 찾았어요';const ft=document.getElementById('bc-ft');if(ft.textContent)ft.hidden=false;document.getElementById('bc-go').hidden=true;say(me,'여기 있었네요',2400)}
  {const od=Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z);if(ownSeen&&od>4.5&&!bc.classList.contains('on'))ownSeen=false}
  if(!ownSeen&&fetch_.st==='idle'&&!bc.classList.contains('on')&&Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z)<2.4){ownSeen=true;say(lib,'그 서가는 주인장 이란 작가님의 자리예요. 한 권 보여 드릴까요?',3600);setTimeout(()=>{if(fetch_.st==='idle'&&!bc.classList.contains('on'))ownIntro()},1600)}
  // stations
@@ -40,7 +42,7 @@ const frame=()=>{
  if((goal>=0||walk||target)&&!drag)yawT=me.g.rotation.y+PI;
  if(beacon.visible)beacon.material.opacity=(.16+(reduce?0:Math.sin(t*2.4)*.06))*(1-nightT*.3);
  markers.forEach((m,i)=>{m.g.rotation.y=t*.8+i;m.g.position.y=(i===GI?7.2:3.2)+(reduce?0:Math.sin(t*1.5+i)*.15);m.mm.color.setHex(visited.has(i)?0xd8ecc8:0xfff1c4);m.mm.emissive.setHex(visited.has(i)?0xbfe0a8:0xfff1c4)});
- if(yawT!==null){let d=yawT-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*2.2);if(Math.abs(d)<.01)yawT=null}
+ if(yawT!==null){let d=yawT-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const cap=reduce?9:inGHp(me.g.position)?.85:1.15,w=Math.max(-cap,Math.min(cap,d*2));yawV+=(w-yawV)*Math.min(1,dt*4);yaw+=yawV*dt;if(Math.abs(d)<.01&&!moving){yawT=null;yawV=0}}else yawV=0;
  // breathing
  if(breathing>0){breathing-=dt;const el=brTotal-breathing,cy=el%10,bi=Math.floor(el/10),inh=cy<4;
   brK=inh?(1-Math.cos(cy/4*PI))/2:(1+Math.cos((cy-4)/6*PI))/2;ring.style.transform='scale('+(.7+.5*brK)+')';
@@ -48,7 +50,7 @@ const frame=()=>{
   if(bi!==brIdx){brIdx=bi;const R=ROUT[brRout],per=Math.max(1,Math.floor(brTotal/10/R.steps.length));bmove.textContent=R.steps[Math.floor(bi/per)%R.steps.length];if(bi%2===0)musChord(bi/2)}
   if(inh!==brInh){brInh=inh;musBreath(inh)}
   if(brW)brWalkStep(dt,cy,inh);else if(!reduce)yaw+=dt*.08;if(breathing<=0)endBreath(true)}
- all.forEach(c=>{const sw=reduce?0:Math.sin(t*10+c.phase);c.b.position.y=c.walk*Math.abs(sw)*.07+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
+ all.forEach(c=>{const sw=reduce?0:Math.sin((c===me?gait:t*10)+c.phase);c.b.position.y=c.walk*Math.abs(sw)*.07+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
   if(!(c===me&&hbook.visible)&&!(c===lib&&fetch_.st==='pick')){c.aL.rotation.x=c.walk*sw*.6;c.aR.rotation.x=-c.walk*sw*.6}
   if(c===reader||c===guest){c.aL.rotation.x=-1.1;c.aR.rotation.x=-1.1}
   if(c.bubT>0){c.bubT-=dt;if(c.bubT<=0)c.bub.classList.remove('on')}});

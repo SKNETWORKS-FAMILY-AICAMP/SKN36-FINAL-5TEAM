@@ -12,8 +12,8 @@ const meetDanbi=now=>{SHOT.on=true;if(now){SHOT.k=1;inK=1}
 const stepView=(dt,moving)=>{const hp=me.g.position,e=reduce?1:Math.min(1,dt*2.4),inside=inGHp(hp);
  if(moving)faceT=null;
  if(faceT!==null){let d=faceT-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*4);if(Math.abs(d)<.01)faceT=null}
- if(!inside||(moving&&!walk)||(drag&&drag.moved>8))SHOT.on=false;
- inK+=((inside?1:0)-inK)*e;SHOT.k+=((SHOT.on?1:0)-SHOT.k)*e;
+ if(!inside||moving||(drag&&drag.moved>8))SHOT.on=false;
+ inK+=((inside?1:0)-inK)*e;SHOT.k+=((SHOT.on?1:0)-SHOT.k)*(SHOT.on||reduce?e:e*.6);
  gCam.set(hp.x+Math.sin(yaw)*dist,hp.y+2.3+dist*.17,hp.z+Math.cos(yaw)*dist);gLook.set(hp.x,hp.y+2,hp.z);
  if(inK>.01)ghLight.intensity-=.9*nightT*inK; // 밤에 안에서 보면 등불이 너무 밝아 줄인다
  if(inK>.001){ // 벽 안쪽으로 당긴다

@@ -78,6 +78,7 @@ const pathTo=(dest,start)=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,M
  const sm=out.map((p,i)=>{if(i<1||i>out.length-2)return p;let x=0,z=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(out.length-1,i+3);k++){x+=out[k].x;z+=out[k].z;n++}const q=V(x/n,z/n);const c0=ci(q.x,q.z);return [0,1,-1,GW,-GW,GW+1,GW-1,-GW+1,-GW-1].every(d=>cost[c0+d]&&cost[c0+d]<30)?q:p});
  sm.push(V(dest.x,dest.z));return sm};
 // 갈 길과 빠르기: 산책로와 오솔길로 가는 가장 짧은 길로, limit초 안에 닿게 한다. 가까우면 base 빠르기로 천천히 걷는다
-const routeFor=(dest,limit,base)=>{const q=pathTo(dest);if(!q)return null;let l=0,a=me.g.position;q.forEach(b=>{l+=Math.hypot(a.x-b.x,a.z-b.z);a=b});return {pts:q,v:Math.max(base,l/limit),len:l}};
+const routeFor=(dest,limit,base)=>{const q=pathTo(dest);if(!q)return null;let l=0,a=me.g.position;q.forEach(b=>{l+=Math.hypot(a.x-b.x,a.z-b.z);a=b});if(inGHp(dest)||inGHp(me.g.position))limit-=1; // 온실 안에서는 천천히 걸으므로 그만큼 미리 뺀다
+ return {pts:q,v:Math.max(base,l/limit),len:l}};
 // 걸어가다가 끼면 그 자리에서 길을 다시 찾고, 그래도 못 가면 그곳으로 바로 옮긴다
 let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?pathTo(walk.p):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;walk.jump()}};
