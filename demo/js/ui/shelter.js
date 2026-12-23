@@ -13,7 +13,7 @@ const openFull=on=>{if(on&&cardI>=0)poemInto(cft,ST[cardI].full);cft.hidden=!on;
 cfull.addEventListener('click',()=>openFull(cft.hidden));
 const openCard=on=>{card.classList.toggle('open',on);cmore.setAttribute('aria-expanded',on);if(!on)openFull(false)};
 cmore.addEventListener('click',()=>openCard(!card.classList.contains('open')));
-const showCard=i=>{if(i!==cardI){cardI=i;openCard(false);if(i>=0)turnPoem(ST[i])}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';card.classList.add('on')};
+const showCard=i=>{if(i!==cardI){cardI=i;openCard(false);}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';card.classList.add('on')};
 const savedBtn=document.getElementById('saved'),drawer=document.getElementById('drawer'),dlist=document.getElementById('dlist');
 const SAVE_MAX=10,today=()=>new Date().toLocaleDateString('sv');
 const keep=()=>{try{localStorage.setItem('gy-saved2',JSON.stringify({d:today(),items:saved}))}catch(e){}};
@@ -23,9 +23,9 @@ const markVisit=i=>{if(visited.has(i))return;visited.add(i);dots[i].classList.ad
 const saveItem=it=>{if(saved.some(x=>x.k===it.k))return 'dup';if(saved.length>=SAVE_MAX)return 'full';saved.push(it);renderSaved();keep();return 'ok'};
 // 쉼터에 3초 머무르면 다녀간 곳으로 채워진다. 누를 것은 없다
 let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
-const keepVisit=()=>{try{localStorage.setItem('gy-visit4',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
+const keepVisit=()=>{try{localStorage.setItem('gy-visit7',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
 const restStep=(dt,moving)=>{if(cur<0||moving||cur!==restI||visited.has(cur)||landEl.classList.contains('on')){restI=cur;restT=0;return}restT+=dt;if(restT<REST_S)return;markVisit(cur);keepVisit();if(visited.size===ST.length)doneChime()};
-try{const v=JSON.parse(localStorage.getItem('gy-visit4')||'{}');if(v.d===today()&&Array.isArray(v.v))v.v.forEach(i=>{if(Number.isInteger(i)&&ST[i])markVisit(i)})}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('gy-visit7')||'{}');if(v.d===today()&&Array.isArray(v.v))v.v.forEach(i=>{if(Number.isInteger(i)&&ST[i])markVisit(i)})}catch(e){}
 try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q})});renderSaved();keep()}catch(e){}
 // send the day's sentences to one's own mail: opens the mail app with them written in, nothing goes through us
 {const dm=document.getElementById('dmail'),de=document.getElementById('dmail-e'),dc=document.getElementById('dcopy');

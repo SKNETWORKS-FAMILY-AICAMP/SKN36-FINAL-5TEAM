@@ -61,9 +61,10 @@ const unstick=dt=>{if(!target){stk.t=0;return}stk.t+=dt;if(stk.t<.6)return;const
 // 사서에게 가는 길: 바닥을 30cm 칸으로 나눠 부딪히는 칸을 피하고, 되도록 산책로와 다리로 가는 가장 짧은 길을 찾는다
 const LIB_SPOT=V(GH.x+3,GH.z+2.2),CELL=.3,GX0=-45,GZ0=-58,GW=300,GHT=450;
 const pathTo=(dest,start)=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,Math.round((z-GZ0)/CELL)))*GW+Math.max(0,Math.min(GW-1,Math.round((x-GX0)/CELL))),X=i=>GX0+i%GW*CELL,Z=i=>GZ0+Math.floor(i/GW)*CELL;
- const cost=new Float32Array(N).fill(4),near=(x,z,r,f)=>{const a=Math.ceil((x-r-GX0)/CELL),b=Math.floor((x+r-GX0)/CELL),c=Math.ceil((z-r-GZ0)/CELL),d=Math.floor((z+r-GZ0)/CELL);for(let j=Math.max(0,c);j<=Math.min(GHT-1,d);j++)for(let i=Math.max(0,a);i<=Math.min(GW-1,b);i++)f(j*GW+i,GX0+i*CELL,GZ0+j*CELL)};
+ const cost=new Float32Array(N).fill(2.2),near=(x,z,r,f)=>{const a=Math.ceil((x-r-GX0)/CELL),b=Math.floor((x+r-GX0)/CELL),c=Math.ceil((z-r-GZ0)/CELL),d=Math.floor((z+r-GZ0)/CELL);for(let j=Math.max(0,c);j<=Math.min(GHT-1,d);j++)for(let i=Math.max(0,a);i<=Math.min(GW-1,b);i++)f(j*GW+i,GX0+i*CELL,GZ0+j*CELL)};
  sP.forEach((s,k)=>{const n=sP[k+1]||s;for(let u=0;u<4;u++)near(s.x+(n.x-s.x)*u/4,s.z+(n.z-s.z)*u/4,1.2,(i)=>{cost[i]=40})}); // 시냇물은 되도록 건너지 않는다
  pP.forEach(p=>near(p.x,p.z,.9,(i,x,z)=>{if(Math.hypot(x-p.x,z-p.z)<.9)cost[i]=1}));
+ cP.forEach(p=>near(p.x,p.z,.7,i=>{if(cost[i]<30)cost[i]=1}));
  near(GH.x,GH.z,7,(i,x,z)=>{if(Math.abs(x-GH.x)<6&&Math.abs(z-GH.z)<4.5)cost[i]=1});
  for(const o of OB)near(o.x,o.z,o.r+AR,(i,x,z)=>{const dx=x-o.x,dz=z-o.z;if(o.c){if(Math.hypot(dx,dz)<o.r+AR)cost[i]=0}else{const lx=Math.abs(dx*o.ca-dz*o.sa)-o.hx,lz=Math.abs(dx*o.sa+dz*o.ca)-o.hz;if(Math.hypot(Math.max(0,lx),Math.max(0,lz))<AR)cost[i]=0}});
  const mp=start||me.g.position,s=ci(mp.x,mp.z),e=ci(dest.x,dest.z);
@@ -79,5 +80,8 @@ const pathTo=(dest,start)=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,M
 const trailRoute=dest=>{const p=me.g.position,mi=inGHp(p)?240:tIdx(p.x,p.z),di=inGHp(dest)?240:tIdx(dest.x,dest.z);if(Math.abs(mi-di)<12)return pathTo(dest);
  const a=Math.hypot(p.x-pP[mi].x,p.z-pP[mi].z)<1.2?[]:pathTo(pP[mi]),b=pathTo(dest,pP[di]);if(!a||!b)return pathTo(dest);
  const mid=[],dir=di<mi?-1:1;for(let i=mi+dir*2;dir>0?i<di:i>di;i+=dir*2)mid.push(pP[i].clone());return [...a,...mid,...b]};
+// 갈 길과 빠르기: limit초 안에 닿게 한다. 산책로로 돌아가면 뛰어야 할 만큼 멀 때(cut이면 언제나)는 지름길로 간다
+const RUN=8.5,routeFor=(dest,limit,base,cut)=>{const len=q=>{let l=0,a=me.g.position;q.forEach(b=>{l+=Math.hypot(a.x-b.x,a.z-b.z);a=b});return l};
+ let q=cut?null:trailRoute(dest);if(!q||len(q)/limit>RUN)q=pathTo(dest)||q;return q&&{pts:q,v:Math.max(base,len(q)/limit)}};
 // 걸어가다가 끼면 그 자리에서 길을 다시 찾고, 그래도 못 가면 그곳으로 바로 옮긴다
-let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?trailRoute(walk.p):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;walk.jump()}};
+let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?pathTo(walk.p):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;walk.jump()}};

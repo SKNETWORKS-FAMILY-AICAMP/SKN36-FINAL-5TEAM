@@ -1,4 +1,4 @@
-// 쉬어 가는 곳 네 군데와 지나가는 풍경, 유리온실 북카페, 겨울 장식
+// 쉼터 일곱 곳, 유리온실 북카페, 겨울 장식
 // station builds
 const books=(par,x,y,z,n,rot)=>{for(let i=0;i<n;i++){const h=.32+rnd()*.16;add(new T.BoxGeometry(.11,h,.3),M([0xf7c9a8,0xcfe0c8,0xcfe4ef,0xf8e3a3,0xe4d4ee,0xf6b5b0,0xffffff][Math.floor(rnd()*7)]),x+i*.125,y+h/2,z,par).rotation.y=rot||0}};
 const LANT=[];const lantern=(par,x,z,h)=>{const a=add(new T.CylinderGeometry(.06,.08,h,6),M(0xa98262),x,h/2,z,par),b=add(new T.BoxGeometry(.4,.5,.4),G(0xffe2a0,.35),x,h+.2,z,par),c=add(new T.ConeGeometry(.36,.25,4),M(0xa98262),x,h+.58,z,par);c.rotation.y=PI/4;LANT.push({par,x,z,h,objs:[a,b,c]})};
