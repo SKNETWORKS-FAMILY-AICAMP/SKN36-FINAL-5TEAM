@@ -1,6 +1,6 @@
 // 새, 나뭇잎, 반딧불, 별과 달, 해
 // birds, leaves, fireflies, sparkles
-const birds=[];for(let i=0;i<6;i++){const b=new T.Group();[-1,1].forEach(k=>{const w=new T.Mesh(new T.ConeGeometry(.18,.7,3),M(0x7a6a5e));w.rotation.z=k*PI/2;w.position.x=k*.32;b.add(w)});b.userData={r:12+rnd()*16,s:.15+rnd()*.15,o:rnd()*6,h:13+rnd()*6,cx:(rnd()-.5)*30,cz:(rnd()-.5)*50};scene.add(b);birds.push(b)}
+const birds=[];for(let i=0;i<6;i++){const b=new T.Group();[-1,1].forEach(k=>{const w=new T.Mesh(new T.ConeGeometry(.18,.7,3),M(0x7a6a5e));w.rotation.z=k*PI/2;w.position.x=k*.32;b.add(w)});b.userData={r:12+rnd()*16,s:.15+rnd()*.15,o:rnd()*6,h:13+rnd()*6,cx:(rnd()-.5)*90,cz:WC+(rnd()-.5)*50};scene.add(b);birds.push(b)}
 const leafGeo=new T.PlaneGeometry(.18,.12);const pM=[0,1,2,3].map(()=>new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));const leaves=[];for(let i=0;i<140;i++){const m=new T.Mesh(leafGeo,pM[i%4]);m.userData={o:rnd()*10,x:(rnd()-.5)*26,z:(rnd()-.5)*26,sp:.6+rnd()*.6,i};m.visible=false;scene.add(m);leaves.push(m)}
 const fireM=new T.MeshBasicMaterial({color:0xfff1a8,transparent:true,opacity:0,fog:false});const flies=[];for(let i=0;i<70;i++){const t=rnd(),p=path.getPointAt(t);const m=new T.Mesh(new T.SphereGeometry(.06,5,4),fireM);m.userData={x:p.x+(rnd()-.5)*12,z:p.z+(rnd()-.5)*12,o:rnd()*6};scene.add(m);flies.push(m)}
 const starP=[];for(let i=0;i<520;i++){const a=rnd()*PI*2,e=.12+rnd()*1.35;starP.push(Math.cos(a)*Math.cos(e)*120,Math.sin(e)*120,Math.sin(a)*Math.cos(e)*120)}

@@ -17,7 +17,7 @@
 .dmail{border-top:1px solid #e8dfcc;margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}.dmail[hidden]{display:none}.dmail div{display:flex;gap:6px}.dmail input{flex:1;min-width:0;min-height:38px;border:1px solid #ddd2bb;border-radius:999px;padding:0 12px;font:inherit;background:#fff}.dmail input[aria-invalid]{border-color:#d2694a}.dmail button{border:0;border-radius:999px;min-height:38px;padding:0 14px;background:#f4a77e;color:#3d2f27;font:inherit}.dmail .dcopy{align-self:flex-start;background:#eef0e2;min-height:32px}.dmail small{color:#8a7a68}
 .drawer header{position:sticky;top:-14px;z-index:1;display:flex;justify-content:space-between;align-items:center;margin:-14px -16px 4px;padding:8px 8px 4px 16px;background:rgba(255,251,242,.98)}.drawer header button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#eef0e2;color:#4a3f38;font-size:16px}
 /* 컴퓨터: 펼친 작은 지도 옆에 열어 지도와 단추를 덮지 않는다 */
-@media(min-width:601px){body:not(.minifold) .drawer{left:226px;top:122px}}
+@media(min-width:601px){body:not(.minifold) .drawer{left:262px;top:122px}}
 .drawer h3{margin:0;font:700 17px "Gowun Batang",serif}
 .drawer p{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.5}
 .drawer p small{display:block;font-family:"Gowun Dodum",sans-serif;color:#7d8f6e;font-size:13px}

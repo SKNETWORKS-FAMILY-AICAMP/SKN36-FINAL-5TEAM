@@ -115,5 +115,5 @@ const OWN_BOOKS=[{book:'사랑에 관한 6가지 단상',cover:OWN_COVER,say:'�
 // face-out copy of the owner's book on the upper shelf, cover facing the room
 {const tl=new T.TextureLoader(),fm=new T.MeshBasicMaterial({color:0xf2ece2});const ob0=OWN_BOOKS[0],useCard=()=>{const c=document.createElement('canvas');c.width=300;c.height=430;const o={book:ob0.book,author:ob0.author,mood:4,c:OWN.c,season};drawTitleCard(c,o);const t=new T.CanvasTexture(c);fm.map=t;fm.needsUpdate=true;cardFonts(o).then(()=>{drawTitleCard(c,o);t.needsUpdate=true})};const ct=tl.load(OWN_COVER,undefined,undefined,useCard);if('colorSpace' in ct&&T.SRGBColorSpace)ct.colorSpace=T.SRGBColorSpace;fm.map=ct;const pg=M(0xc98f6b,false);const ob=new T.Mesh(new T.BoxGeometry(.05,.6,.41),[fm,pg,pg,pg,pg,pg]);ob.position.set(GH.x-5.19,2.14,GH.z-.2);ob.rotation.z=.1;ob.castShadow=true;scene.add(ob);OWN.cover=ob}
 // station markers (floating books)
-const markers=ST.map(st=>{const g=new T.Group();const y=st.t===1?7.2:3.2;g.position.set(st.trig.x,y,st.trig.z);scene.add(g);
+const markers=ST.map(st=>{const g=new T.Group();const y=st.gh?7.2:3.2;g.position.set(st.trig.x,y,st.trig.z);scene.add(g);
  const mm=G(0xfff1c4,.45);[-1,1].forEach(k=>{const p=new T.Mesh(new T.BoxGeometry(.38,.5,.03),mm);p.position.x=k*.19;p.rotation.y=-k*.4;g.add(p)});return {g,mm}});

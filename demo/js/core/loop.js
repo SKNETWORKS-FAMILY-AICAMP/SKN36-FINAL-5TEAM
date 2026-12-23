@@ -18,7 +18,7 @@ const frame=()=>{
  else if(target){routeDoor();mv.subVectors(target,me.g.position);mv.y=0;if(route.length&&mv.length()<.9){target=route.shift();mv.subVectors(target,me.g.position);mv.y=0}
   if(mv.length()<.2){target=null;mv.set(0,0,0);auto=false;if(walk){const w=walk;walk=null;w.done()}}}
  const moving=mv.lengthSq()>0;
- if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0?goalV:auto?(walk&&walk.v||8):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const wz=me.g.position.z-WC,r=Math.hypot(me.g.position.x,wz);if(r>WR){me.g.position.x*=WR/r;me.g.position.z=WC+wz*WR/r}
+ if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0?goalV:auto?(walk&&walk.v||8):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const r=inW(me.g.position.x,me.g.position.z);if(r>1){me.g.position.x=WOX+(me.g.position.x-WOX)/r;me.g.position.z=WC+(me.g.position.z-WC)/r}
   let d=Math.atan2(mv.x,mv.z)-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*10)}
  collide(me.g.position);unstick(dt);me.g.position.y=bridgeY(me.g.position);
  const inGH=Math.abs(me.g.position.x-GH.x)<6&&Math.abs(me.g.position.z-GH.z)<4.5;if(inGH)me.g.position.y=.2;

@@ -8,11 +8,11 @@
   if(reduce){go();return}fade.classList.add('on');setTimeout(go,320)};
  G.jumpTo=jumpTo;
  G.toDanbi=()=>jumpTo(LIB_SPOT,'lib',openChat);
- // 산책하는 걸음은 4. 어디든 20초 안에 닿게 하되(여유를 두고 19초로 잡는다) 걸음이 급해 보이지 않게 한다. 사서에게 갈 때는 지름길로 8, 이보다 빠르면 뛰는 것처럼 보인다
+ // 산책하는 걸음은 4. 어디든 20초 안에 닿게 하고(여유를 두고 19초), 사서에게는 15초쯤에 닿게 한다
  const STROLL=4;
  // 걸어가기: 산책로를 따라 저절로 걸어가고, 도착하면 after를 한다. 길이 정말 막혔을 때만 바로 옮긴다
  const ro=n=>{const j=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(j&&j!==8?'으로':'로')};
- const walkTo=(p,rot,name,after,cut)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),go=cut?routeFor(p,19,8,1):routeFor(p,19,STROLL);if(!go){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
+ const walkTo=(p,rot,name,after,cut)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),go=routeFor(p,cut?15:19,STROLL);if(!go){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
   const v=go.v;route=go.pts;target=route.shift();auto=true;stuckN=0;walk={p,jump,v,done:()=>{const r=rot==='lib'?Math.atan2(lib.g.position.x-me.g.position.x,lib.g.position.z-me.g.position.z):rot;yawT=r+PI;if(rot==='lib')meetDanbi();else faceT=r+PI;after&&after()}};
   if(me.g.position.distanceTo(p)>9)say(me,ro(name)+' 걸어가는 중',2400)};
  // 사서에게 말 걸기: 온실까지 걸어가서 대화창을 연다
@@ -21,27 +21,27 @@
  const toZone=G.toZone=i=>{if(i===GI){walkTo(LIB_SPOT,'lib','온실',openChat);return}const st=ST[i],tg=st.tg;walkTo(st.trig,Math.atan2(tg.x,tg.z),ZONES[i],()=>{hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true)})};
  const toShelf=k=>{const md=k===4?OWN:MOODS[k];const p=k===4?V(OWN.pos.x+1.5,OWN.pos.z):V(md.pos.x,md.pos.z+1.5);
   walkTo(p,k===4?-PI/2:PI,k===4?'주인장 서가':SHN[k]+' 서가',()=>{if(k===4)return;litIdx=k;shelfLight.color.setHex(md.c);shelfLight.position.set(md.pos.x,2.6,md.pos.z-.2);setTimeout(()=>{if(fetch_.st==='idle'&&litIdx===k)litIdx=-1},7000)})};
- // 숲 지도: 길·구역·온실을 위에서 본 모양 그대로 그린다 (입구가 아래, 온실이 위)
+ // 숲 지도: 길·구역·온실을 위에서 본 모양 그대로 그린다 (입구가 아래 가운데, 온실이 한가운데)
  const ZC=['#f2a8be','#b9a0d8','#7fb07a','#8ecfd0','#c9b48a','#e59a5b','#bfe0d6'];
- let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pP.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});z0=Math.min(z0,GH.z-6);x0-=9;x1+=9;z1+=5;
- const VW=x1-x0,VH=z1-z0,fs=VH/34,pd=pP.map((p,k)=>(k?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('');
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pP.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});z0=Math.min(z0,GH.z-6)-13;x0-=13;x1+=11;z1+=6;
+ const VW=x1-x0,VH=z1-z0,fs=VW/27,pd=pP.map((p,k)=>(k?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('');
  const msv=document.getElementById('mapsvg');msv.setAttribute('viewBox',`0 0 ${VW.toFixed(1)} ${VH.toFixed(1)}`);
  let h=`<rect width="${VW}" height="${VH}" rx="${fs}" fill="#eef2e4"/>`;
  // 길가 풍경은 바탕 색으로 보인다 (꽃길, 라벤더, 대나무, 물가, 자작나무, 단풍, 소나무)
- ZSEG.forEach(([,k],i)=>{const a=i?ZSEG[i-1][0]:0,b=Math.min(ZSEG[i][0],1);h+=`<path d="${pP.slice(Math.floor(a*240),Math.ceil(b*240)+1).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="${['#f2a8be','#b9a0d8','#7fb07a','#8ecfd0','#d9d9b4','#e59a5b','#7e9c7c'][k]}" stroke-width="${fs*3.4}" stroke-linejoin="round" opacity=".32"/>`});
- h+=`<path d="${sP.filter(p=>p.x>x0&&p.x<x1).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#a9d3de" stroke-width="${fs*.7}"/>`;
- h+=CUT.map(c=>`<path d="${c.getSpacedPoints(8).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#d9c49c" stroke-width="${fs*.35}" stroke-dasharray="${fs*.5} ${fs*.35}"/>`).join('');
+ ZSEG.forEach(([,k],i)=>{const a=i?ZSEG[i-1][0]:0,b=Math.min(ZSEG[i][0],1);h+=`<path d="${pP.slice(Math.floor(a*PN),Math.ceil(b*PN)+1).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="${['#f2a8be','#b9a0d8','#7fb07a','#8ecfd0','#d9d9b4','#e59a5b','#7e9c7c'][k]}" stroke-width="${fs*2.5}" stroke-linejoin="round" opacity=".32"/>`});
+ h+=`<path d="${sP.filter(p=>p.x>x0&&p.x<x1).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#a9d3de" stroke-width="${fs*.6}"/><ellipse cx="${POND.x-x0}" cy="${POND.z-z0}" rx="${POND.r*1.12}" ry="${POND.r}" fill="#a9d3de"/>`;
+ h+=CUT.map((c,i)=>`<path d="${c.getSpacedPoints(8).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#d9c49c" ${i?`stroke-width="${fs*.24}" stroke-dasharray="${fs*.4} ${fs*.3}"`:`stroke-width="${fs*.65}" stroke-linecap="round"`}/>`).join('');
  h+=`<path d="${pd}" fill="none" stroke="#d9c49c" stroke-width="${fs*.9}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const gx=GH.x-x0,gz=GH.z-z0;h+=`<g class="zp" data-z="${GI}"><rect x="${gx-6}" y="${gz-4.5}" width="12" height="9" rx="1.5" fill="#bfe0d6" stroke="#fff" stroke-width="${fs*.25}"/><path d="M${gx-6} ${gz}h12M${gx-2} ${gz-4.5}v9M${gx+2} ${gz-4.5}v9" stroke="#fff" stroke-width="${fs*.15}"/>`+
-  `<text x="${gx+7.5}" y="${gz+fs*.35}" font-size="${fs}" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">온실</text></g>`;
- ST.forEach((st,i)=>{if(i===GI)return;const x=st.trig.x-x0,z=st.trig.z-z0,left=x>VW*.55;
+  `<text x="${gx}" y="${gz-6.2}" font-size="${fs}" text-anchor="middle" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">온실</text></g>`;
+ ST.forEach((st,i)=>{if(i===GI)return;const x=st.trig.x-x0,z=st.trig.z-z0,dn=st===S_BAMBOO||st===S_HUT||st===S_LAV;
   h+=`<g class="zp" data-z="${i}"><circle cx="${x}" cy="${z}" r="${fs*2.2}" fill="transparent"/><circle cx="${x}" cy="${z}" r="${fs*.75}" fill="${ZC[i]}" stroke="#fff" stroke-width="${fs*.22}"/>`+
-  `<text x="${left?x-fs*1.3:x+fs*1.3}" y="${z+fs*.35}" font-size="${fs}" text-anchor="${left?'end':'start'}" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">${ZONES[i]}</text></g>`});
+  `<text x="${i?Math.min(Math.max(x,fs*3.4),VW-fs*3.4):x+fs*1.1}" y="${i?(dn?z+fs*1.75:z-fs*1.1):z+fs*.35}" font-size="${fs}" text-anchor="${i?'middle':'start'}" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">${ZONES[i]}</text></g>`});
  h+=`<circle id="mme" r="${fs*1.15}" fill="none" stroke="#e9a37a" stroke-width="${fs*.35}"/><circle id="mme2" r="${fs*.45}" fill="#e9a37a"/><g id="mpin" visibility="hidden"><path d="M0 0c-${fs*.7} -${fs*1.1} -${fs*1.1} -${fs*1.6} -${fs*1.1} -${fs*2.1}a${fs*1.1} ${fs*1.1} 0 1 1 ${fs*2.2} 0c0 ${fs*.5} -${fs*.4} ${fs} -${fs*1.1} ${fs*2.1}z" fill="#e0362c"/><circle cy="-${fs*2.1}" r="${fs*.4}" fill="#fff"/></g>`;
  msv.innerHTML=h;
  // 왼쪽 위 작은 지도 버튼 (지금 위치 점)
  const mb=document.querySelector('#mapb svg'),k30=28/Math.max(VW,VH),ox=(30-VW*k30)/2,oz=(30-VH*k30)/2;
- mb.innerHTML=`<path d="${pP.filter((p,k)=>k%6===0||k===240).map((p,k)=>(k?'L':'M')+((p.x-x0)*k30+ox).toFixed(1)+' '+((p.z-z0)*k30+oz).toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle id="mbme" r="2.6" fill="#f4a77e" stroke="#fff" stroke-width="1"/>`;
+ mb.innerHTML=`<path d="${pP.filter((p,k)=>k%6===0||k===PN).map((p,k)=>(k?'L':'M')+((p.x-x0)*k30+ox).toFixed(1)+' '+((p.z-z0)*k30+oz).toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle id="mbme" r="2.6" fill="#f4a77e" stroke="#fff" stroke-width="1"/>`;
  const mbme=document.getElementById('mbme');
  setInterval(()=>{if(!me)return;mbme.setAttribute('cx',((me.g.position.x-x0)*k30+ox).toFixed(1));mbme.setAttribute('cy',((me.g.position.z-z0)*k30+oz).toFixed(1))},500);
  const msh=document.getElementById('mapsh'),mgo=document.getElementById('mgo'),mgon=document.getElementById('mgon'),pin=document.getElementById('mpin'),shelfBox=document.getElementById('mshelf');
@@ -97,11 +97,11 @@
  gnx.addEventListener('click',()=>{if(gi<2)showG(gi+1);else endGuide()});document.getElementById('gskip').addEventListener('click',endGuide);
  // 첫 화면에서 들어온 뒤: 온실로 바로 / 숲길(이어서 걷기·첫 방문 카드)
  G.afterEnter=()=>{G.endEnter&&G.endEnter();if(G.dan){G.dan=false;G.toDanbi();return}
-  let ps=null;try{ps=JSON.parse(sessionStorage.getItem('gy-pos')||'null')}catch(e){}
+  let ps=null;try{ps=JSON.parse(sessionStorage.getItem('gy-pos2')||'null')}catch(e){}
   if(ps&&Date.now()-ps.t<30*60e3&&Math.hypot(ps.x-pP[0].x,ps.z-pP[0].z)>3){me.g.position.set(ps.x,0,ps.z);me.g.rotation.y=ps.r;yaw=ps.r+PI}
   let seen=null;try{seen=localStorage.getItem('gy-guide')}catch(e){}if(!seen)setTimeout(showGuide,700)};
  // 이동 중 사용: 화면을 안 볼 때 소리를 멈추고, 자리를 기억해 다시 열면 이어서 걷는다
- const savePos=()=>{if(document.getElementById('land').classList.contains('on'))return;try{sessionStorage.setItem('gy-pos',JSON.stringify({x:+me.g.position.x.toFixed(2),z:+me.g.position.z.toFixed(2),r:+me.g.rotation.y.toFixed(3),t:Date.now()}))}catch(e){}};
+ const savePos=()=>{if(document.getElementById('land').classList.contains('on'))return;try{sessionStorage.setItem('gy-pos2',JSON.stringify({x:+me.g.position.x.toFixed(2),z:+me.g.position.z.toFixed(2),r:+me.g.rotation.y.toFixed(3),t:Date.now()}))}catch(e){}};
  setInterval(savePos,3000);addEventListener('pagehide',savePos);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos();if(ac&&ac.state==='running')ac.suspend()}else if(ac&&sndOn)ac.resume()});
 }

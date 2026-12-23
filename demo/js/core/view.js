@@ -21,6 +21,6 @@ const stepView=(dt,moving)=>{const hp=me.g.position,e=reduce?1:Math.min(1,dt*2.4
  if(SHOT.k>.001){gCam.lerp(gTmp.set(GH.x+SHOT.p.x,SHOT.p.y,GH.z+SHOT.p.z),SHOT.k);gLook.lerp(gTmp.set(GH.x+SHOT.l.x,SHOT.l.y,GH.z+SHOT.l.z),SHOT.k)}
  camera.position.copy(gCam);camera.lookAt(gLook);
  const W=innerWidth,H=innerHeight,ph=W<=600,on=SHOT.on&&chat.classList.contains('on');
- shX+=((on&&!ph?(chatW-(miniEl.offsetParent?200:0))/2:0)-shX)*e;shY+=((on&&ph?chatH/2:0)-shY)*e;
+ shX+=((on&&!ph?(chatW-(miniEl.offsetParent?236:0))/2:0)-shX)*e;shY+=((on&&ph?chatH/2:0)-shY)*e;
  const zt=1+((ph?.48:.92)*SHOT.z-1)*SHOT.k;
  if(Math.abs(zt-camZ)>.001||shX>.5||shY>.5||camera.view){camZ=zt;camera.zoom=zt;if(shX>.5||shY>.5)camera.setViewOffset(W,H,shX,shY,W,H);else camera.clearViewOffset();camera.updateProjectionMatrix();if(shX<=.5&&shY<=.5)camera.view=null}};

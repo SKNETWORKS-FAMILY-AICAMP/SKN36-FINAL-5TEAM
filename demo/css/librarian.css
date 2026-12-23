@@ -63,6 +63,9 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 .bcard>div:nth-child(2){min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .bcard .ftxt{max-height:none;overflow:visible}
 .log,.gsheet .sp,.drawer,.bpanel,.card .ftxt{overscroll-behavior:contain;touch-action:pan-y}
-/* 전문을 펼치면 표지를 접고 글을 넓게 본다 */
-@media(max-width:760px){.bcard:has(.ftxt:not([hidden])) .cov{display:none}.bcard:has(.ftxt:not([hidden]))>div:nth-child(2){grid-column:1/-1}}
+/* 휴대폰에서 전문을 펼치면 작은 표지를 제목 옆에 두고, 글은 창 너비를 다 쓴다 */
+@media(max-width:760px){.bcard:has(.ftxt:not([hidden])){display:block;overflow:auto;overscroll-behavior:contain;padding-bottom:0!important}
+ .bcard:has(.ftxt:not([hidden])) .cov{float:left;width:72px;margin:2px 14px 8px 0}
+ .bcard:has(.ftxt:not([hidden]))>div:nth-child(2){overflow:visible}.bcard:has(.ftxt:not([hidden])) .ftxt{clear:both}
+ .bcard:has(.ftxt:not([hidden])) .ft{position:sticky;bottom:0;clear:both;margin:0 -20px;padding:10px 20px 14px;background:#fffbf2}}
 @media(max-width:600px){.bcard .ft{flex-wrap:nowrap}.bcard .ft button{flex:1 1 auto;padding:0 10px;white-space:nowrap}}
