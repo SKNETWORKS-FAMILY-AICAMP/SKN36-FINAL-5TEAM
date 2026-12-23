@@ -39,6 +39,10 @@ const copyText=t=>{const a=document.createElement('textarea'),f=document.activeE
   const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "글로 복사"를 누른 뒤 메일에 붙여넣어 주세요.';
   go(link(ok?'(여기에 붙여넣기를 해 주세요. Ctrl+V)':'(고요서가 숲길에서 복사한 글을 붙여넣어 주세요.)'))});
  dc.addEventListener('click',()=>{const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent='글로 복사',1800)};if(copyText(body()))done();else try{navigator.clipboard.writeText(body()).then(done,()=>{})}catch(e){}})}
+// 휴대폰에서 메일 주소를 적는 동안에는 창을 화면 맨 위로 올리고 메일 칸을 문장보다 먼저 보인다. 키패드가 아래를 가려도 입력란과 보내기가 남는다
+{const dm=document.getElementById('dmail');let t=0;const phone=matchMedia('(max-width:760px),(pointer:coarse)');
+ dm.addEventListener('focusin',e=>{clearTimeout(t);if(e.target.id==='dmail-e'&&phone.matches){drawer.classList.add('mailing');drawer.scrollTop=0}});
+ dm.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(()=>{drawer.classList.remove('mailing');window.scrollTo(0,0)},700)})}
 // 담은 문장 창: ✕, 바깥 누르기, Esc, '담은 문장' 단추 어느 것으로도 닫힌다
 savedBtn.addEventListener('click',()=>drawer.classList.toggle('on'));
 {const shut=()=>drawer.classList.remove('on');document.getElementById('drawx').addEventListener('click',shut);
