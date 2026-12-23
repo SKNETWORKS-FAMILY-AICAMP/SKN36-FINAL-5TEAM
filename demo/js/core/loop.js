@@ -37,7 +37,7 @@ const frame=()=>{
  let ni=-1,nd=1e9;ST.forEach((st,i)=>{const d=Math.hypot(me.g.position.x-st.trig.x,me.g.position.z-st.trig.z);if(d<nd){nd=d;ni=i}});
  const near=inGHp(me.g.position)?5:nd<(ni===5?6:4.5)?ni:-1;
  if(near!==cur){cur=near;showCard(cur)}
- restStep(dt);
+ restStep(dt,moving);
  if(goal>=0&&!route.length&&near===goal)found();
  if(zgo>=0&&!target&&!route.length){const z=zgo;zgo=-1;if(near===z&&z!==5){hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true);}}
  zoneTick(dt);

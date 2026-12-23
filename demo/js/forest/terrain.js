@@ -41,7 +41,7 @@ const ST=[
  {n:'책 오두막',mood:'혼자 있고 싶을 때',q:'산모퉁이를 돌아 논가 외딴 우물을 홀로 찾아가선 가만히 들여다봅니다.',src:'윤동주 「자화상」',t:.6,side:5.2},
  {n:'햇살 빈터',mood:'다시 시작하고 싶을 때',q:'어제도 가고 오늘도 갈 / 나의 길 새로운 길',src:'윤동주 「새로운 길」',t:.8,side:-6},
  {n:'유리온실 북카페',mood:'오늘의 한 권을 고를 때',q:'아이야 우리 식탁엔 은쟁반에 / 하이얀 모시 수건을 마련해 두렴',src:'이육사 「청포도」',t:1,side:0},
- {n:'라벤더 퍼걸러',mood:'마음을 환기하고 싶을 때',q:'돌담에 속삭이는 햇발같이 / 풀 아래 웃음짓는 샘물같이 / 내 마음 고요히 고운 봄 길 위에 / 오늘 하루 하늘을 우러르고 싶다',src:'김영랑 「돌담에 속삭이는 햇발」',t:.112,side:-4.8}];
+ {n:'라벤더 쉼터',mood:'마음을 환기하고 싶을 때',q:'돌담에 속삭이는 햇발같이 / 풀 아래 웃음짓는 샘물같이 / 내 마음 고요히 고운 봄 길 위에 / 오늘 하루 하늘을 우러르고 싶다',src:'김영랑 「돌담에 속삭이는 햇발」',t:.112,side:-4.8}];
 ST.forEach(st=>{const p=path.getPointAt(Math.min(st.t,1)),tg=path.getTangentAt(Math.min(st.t,1)),n=new T.Vector3(-tg.z,0,tg.x);
  st.p=p;st.tg=tg;st.nook=p.clone().addScaledVector(n,st.side);st.face=Math.atan2(-n.x*Math.sign(st.side||1),-n.z*Math.sign(st.side||1));
  st.trig=p.clone().addScaledVector(n,st.side*.45);if(st.t===1){st.trig=V(0,-43)}});
