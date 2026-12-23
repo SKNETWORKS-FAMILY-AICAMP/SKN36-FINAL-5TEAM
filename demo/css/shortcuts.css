@@ -21,6 +21,12 @@
 #jfade{position:fixed;inset:0;z-index:15;background:#fbf6ec;opacity:0;pointer-events:none;transition:opacity .3s ease}#jfade.on{opacity:1}
 #mapb svg.mm{width:30px;height:30px}
 #more{display:none}
+/* 작은 지도: 접으면 왼쪽 위 지도 단추로 줄어든다 */
+.mnav{position:relative;width:196px;border-radius:18px;background:rgba(251,246,236,.88);box-shadow:0 6px 18px rgba(60,70,40,.22);padding:6px}
+.mnav .mo{display:block;width:100%;padding:0;border:0;background:none}.mnav .mo svg{display:block;width:100%;height:auto;max-height:calc(100vh - 380px)}
+.mnav .mo svg>rect{opacity:.55}.mnav .mo svg>path:last-of-type{stroke:#c08f4a}.mnav .mo text{font-size:5.1px}.mnav .zp{cursor:pointer}
+.mnav .mf{padding:0;z-index:1;position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(239,230,214,.95);color:#4a3f38;display:grid;place-items:center}.mnav .mf svg.i{stroke:#4a3f38}
+.mnav.fold{display:none}body:not(.minifold) #mapb{display:none}
 .gsheet{position:fixed;inset:0;z-index:12;display:none;background:rgba(40,30,20,.35)}.gsheet.on{display:block}
 .gsheet .sp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#fbf6ec;color:#4a3f38;border-radius:24px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .gsheet .sx{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#efe6d6;color:#4a3f38;font-size:18px}
@@ -49,6 +55,8 @@
 @media(max-width:600px){
  .tr .pills,.tr #seasons,.tr #time,.tl #prog,.tl #reset{display:none!important}
  #more{display:grid;width:48px;height:48px;border:0;border-radius:50%;place-items:center}
+ .mnav{width:86px;border-radius:14px;padding:4px;background:rgba(251,246,236,.9);order:4}.mnav #nme path{transform:scale(1.7)}.mnav #nme circle{transform:scale(1.5)}.mnav .mo text{display:none}.mnav .mf{right:-20px;top:-6px;width:32px;height:32px;box-shadow:0 2px 6px rgba(60,70,40,.25)}
+ body:has(.chat.on) .mnav,body:has(.bcard.on) .mnav{display:none}
  .bar{padding:4px 6px;align-items:flex-end;overflow:visible}
  .bar #a-br{order:1}.bar #a-lb{order:2}.bar #a-bk{order:3}
  .bar #a-lb{flex:0 0 104px;height:86px;min-height:0;margin:-30px 2px 0;border-radius:43px;white-space:nowrap;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}

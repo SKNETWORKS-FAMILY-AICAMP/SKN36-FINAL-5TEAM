@@ -64,7 +64,7 @@ const frame=()=>{
   sparks.forEach(sp=>{const d=sp.userData;const uu=(d.u+t*.012)%1,p=stream.getPointAt(uu),tg=stream.getTangentAt(uu);sp.position.set(p.x-tg.z*d.off,.08,p.z+tg.x*d.off);sp.rotation.z=Math.atan2(tg.x,tg.z);sp.material.opacity=.6*(1-L.ice)});
   flies.forEach(f=>{const d=f.userData;f.position.set(d.x+Math.sin(t*.5+d.o)*1.2,1+Math.sin(t*.8+d.o)*.6,d.z+Math.cos(t*.4+d.o)*1.2);f.visible=nightT>.05})}
  nightT+=(night-nightT)*Math.min(1,dt*1.5);stepSeason(dt);applyTime(nightT);wxStep(dt,t);
- const hp=me.g.position;camera.position.set(hp.x+Math.sin(yaw)*dist,hp.y+2.3+dist*.17,hp.z+Math.cos(yaw)*dist);camera.lookAt(hp.x,hp.y+2,hp.z);
+ const hp=me.g.position;stepView(dt,moving);
  sun.position.set(hp.x+18,30,hp.z+10);sun.target.position.set(hp.x,0,hp.z);
  renderer.render(scene,camera);
  {const p=place({g:ownMk},.55);if(p&&ownMk.position.distanceTo(hp)<22){ownTag.style.display='';ownTag.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else ownTag.style.display='none'}

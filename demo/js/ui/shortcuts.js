@@ -3,7 +3,7 @@
 {const G=window.GY,fade=document.getElementById('jfade'),MOB=matchMedia('(max-width:600px)');
  const stopAll=()=>{chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=-1;beacon.visible=false;ownSeek=null;walk=null;yawT=null;target=null;route=[];auto=false};
  // 바로 가기: 짧게 화면을 덮었다 걷어 내며 그 자리로 옮긴다 (1초 이내)
- const jumpTo=(p,rot,after)=>{if(breathing>0)endBreath(false);stopAll();const go=()=>{me.g.position.set(p.x,0,p.z);const r=rot==='lib'?Math.atan2(lib.g.position.x-p.x,lib.g.position.z-p.z):rot;me.g.rotation.y=r;yaw=r+PI;cur=-2;
+ const jumpTo=(p,rot,after)=>{if(breathing>0)endBreath(false);stopAll();const go=()=>{me.g.position.set(p.x,0,p.z);const r=rot==='lib'?Math.atan2(lib.g.position.x-p.x,lib.g.position.z-p.z):rot;me.g.rotation.y=r+PI;yaw=r+PI;cur=-2;if(rot==='lib')meetDanbi(true);
    if(reduce){after&&after();return}requestAnimationFrame(()=>{fade.classList.remove('on');after&&setTimeout(after,250)})};
   if(reduce){go();return}fade.classList.add('on');setTimeout(go,320)};
  G.jumpTo=jumpTo;
@@ -13,7 +13,7 @@
  // 걸어가기: 산책로를 따라 저절로 걸어가고, 도착하면 after를 한다. 길이 정말 막혔을 때만 바로 옮긴다
  const ro=n=>{const j=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(j&&j!==8?'으로':'로')};
  const walkTo=(p,rot,name,after,cut)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),go=cut?routeFor(p,19,8,1):routeFor(p,19,STROLL);if(!go){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
-  const v=go.v;route=go.pts;target=route.shift();auto=true;stuckN=0;walk={p,jump,v,done:()=>{const r=rot==='lib'?Math.atan2(lib.g.position.x-me.g.position.x,lib.g.position.z-me.g.position.z):rot;me.g.rotation.y=r;yawT=r+PI;after&&after()}};
+  const v=go.v;route=go.pts;target=route.shift();auto=true;stuckN=0;walk={p,jump,v,done:()=>{const r=rot==='lib'?Math.atan2(lib.g.position.x-me.g.position.x,lib.g.position.z-me.g.position.z):rot;yawT=r+PI;if(rot==='lib')meetDanbi();else faceT=r+PI;after&&after()}};
   if(me.g.position.distanceTo(p)>9)say(me,ro(name)+' 걸어가는 중',2400)};
  // 사서에게 말 걸기: 온실까지 걸어가서 대화창을 연다
  G.walkToDanbi=()=>walkTo(LIB_SPOT,'lib','온실',openChat,1);
@@ -50,7 +50,14 @@
   if(x==null){pin.setAttribute('visibility','hidden')}else{pin.setAttribute('transform',`translate(${x} ${z})`);pin.setAttribute('visibility','visible')}};
  const openMap=()=>{const x=me.g.position.x-x0,z=me.g.position.z-z0;['mme','mme2'].forEach(id=>{const c=document.getElementById(id);c.setAttribute('cx',x);c.setAttribute('cy',z)});pickZ=null;mgo.disabled=true;mgon.textContent='';pin.setAttribute('visibility','hidden');shelfBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));msh.classList.add('on');setTimeout(()=>msh.querySelector('.sx').focus(),50)};
  const closeSheet=el=>el.classList.remove('on');
- document.getElementById('mapb').addEventListener('click',openMap);
+ // 작은 지도: 화면에 늘 떠 있고 접었다 펼 수 있다. 컴퓨터는 이름까지, 휴대폰은 아주 작게. 누르면 큰 지도가 열린다
+ const mini=document.getElementById('mini'),mfold=on=>{mini.classList.toggle('fold',on);document.body.classList.toggle('minifold',on);try{localStorage.setItem('gy-mini',on?'0':'1')}catch(e){}};
+ document.getElementById('miniopen').innerHTML=`<svg viewBox="0 0 ${VW.toFixed(1)} ${VH.toFixed(1)}" aria-hidden="true">${h.slice(0,h.indexOf('<circle id="mme"'))}<g id="nme"><circle r="${fs*2}" fill="#e9703f" opacity=".25"/><path d="M0 ${-fs*1.7}L${fs*1.15} ${fs*1.1}L0 ${fs*.5}L${-fs*1.15} ${fs*1.1}Z" fill="#e2602f" stroke="#fff" stroke-width="${fs*.3}" stroke-linejoin="round"/></g></svg>`;
+ const nme=document.getElementById('nme');setInterval(()=>{if(me&&!mini.classList.contains('fold'))nme.setAttribute('transform',`translate(${(me.g.position.x-x0).toFixed(1)} ${(me.g.position.z-z0).toFixed(1)}) rotate(${(-yaw*180/PI).toFixed(0)})`)},150);
+ document.getElementById('miniopen').addEventListener('click',e=>{const g=!MOB.matches&&e.target.closest('.zp');if(g&&breathing<=0){toZone(+g.dataset.z);return}openMap()});
+ document.getElementById('minifold').addEventListener('click',()=>{mfold(true);document.getElementById('mapb').focus()});
+ document.getElementById('mapb').addEventListener('click',()=>mfold(false));
+ {let f=null;try{f=localStorage.getItem('gy-mini')}catch(e){}mfold(f==='0')}
  msv.addEventListener('click',e=>{const g=e.target.closest('.zp');if(!g)return;const i=+g.dataset.z;if(i===GI)sel('z',GI,'온실',gx,gz-4.5);else sel('z',i,ZONES[i],ST[i].trig.x-x0,ST[i].trig.z-z0)});
  shelfBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;sel('s',k,SHN[k]+(k===4?'의 서가':' 서가'),null)});
  mgo.addEventListener('click',()=>{if(!pickZ)return;closeSheet(msh);const [kind,i]=pickZ;if(kind==='z')toZone(i);else toShelf(i)});
