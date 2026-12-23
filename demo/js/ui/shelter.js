@@ -33,5 +33,9 @@ try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem(
  dm.addEventListener('submit',e=>{e.preventDefault();const to=de.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){de.focus();de.setAttribute('aria-invalid','true');return}de.removeAttribute('aria-invalid');
   const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent('고요서가 숲길에서 담은 문장 ('+today()+')')+'&body='+encodeURIComponent(body());a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
  dc.addEventListener('click',()=>{const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent='글로 복사',1800)};try{navigator.clipboard.writeText(body()).then(done,()=>{})}catch(e){}})}
+// 담은 문장 창: ✕, 바깥 누르기, Esc, '담은 문장' 단추 어느 것으로도 닫힌다
 savedBtn.addEventListener('click',()=>drawer.classList.toggle('on'));
+{const shut=()=>drawer.classList.remove('on');document.getElementById('drawx').addEventListener('click',shut);
+ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+ addEventListener('pointerdown',e=>{if(drawer.classList.contains('on')&&!drawer.contains(e.target)&&!savedBtn.contains(e.target))shut()},true)}
 const say=(c,t,ms,q)=>{c.bub.textContent=t;c.bub.classList.toggle('q',!!q);c.bub.classList.add('on');c.bubT=(ms||2600)/1000};
