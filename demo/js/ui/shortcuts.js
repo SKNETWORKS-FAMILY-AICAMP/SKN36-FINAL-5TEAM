@@ -1,19 +1,24 @@
-// 바로 가기, 숲 지도, 휴대폰 메뉴, 첫 방문 카드, 이어서 걷기
+// 걸어가기, 숲 지도, 휴대폰 메뉴, 첫 방문 카드, 이어서 걷기
 // ---- 2026-12-21 설문 반영: 바로 가기·숲 지도·첫 방문 카드·휴대폰 메뉴·이어서 쓰기 ----
 {const G=window.GY,fade=document.getElementById('jfade'),MOB=matchMedia('(max-width:600px)');
- const stopAll=()=>{chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=-1;beacon.visible=false;ownSeek=null;talkPending=false;yawT=null;target=null;route=[];auto=false;zgo=-1};
+ const stopAll=()=>{chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=-1;beacon.visible=false;ownSeek=null;walk=null;yawT=null;target=null;route=[];auto=false;zgo=-1};
  // 바로 가기: 짧게 화면을 덮었다 걷어 내며 그 자리로 옮긴다 (1초 이내)
  const jumpTo=(p,rot,after)=>{if(breathing>0)endBreath(false);stopAll();const go=()=>{me.g.position.set(p.x,0,p.z);const r=rot==='lib'?Math.atan2(lib.g.position.x-p.x,lib.g.position.z-p.z):rot;me.g.rotation.y=r;yaw=r+PI;cur=-2;
    if(reduce){after&&after();return}requestAnimationFrame(()=>{fade.classList.remove('on');after&&setTimeout(after,250)})};
   if(reduce){go();return}fade.classList.add('on');setTimeout(go,320)};
  G.jumpTo=jumpTo;
  G.toDanbi=()=>jumpTo(LIB_SPOT,'lib',openChat);
- // 사서에게 말 걸기: 산책로를 따라 온실까지 걸어가서 대화창을 연다. 길이 정말 막혔을 때만 바로 옮긴다
- G.walkToDanbi=()=>{if(breathing>0)endBreath(false);const pts=pathTo(LIB_SPOT);if(!pts){G.toDanbi();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
-  route=pts;target=route.shift();auto=true;talkPending=true;if(me.g.position.distanceTo(lib.g.position)>9)say(me,'온실로 걸어가는 중',2400)};
- const toZone=i=>{if(i===5){G.toDanbi();return}const st=ST[i],tg=st.tg;jumpTo(st.trig,Math.atan2(tg.x,tg.z),()=>{hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true)})};
+ // 걸어가기: 산책로를 따라 저절로 걸어가고, 도착하면 after를 한다. 길이 정말 막혔을 때만 바로 옮긴다
+ const ro=n=>{const j=(n.charCodeAt(n.length-1)-0xAC00)%28;return n+(j&&j!==8?'으로':'로')};
+ const walkTo=(p,rot,name,after)=>{if(breathing>0)endBreath(false);const jump=()=>jumpTo(p,rot,after),pts=pathTo(p);if(!pts){jump();return}stopAll();hbook.visible=false;bkB.setAttribute('aria-pressed',false);
+  route=pts;target=route.shift();auto=true;stuckN=0;walk={p,jump,done:()=>{const r=rot==='lib'?Math.atan2(lib.g.position.x-me.g.position.x,lib.g.position.z-me.g.position.z):rot;me.g.rotation.y=r;yawT=r+PI;after&&after()}};
+  if(me.g.position.distanceTo(p)>9)say(me,ro(name)+' 걸어가는 중',2400)};
+ // 사서에게 말 걸기: 온실까지 걸어가서 대화창을 연다
+ G.walkToDanbi=()=>walkTo(LIB_SPOT,'lib','온실',openChat);
+ // 지도에서 고른 곳: 풍경을 보며 걸어간다. 바로 옮기는 것은 첫 화면의 '온실에서 책 추천받기'뿐이다
+ const toZone=i=>{if(i===5){G.walkToDanbi();return}const st=ST[i],tg=st.tg;walkTo(st.trig,Math.atan2(tg.x,tg.z),ZONES[i],()=>{hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true)})};
  const toShelf=k=>{const md=k===4?OWN:MOODS[k];const p=k===4?V(OWN.pos.x+1.5,OWN.pos.z):V(md.pos.x,md.pos.z+1.5);
-  jumpTo(p,k===4?-PI/2:PI,()=>{if(k===4)return;litIdx=k;shelfLight.color.setHex(md.c);shelfLight.position.set(md.pos.x,2.6,md.pos.z-.2);setTimeout(()=>{if(fetch_.st==='idle'&&litIdx===k)litIdx=-1},7000)})};
+  walkTo(p,k===4?-PI/2:PI,k===4?'주인장 서가':SHN[k]+' 서가',()=>{if(k===4)return;litIdx=k;shelfLight.color.setHex(md.c);shelfLight.position.set(md.pos.x,2.6,md.pos.z-.2);setTimeout(()=>{if(fetch_.st==='idle'&&litIdx===k)litIdx=-1},7000)})};
  // 숲 지도: 길·구역·온실을 위에서 본 모양 그대로 그린다 (입구가 아래, 온실이 위)
  const SC_=['#f2a8be','#8fbf86','#8ecfd0'],ZC=['#f2a8be','#7fb07a','#9ccfd0','#e2e2d0','#e59a5b','#bfe0d6','#b9a0d8'];
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pP.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});z0=Math.min(z0,GH.z-6);x0-=24;x1+=24;z1+=3;
@@ -61,7 +66,7 @@
  const ART=[`<svg viewBox="0 0 300 220"><rect width="300" height="220" fill="#eaf0e2"/><path d="M150 214C90 180 210 140 140 96S170 30 150 4" fill="none" stroke="#d9c49c" stroke-width="22" stroke-linecap="round"/><circle cx="148" cy="98" r="16" fill="none" stroke="#e9a37a" stroke-width="4"/><circle cx="148" cy="98" r="28" fill="none" stroke="#e9a37a" stroke-width="2" opacity=".5"/><g transform="translate(150 104)"><path d="M0 0v34M0 0c0-8 10-8 10 0v20M10 8c0-7 10-7 10 0v14M20 14c0-6 9-6 9 1v18c0 14-8 22-20 22H5c-8 0-12-5-16-12l-9-17c-3-6 4-10 8-5l12 13" fill="#fbf6ec" stroke="#4a3f38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="146" cy="196" r="12" fill="#e9a37a" stroke="#fff" stroke-width="3"/></svg>`,
   `<svg viewBox="0 0 300 220"><rect width="300" height="220" fill="#eef2e4"/><ellipse cx="100" cy="165" rx="80" ry="46" fill="#f7dce4"/><ellipse cx="190" cy="110" rx="90" ry="56" fill="#d5e6c6"/><ellipse cx="130" cy="48" rx="90" ry="36" fill="#cfe5e5"/><path d="M150 216C80 196 70 170 110 152S230 126 190 90 120 54 150 18" fill="none" stroke="#d9c49c" stroke-width="12" stroke-linecap="round"/><circle cx="96" cy="172" r="10" fill="#f2a8be"/><circle cx="196" cy="108" r="10" fill="#7fb07a"/><rect x="134" y="8" width="32" height="20" rx="4" fill="#bfe0d6" stroke="#fff" stroke-width="3"/><path d="M196 94c-8-12-12-17-12-23a12 12 0 1 1 24 0c0 6-4 11-12 23z" fill="#e0362c"/><path d="M110 168C130 150 170 130 190 106" fill="none" stroke="#e9a37a" stroke-width="3" stroke-dasharray="6 6"/></svg>`,
   `<svg viewBox="0 0 300 220"><rect width="300" height="220" fill="#f6ebdd"/><circle cx="100" cy="112" r="56" fill="#5e4636"/><circle cx="100" cy="126" r="42" fill="#f6d3bb"/><circle cx="84" cy="124" r="9" fill="none" stroke="#b07a3a" stroke-width="3"/><circle cx="116" cy="124" r="9" fill="none" stroke="#b07a3a" stroke-width="3"/><path d="M93 124h14" stroke="#b07a3a" stroke-width="3"/><path d="M92 146q8 6 16 0" fill="none" stroke="#c0524a" stroke-width="3" stroke-linecap="round"/><path d="M100 58c10-14 30-12 34-4-14 2-24 6-34 4z" fill="#7fb07a"/><g transform="translate(160 36)"><rect width="118" height="58" rx="16" fill="#fff"/><path d="M16 58l-8 16 22-16z" fill="#fff"/><path d="M20 22h78M20 38h52" stroke="#d8ccb8" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(190 112) rotate(-8)"><rect width="70" height="92" rx="6" fill="#9cb89a"/><rect x="8" width="6" height="92" fill="#7e9c7c"/><path d="M24 28h34M24 42h26" stroke="#fbf6ec" stroke-width="4" stroke-linecap="round"/></g></svg>`];
- const TX=()=>[MOB.matches||matchMedia('(pointer:coarse)').matches?'가고 싶은 곳을 눌러요':'가고 싶은 곳을 누르거나 방향키로 걸어요','지도에서 누르면 바로 가요','온실 사서에게 마음을 말하면 책 한 권'];
+ const TX=()=>[MOB.matches||matchMedia('(pointer:coarse)').matches?'가고 싶은 곳을 눌러요':'가고 싶은 곳을 누르거나 방향키로 걸어요','지도에서 고르면 그곳까지 걸어가요','온실 사서에게 마음을 말하면 책 한 권'];
  let gi=0;const showG=i=>{gi=i;gart.innerHTML=ART[i];gtx.textContent=TX()[i];gdots.forEach((d,k)=>d.classList.toggle('on',k===i));gnx.textContent=i===2?'숲으로':'다음'};
  const endGuide=()=>{gd.classList.remove('on');try{localStorage.setItem('gy-guide','1')}catch(e){}};
  const showGuide=()=>{closeSheet(mnu);showG(0);gd.classList.add('on');setTimeout(()=>gnx.focus(),50)};

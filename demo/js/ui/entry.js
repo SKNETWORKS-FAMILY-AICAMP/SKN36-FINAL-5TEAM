@@ -23,7 +23,7 @@
  document.getElementById('lgo').addEventListener('click',()=>enter(false));
  document.getElementById('ldanbi').addEventListener('click',()=>enter(true));
  document.getElementById('exit').addEventListener('click',()=>{chat.classList.remove('on');bc.classList.remove('on');pk.classList.remove('on');if(breathing>0)endBreath(false);
-  target=null;route=[];goal=-1;beacon.visible=false;auto=false;talkPending=false;start();
+  target=null;route=[];goal=-1;beacon.visible=false;auto=false;walk=null;start();
   // farewell: fade the sound out, show a calm goodbye in the season's colours
   const hadSnd=sndOn;if(sndOn){sndOn=false;sB.setAttribute('aria-pressed',false);sx.style.display=''}
   

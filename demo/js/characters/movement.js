@@ -57,7 +57,7 @@ const routeDoor=()=>{if(!route.length&&target&&!target._tr&&across(me.g.position
  target=pts.shift();route=pts};
 const stk={t:0,p:new T.Vector3()};
 const unstick=dt=>{if(!target){stk.t=0;return}stk.t+=dt;if(stk.t<.6)return;const d=me.g.position.distanceTo(stk.p);stk.p.copy(me.g.position);stk.t=0;
- if(d>.2)return;if(talkPending){freeStep();return}if(route.length){target=route.shift();return}target=null;auto=false};
+ if(d>.2)return;if(walk){freeStep();return}if(route.length){target=route.shift();return}target=null;auto=false};
 // 사서에게 가는 길: 바닥을 30cm 칸으로 나눠 부딪히는 칸을 피하고, 되도록 산책로와 다리로 가는 가장 짧은 길을 찾는다
 const LIB_SPOT=V(GH.x+3,GH.z+2.2),CELL=.3,GX0=-45,GZ0=-58,GW=300,GHT=390;
 const pathTo=dest=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,Math.round((z-GZ0)/CELL)))*GW+Math.max(0,Math.min(GW-1,Math.round((x-GX0)/CELL))),X=i=>GX0+i%GW*CELL,Z=i=>GZ0+Math.floor(i/GW)*CELL;
@@ -75,5 +75,5 @@ const pathTo=dest=>{const N=GW*GHT,ci=(x,z)=>Math.max(0,Math.min(GHT-1,Math.roun
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){if(!a&&!b)continue;const nx=cx+a,nz=cz+b;if(nx<0||nz<0||nx>=GW||nz>=GHT)continue;const n=nz*GW+nx;if(!cost[n]||(a&&b&&(!cost[cz*GW+nx]||!cost[nz*GW+cx])))continue;const v=g[i]+(a&&b?1.414:1)*cost[n];if(v<g[n]-1e-4){g[n]=v;from[n]=i;push(v+h(n),n)}}}
  if(e!==s&&from[e]<0)return null;const out=[];for(let i=e,k=0;i!==s&&i>=0;i=from[i],k++)if(k%2===0)out.unshift(V(X(i),Z(i)));
  out.push(V(dest.x,dest.z));return out};
-// 사서에게 가다가 끼면 그 자리에서 길을 다시 찾고, 그래도 못 가면 온실로 바로 옮긴다
-let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?pathTo(LIB_SPOT):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;window.GY.toDanbi()}};
+// 걸어가다가 끼면 그 자리에서 길을 다시 찾고, 그래도 못 가면 그곳으로 바로 옮긴다
+let stuckN=0;const freeStep=()=>{const pts=stuckN++<2?pathTo(walk.p):null;if(pts){route=pts;target=route.shift()}else{stuckN=0;walk.jump()}};

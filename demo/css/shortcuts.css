@@ -1,5 +1,11 @@
 /* 바로 가기, 숲 지도, 휴대폰 메뉴, 첫 방문 카드 */
 
+/* 쉼터 카드: 풍경을 가리지 않게 이름만 작게 두고, 누르면 설명과 시를 펼친다 */
+.card .cmore{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0;border:0;background:none;color:inherit;text-align:left}
+.card .cmore svg.i{flex:none;stroke:#7d8f6e;transition:transform .25s ease}.card.open .cmore svg.i{transform:rotate(180deg)}.card.open .cmore b{flex:1}
+.card:not(.open){width:auto;max-width:calc(100% - 32px);padding:0 12px 0 16px;border-radius:999px;background:rgba(255,251,242,.86);box-shadow:0 4px 14px rgba(60,70,40,.18)}
+.card:not(.open)>small,.card:not(.open)>q,.card:not(.open)>.ft{display:none}.card:not(.open) b{font-size:15px;white-space:nowrap}
+
 /* ---- 2026-12-21 설문 반영: 숲 지도 바로 가기, 첫 방문 그림 카드, 휴대폰 배치 ---- */
 /* 첫 화면 버튼 두 개: 컴퓨터는 나란히, 휴대폰은 위아래로. 크기는 똑같이. 숲길은 초록, 온실은 노랑 기운만 도는 비치는 유리. --a는 색의 진하기, 밤에는 밝은 글자 */
 #land{--a:.3;--lit:1.08;--tg:196,240,160;--ty:255,234,140;--gink:#1c3515;--yink:#3f2d05;--halo:0 0 8px rgba(255,255,255,.6)}#land.night{--a:.17;--lit:.8;--tg:150,225,130;--ty:255,214,96;--gink:#f3fde8;--yink:#fff9e0;--halo:0 1px 5px rgba(20,14,34,.8)}
@@ -45,7 +51,7 @@
  #more{display:grid;width:48px;height:48px;border:0;border-radius:50%;place-items:center}
  .bar{padding:4px 6px;align-items:flex-end;overflow:visible}
  .bar #a-br{order:1}.bar #a-lb{order:2}.bar #a-bk{order:3}
- .bar #a-lb{flex:0 0 86px;height:86px;min-height:0;margin:-30px 4px 0;border-radius:50%;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
+ .bar #a-lb{flex:0 0 104px;height:86px;min-height:0;margin:-30px 2px 0;border-radius:43px;white-space:nowrap;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
  .bar #a-lb svg.i{stroke:#3d2f27;width:28px;height:28px}.bar .ld{display:none}.bar .lm{display:inline}
  .chat{left:0;right:0;bottom:0;width:auto;max-height:66vh;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
  /* 휴대폰: 대화창이 열려 있으면 책·구절 카드를 그 위쪽에 둔다 (예전에는 대화창 뒤에 가려졌다) */

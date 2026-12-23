@@ -45,7 +45,7 @@
 </div>
 
 <div class="card" id="card" aria-live="polite">
-  <small id="cn"></small><b id="ct"></b><q id="cq"></q>
+  <button class="cmore" id="cmore" aria-expanded="false" aria-label="쉼터 설명과 시 보기"><b id="ct"></b><svg class="i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><small id="cn"></small><q id="cq"></q>
   <div class="ft"><span id="cb"></span><button id="csave">쉬어 가기</button></div>
 </div>
 
@@ -68,13 +68,13 @@
   <button id="a-br"><svg class="i" viewBox="0 0 24 24"><path d="M4 9c3 0 4-2 8-2s5 2 8 2M4 14c3 0 4-2 8-2s5 2 8 2M4 19c3 0 4-2 8-2s5 2 8 2"/></svg>숨 고르기</button>
   <button id="a-bk" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/></svg>책 펼치기</button>
   <button id="a-sv" hidden style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 18h16M6 18v-5h12v5M8 13V9h8v4"/></svg>쉬어 가기</button>
-  <button id="a-lb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="ld">사서에게 말 걸기</span><span class="lm">말 걸기</span></button>
+  <button id="a-lb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="ld">사서에게 말 걸기</span><span class="lm">책 추천받기</span></button>
 </div>
 <div id="jfade" aria-hidden="true"></div>
 <section class="gsheet" id="mapsh" aria-label="숲 지도"><div class="sp"><div class="grab"></div><button class="sx" aria-label="지도 닫기">✕</button>
  <svg class="big" id="mapsvg" role="img" aria-label="숲길 지도"></svg>
  <div class="shelves" id="mshelf"></div>
- <button class="go" id="mgo" disabled>바로 가기<small id="mgon"></small></button></div></section>
+ <button class="go" id="mgo" disabled>걸어가기<small id="mgon"></small></button></div></section>
 <section class="gsheet" id="menush" aria-label="메뉴"><div class="sp"><div class="grab"></div><button class="sx" aria-label="메뉴 닫기">✕</button><div class="mg" id="mgrid"></div></div></section>
 <section id="guide" aria-label="숲길 안내"><div class="gc"><div class="art" id="gart"></div><p id="gtx"></p><div class="dots" id="gdots"><i></i><i></i><i></i></div>
  <div class="row"><button class="skip" id="gskip">건너뛰기</button><button class="nx" id="gnx">다음</button></div></div></section>
