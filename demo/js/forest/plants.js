@@ -59,8 +59,9 @@ CAT='reed';for(let i=0;i<4000&&reeds.count<reeds.instanceMatrix.count;i++){const
  put(reeds,x,.6,z,.06,1.3+rnd()*.9,.06,rnd()*6,0x8fb86a,(rnd()-.5)*.3)}
 CAT='fbed';for(let i=0;i<5000&&fbed.count<fbed.instanceMatrix.count;i++){const cu=rnd()<.6?CUT[0]:path,u=rnd()*(cu===path?.06:.62),p=cu.getPointAt(u),t=cu.getTangentAt(u),o=(rnd()<.5?-1:1)*(2.1+rnd()*2),x=p.x-t.z*o,z=p.z+t.x*o;
  if(Math.hypot(x-S_GATE.nook.x,z-S_GATE.nook.z)<1.6||dmin(pP,x,z)<1.9||dmin(cP,x,z)<1.5)continue;const s=.18+rnd()*.14;put(fbed,x,.22+rnd()*.12,z,s,s*.8,s,rnd()*6,0xf07fb4)}
-// undergrowth
-for(let i=0;i<(LOWZ?2100:2700);i++){const x=WOX+(rnd()-.5)*158,z=WC+(rnd()-.5)*104;if(inW(x,z)>1.03||Math.hypot(x-POND.x,z-POND.z)<POND.r+1.4)continue;const dp=Math.min(dmin(pP,x,z),dmin(cP,x,z)+.3);if(dp<1.7||dmin(cP,x,z)<1.7||dmin(sP,x,z)<2)continue;let r=rnd();if(r>=.35&&r<.55&&i%3&&zoneAt(x,z)===2)r=.6;
+// undergrowth (온실 안과 문 앞에는 풀과 덤불이 자라지 않는다)
+const inHouse=(x,z)=>(Math.abs(x-GH.x)<7.4&&Math.abs(z-GH.z)<5.9)||(Math.abs(x-GH.x)<2.8&&z>GH.z&&z<GH.z+10);
+for(let i=0;i<(LOWZ?2100:2700);i++){const x=WOX+(rnd()-.5)*158,z=WC+(rnd()-.5)*104;if(inW(x,z)>1.03||inHouse(x,z)||Math.hypot(x-POND.x,z-POND.z)<POND.r+1.4)continue;const dp=Math.min(dmin(pP,x,z),dmin(cP,x,z)+.3);if(dp<1.7||dmin(cP,x,z)<1.7||dmin(sP,x,z)<2)continue;let r=rnd();if(r>=.35&&r<.55&&i%3&&zoneAt(x,z)===2)r=.6;
  if(r<.35){CAT='grass';put(grass,x,.25,z,.14,.5,.14,rnd()*6,0x8fb77c)}
  else if(r<.55&&dp<9){CAT='flower';put(small,x,.32,z,.1,.1,.1,0,[0xf6b5b0,0xfff1b8,0xffffff,0xe4d4ee,0xf4a77e][i%5])}
  else if(r<.68){CAT='bush';put(blobs,x,.4,z,.7+rnd()*.5,.5+rnd()*.3,.7+rnd()*.5,rnd()*6,leafG[i%5])}
@@ -73,7 +74,7 @@ for(let i=0;i<26;i++){const a=i/26*6.283,k=POND.r+.55+rnd()*.5,x=POND.x+Math.cos
 let s2=77;const rnd2=()=>(s2=s2*16807%2147483647)/2147483647;
 const gLeaf=new T.PlaneGeometry(.42,.3);gLeaf.rotateX(-PI/2);const gPad=new T.CircleGeometry(.36,7);gPad.rotateX(-PI/2);
 const litter=IM(gLeaf,2200,false),pads=IM(gPad,160,false);litter.material.side=T.DoubleSide;
-CAT='litter';for(let i=0;i<2200;i++){const a=rnd2()*PI*2,r=Math.sqrt(rnd2()),x=WOX+Math.cos(a)*r*WA,z=WC+Math.sin(a)*r*WB;if(dmin(sP,x,z)<2.2||Math.hypot(x-POND.x,z-POND.z)<POND.r+1)continue;put(litter,x,.035+rnd2()*.02,z,.8+rnd2()*.7,1,.8+rnd2()*.7,rnd2()*6,0xc8321e)}
+CAT='litter';for(let i=0;i<2200;i++){const a=rnd2()*PI*2,r=Math.sqrt(rnd2()),x=WOX+Math.cos(a)*r*WA,z=WC+Math.sin(a)*r*WB;if(dmin(sP,x,z)<2.2||(Math.abs(x-GH.x)<6.1&&Math.abs(z-GH.z)<4.6)||Math.hypot(x-POND.x,z-POND.z)<POND.r+1)continue;put(litter,x,.035+rnd2()*.02,z,.8+rnd2()*.7,1,.8+rnd2()*.7,rnd2()*6,0xc8321e)}
 CAT='pad';sP.forEach((p,i)=>{if(i%2||rnd2()<.35)return;const t=stream.getTangentAt(i/240),o=(rnd2()-.5)*2.2;put(pads,p.x-t.z*o,.075,p.z+t.x*o,.7+rnd2()*.6,1,.7+rnd2()*.6,rnd2()*6,0x6f9a3a)});
 for(let i=0;i<34;i++){const a=rnd2()*6.28,q=(.35+rnd2()*.55)*POND.r;put(pads,POND.x+Math.cos(a)*q,.077,POND.z+Math.sin(a)*q,.9+rnd2()*.8,1,.9+rnd2()*.8,rnd2()*6,0x6f9a3a)}
 CAT='padf';sP.forEach((p,i)=>{if(i%9)return;const t=stream.getTangentAt(i/240),o=(rnd2()-.5)*1.6;put(small,p.x-t.z*o,.14,p.z+t.x*o,.09,.07,.09,0,0xf2d23a)});

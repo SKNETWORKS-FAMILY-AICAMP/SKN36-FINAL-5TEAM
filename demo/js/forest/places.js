@@ -62,27 +62,31 @@ const OWN={n:'주인장의 서가',c:0xf6b5b0,face:-PI/2},FEAT={},GHS={cases:[]}
  [-4.5,-1.5,1.5,4.5].forEach(z=>{add(new T.BoxGeometry(.1,4,.1),fr,6,2.2,z,g);add(new T.BoxGeometry(.1,4,.1),fr,-6,2.2,z,g)});
  add(new T.BoxGeometry(12,.1,.1),fr,0,2.6,4.5,g);add(new T.BoxGeometry(.12,3.2,.12),fr,-1,1.8,4.5,g);add(new T.BoxGeometry(.12,3.2,.12),fr,1,1.8,4.5,g);GHS.g=g;GHS.shell=g.children.slice(1);
  const sg=new T.Mesh(new T.PlaneGeometry(3.4,.75),new T.MeshLambertMaterial({map:signTex('고요서가 북카페',512,112,52)}));sg.position.set(0,4.75,4.56);g.add(sg);
+ // 간판과 이름표는 한 면짜리라, 뒤에서 보아도 비어 보이지 않게 나무판을 댄다
+ const back=(m,w,h)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,.04),M(0xd9b98d));b.position.z=-.03;m.add(b)};back(sg,3.4,.75);
  MOODS.forEach((md,i)=>{const x=md.x;GHS.cases.push([x,add(new T.BoxGeometry(2.4,3.2,.6),M(0xe6cba4),x,1.8,-4,g)]);for(let r=0;r<3;r++){GHS.cases.push([null,add(new T.BoxGeometry(2.2,.06,.5),M(0xd9b98d),x,.75+r*1,-3.9,g)]);books(g,x-1.02,.78+r*1,-3.85,16)}
-  const sm=new T.Mesh(new T.PlaneGeometry(2.1,.46),new T.MeshLambertMaterial({map:signTex(md.n,512,112,50)}));sm.position.set(x,3.66,-3.68);g.add(sm);
+  const sm=new T.Mesh(new T.PlaneGeometry(2.1,.46),new T.MeshLambertMaterial({map:signTex(md.n,512,112,50)}));sm.position.set(x,3.66,-3.68);g.add(sm);back(sm,2.1,.46);
   md.strip=new T.MeshPhongMaterial({color:md.c,emissive:md.c,emissiveIntensity:.08,shininess:0,specular:0});add(new T.BoxGeometry(2.3,.07,.05),md.strip,x,3.32,-3.66,g).castShadow=false;
   md.pos=V(GH.x+x,GH.z-2.85);md.via=V(GH.x+3,GH.z-1.95);md.face=PI});
  {const o=add(new T.BoxGeometry(.6,2.4,1.9),M(0xd9b48c),-5.5,1.4,-.6,g);for(let r=0;r<2;r++){add(new T.BoxGeometry(.5,.06,1.8),M(0xc9a27a),-5.42,.95+r*.85,-.6,g);books(g,-5.3,.98+r*.85,-1.35,7,PI/2)}
-  const so=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshLambertMaterial({map:signTex('주인장의 서가 · 이란',600,150,52)}));so.rotation.y=PI/2;so.position.set(-5.17,2.85,-.6);g.add(so);
+  const so=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshLambertMaterial({map:signTex('주인장의 서가 · 이란',600,150,52)}));so.rotation.y=PI/2;so.position.set(-5.17,2.85,-.6);g.add(so);back(so,1.9,.5);
   OWN.strip=new T.MeshPhongMaterial({color:0xf6b5b0,emissive:0xf6b5b0,emissiveIntensity:.25,shininess:0,specular:0});add(new T.BoxGeometry(.05,.07,1.8),OWN.strip,-5.18,2.55,-.6,g).castShadow=false}
  // 단비의 추천 5권: 단비와 마주 서면 둘 사이로 보이는 동쪽 벽의 긴 선반. 표지가 방 안쪽을 본다
  {const X=5.62,Z=.5,w=M(0xe6cba4),d=M(0xd9b48c);add(new T.BoxGeometry(.5,.08,4.5),w,X-.08,2.42,Z,g);[-1.7,1.7].forEach(k=>add(new T.BoxGeometry(.3,.3,.1),d,X,2.24,Z+k,g));add(new T.BoxGeometry(.06,1.95,4.5),M(0xf6ead2),X+.2,3.38,Z,g);
   FEAT.fronts=[];FEAT.hit=[];FEAT.books=[0,1,2,3,4].map(i=>{const m=new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:0,specular:0});const c=document.createElement('canvas');c.width=210;c.height=300;const t=new T.CanvasTexture(c);FEAT.fronts.push([c,t]);
    const b=add(new T.BoxGeometry(.76,1.08,.08),[m,m,m,m,new T.MeshBasicMaterial({map:t,color:0xf8f2e8}),m],X-.12,3.0,Z+(i-2)*.84,g);b.rotation.order='YXZ';b.rotation.y=-PI/2;b.rotation.x=-.08;FEAT.hit.push(b);
-   // 온실 밖 문 옆에도 같은 표지를 건다 (안쪽에서는 보이지 않는 한 면짜리)
-   const o=new T.Mesh(new T.PlaneGeometry(.8,1.14),new T.MeshBasicMaterial({map:t,color:0xf8f2e8}));o.position.set(3.55+(i-2)*.9,2.0,4.66);g.add(o);FEAT.hit.push(o);return m});
+   // 문 옆 벽에도 같은 표지를 건다. 바깥쪽과 안쪽에 한 장씩이라 어느 쪽에서 보아도 책이 보인다
+   const o=new T.Mesh(new T.PlaneGeometry(.8,1.14),new T.MeshBasicMaterial({map:t,color:0xf8f2e8}));o.position.set(3.55+(i-2)*.9,2.0,4.66);g.add(o);FEAT.hit.push(o);
+   const n=new T.Mesh(o.geometry,o.material);n.position.set(3.55-(i-2)*.9,2.0,4.37);n.rotation.y=PI;g.add(n);FEAT.hit.push(n);return m});
   FEAT.cv=document.createElement('canvas');FEAT.cv.width=512;FEAT.cv.height=150;FEAT.tex=new T.CanvasTexture(FEAT.cv);
   const fs=new T.Mesh(new T.PlaneGeometry(2.3,.66),new T.MeshBasicMaterial({map:FEAT.tex,color:0xf8f2e8}));fs.position.set(X+.1,3.95,Z);fs.rotation.y=-PI/2;g.add(fs);
-  const bd=new T.Mesh(new T.PlaneGeometry(4.7,2.35),new T.MeshLambertMaterial({color:0xf6ead2}));bd.position.set(3.55,2.3,4.63);g.add(bd);
+  [4.61,4.42].forEach(z=>{const bd=new T.Mesh(new T.BoxGeometry(4.7,2.35,.04),new T.MeshLambertMaterial({color:0xf6ead2}));bd.position.set(3.55,2.3,z);g.add(bd)});
   const os=new T.Mesh(new T.PlaneGeometry(2.3,.66),fs.material);os.position.set(3.55,3.03,4.66);g.add(os);
+  const ns=new T.Mesh(os.geometry,fs.material);ns.position.set(3.55,3.03,4.37);ns.rotation.y=PI;g.add(ns);
   FEAT.mk=new T.Object3D();FEAT.mk.position.set(GH.x+X-.2,2.3,GH.z-.1);FEAT.out=new T.Object3D();FEAT.out.position.set(GH.x+3.55,1.25,GH.z+4.7)}
  [[-3.4,.6],[ -1,2.2]].forEach(([x,z])=>{add(new T.CylinderGeometry(.75,.75,.08,14),M(0xfffaf2),x,.95,z,g);add(new T.CylinderGeometry(.07,.1,.85,6),M(0xe6cba4),x,.52,z,g);add(new T.CylinderGeometry(.12,.09,.18,10),M(0xffffff,false),x+.2,1.08,z,g)});
  add(new T.BoxGeometry(3,1.1,.8),M(0xcfe0c8),3,.75,.6,g);add(new T.BoxGeometry(3.1,.08,.9),M(0xe6cba4),3,1.33,.6,g);add(new T.BoxGeometry(.5,.6,.4),M(0xf4a77e),3.9,1.67,.5,g);
- [[-5.2,3.6],[5.2,3.6],[-5.2,-2.6],[5.2,-2.6],[5,-1]].forEach(([x,z])=>{add(new T.CylinderGeometry(.35,.28,.5,8),M(0xf7c9a8),x,.45,z,g);add(new T.IcosahedronGeometry(.75,0),M(0x9cc58f),x,1.3,z,g);add(new T.IcosahedronGeometry(.5,0),M(0xb3d59a),x+.3,1.9,z,g)});
+ [[-5.2,3.6],[-5.2,-2.6],[5.2,-2.6],[5,-1]].forEach(([x,z])=>{add(new T.CylinderGeometry(.35,.28,.5,8),M(0xf7c9a8),x,.45,z,g);add(new T.IcosahedronGeometry(.75,0),M(0x9cc58f),x,1.3,z,g);add(new T.IcosahedronGeometry(.5,0),M(0xb3d59a),x+.3,1.9,z,g)});
  for(let i=0;i<9;i++)add(new T.SphereGeometry(.12,8,6),G(0xffe2a0,.35),-4.8+i*1.2,4.1-Math.sin(i/8*PI)*.3,-2.3,g).castShadow=false}
 
 // ---- winter: Christmas inside the cafe (tree with lights, gifts, garland over the counter, wreath on the door)
