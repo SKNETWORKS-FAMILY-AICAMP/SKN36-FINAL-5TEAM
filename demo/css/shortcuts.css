@@ -23,7 +23,7 @@
 #more{display:none}
 /* 작은 지도: 접으면 왼쪽 위 지도 단추로 줄어든다 */
 .mnav{position:relative;width:196px;border-radius:18px;background:rgba(251,246,236,.88);box-shadow:0 6px 18px rgba(60,70,40,.22);padding:6px}
-.mnav .mo{display:block;width:100%;padding:0;border:0;background:none}.mnav .mo svg{display:block;width:100%;height:auto;max-height:calc(100vh - 380px)}
+.mnav .mo{display:block;width:100%;padding:0;border:0;background:none}.mnav .mo svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 380px)}
 .mnav .mo svg>rect{opacity:.55}.mnav .mo svg>path:last-of-type{stroke:#c08f4a}.mnav .mo text{font-size:5.1px}.mnav .zp{cursor:pointer}
 .mnav .mf{padding:0;z-index:1;position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(239,230,214,.95);color:#4a3f38;display:grid;place-items:center}.mnav .mf svg.i{stroke:#4a3f38}
 .mnav.fold{display:none}body:not(.minifold) #mapb{display:none}
@@ -74,12 +74,16 @@
  .bar #a-br{order:1}.bar #a-lb{order:2}.bar #a-bk{order:3}
  .bar #a-lb{flex:0 0 104px;height:86px;min-height:0;margin:-30px 2px 0;border-radius:43px;white-space:nowrap;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
  .bar #a-lb svg.i{stroke:#3d2f27;width:28px;height:28px}.bar .ld{display:none}.bar .lm{display:inline}
- .chat{left:0;right:0;bottom:0;width:auto;max-height:66vh;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ .chat{left:0;right:0;bottom:0;width:auto;max-height:66%;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
  /* 휴대폰: 대화창이 열려 있으면 책·구절 카드를 그 위쪽에 둔다 (예전에는 대화창 뒤에 가려졌다) */
- .chat:has(~.bcard.on){max-height:56vh}.chat.on~.bcard{top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-8px);max-height:calc(44vh - 24px);overflow:auto;padding-bottom:0}.chat.on~.bcard.on{transform:translate(-50%,0)}
- .chat.on~.bcard .ft{position:sticky;bottom:0;margin:0 -20px;padding:6px 20px 12px;background:rgba(255,251,242,.97)}
+ .chat:has(~.bcard.on){max-height:56%}.chat.on~.bcard{top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-8px);max-height:calc(44% - 24px);padding-bottom:12px}.chat.on~.bcard.on{transform:translate(-50%,0)}
+ /* 전문을 펼쳐 읽는 동안에는 대화창 위로 화면 가득 연다 */
+ .chat.on~.bcard:has(.ftxt:not([hidden])){max-height:calc(100% - 24px);z-index:10}
  .chat .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat .chips button{min-height:48px}
  .card{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px)}
  .gsheet .sp{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:88%;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
  .gsheet .grab{display:block}
 }
+/* 세로가 짧은 화면에서도 단추가 다 보이게 */
+.card.open{max-height:calc(100% - 140px);display:flex;flex-direction:column}.card.open>*{flex:none}.card.open .ftxt:not([hidden]){flex:0 1 auto;min-height:0;max-height:34vh;max-height:34dvh}
+@media(max-height:600px){.bpanel{padding:10px 14px}.bpanel .sub,.bpanel h4:not(.go1){display:none}.bpanel .routs{margin-top:6px;gap:6px}.bpanel .routs button{min-height:40px}.bpanel .rd{min-height:0;margin-top:6px}.bpanel .mus{margin:6px 0}.bpanel .go1{margin:4px 0 6px}.bpanel .durs button{min-height:46px}.bpanel .disc{margin-top:6px;font-size:12px}}
