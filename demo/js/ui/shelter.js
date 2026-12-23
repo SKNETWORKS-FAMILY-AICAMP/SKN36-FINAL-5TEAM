@@ -3,14 +3,14 @@
 let yaw=0,dist=8,target=null,drag=null,walk=null,cur=-1,breathing=0,auto=false;
 start();
 const visited=new Set(),saved=[];
-const prog=document.getElementById('prog');prog.innerHTML=SECT.map((s,k)=>`<span class="sg"><button class="si" data-s="${k}" title="${s.n}" aria-label="${s.n}"><svg class="i" viewBox="0 0 24 24">${s.ic}</svg></button>`+s.z.map(i=>`<button class="pd" data-z="${i}" title="${ZONES[i]}" aria-label="${ZONES[i]}"><i></i></button>`).join('')+'</span>').join('')+'<span id="pt">쉼터 0/'+ST.length+'</span>';
+const prog=document.getElementById('prog');prog.innerHTML=SECT.map((s,k)=>`<span class="sg"><button class="si" data-s="${k}" aria-label="${s.n}"><svg class="i" viewBox="0 0 24 24">${s.ic}</svg></button>`+s.z.map(i=>`<button class="pd" data-z="${i}" title="${ZONES[i]}" aria-label="${ZONES[i]}"><i></i></button>`).join('')+'</span>').join('')+'<span id="pt">쉼터 0/'+ST.length+'</span>';
 const dots=[];prog.querySelectorAll('.pd').forEach(b=>dots[+b.dataset.z]=b.querySelector('i'));const sIcons=[...prog.querySelectorAll('.si')];
 const card=document.getElementById('card'),cn=document.getElementById('cn'),ct=document.getElementById('ct'),cq=document.getElementById('cq'),cb=document.getElementById('cb');
 // 쉼터에 오면 이름만 작게 보이고, 누르면 설명과 시가 펼쳐진다. 떠나면 다시 접힌다
 const cmore=document.getElementById('cmore');let cardI=-1;
 const openCard=on=>{card.classList.toggle('open',on);cmore.setAttribute('aria-expanded',on)};
 cmore.addEventListener('click',()=>openCard(!card.classList.contains('open')));
-const showCard=i=>{if(i!==cardI){cardI=i;openCard(false)}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=ZONES[i]+' · '+st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';card.classList.add('on')};
+const showCard=i=>{if(i!==cardI){cardI=i;openCard(false)}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';card.classList.add('on')};
 const savedBtn=document.getElementById('saved'),drawer=document.getElementById('drawer'),dlist=document.getElementById('dlist');
 const SAVE_MAX=10,today=()=>new Date().toLocaleDateString('sv');
 const keep=()=>{try{localStorage.setItem('gy-saved2',JSON.stringify({d:today(),items:saved}))}catch(e){}};

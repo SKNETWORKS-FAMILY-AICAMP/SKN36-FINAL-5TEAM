@@ -1,7 +1,7 @@
 // 나무, 구역별 식물, 덤불, 낙엽, 햇살
 // trees
 const leafG=[0x9cc58f,0xb3d59a,0xa6c98a,0x8fbf8a,0xc2dca2],pineG=[0x7fae86,0x6fa07c,0x8dbb8f],acc=[0xf4b183,0xf8d27a,0xf3b0aa,0xf6c1bb];
-const clear=(x,z)=>{if(dmin(pP,x,z)<3.4||dmin(sP,x,z)<3)return false;for(const st of ST){const r=st.n==='햇살 빈터'?10:st.n==='유리온실 북카페'?0:6;if(r&&Math.hypot(x-st.nook.x,z-st.nook.z)<r)return false}
+const clear=(x,z)=>{if(dmin(pP,x,z)<3.4||dmin(sP,x,z)<3)return false;for(const st of ST){const r=st===ST[4]?10:st===ST[5]?0:6;if(r&&Math.hypot(x-st.nook.x,z-st.nook.z)<r)return false}
  if(Math.abs(x-GH.x)<11&&z<-38&&z>-60)return false;return true};
 const tree=(x,z,k)=>{const r=rnd(),sc=.8+rnd()*.6,ry=rnd()*6;
  if(r<.38){const h=7+rnd()*5;CAT='trunk';put(trunks,x,0,z,.35*sc,h*.35,.35*sc,ry,0xa98262);const c=pineG[Math.floor(rnd()*3)];CAT='pine';

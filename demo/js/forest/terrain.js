@@ -36,18 +36,18 @@ const trunks=IM(gTrunk,500),cones=IM(gCone,1300),blobs=IM(new T.IcosahedronGeome
 // stations
 const ST=[
  {n:'숲길 입구',mood:'걸음을 늦추고 싶을 때',q:'산에는 꽃 피네 / 꽃이 피네 / 갈 봄 여름 없이 / 꽃이 피네',src:'김소월 「산유화」',t:.035,side:3.4},
- {n:'큰 나무 아래 벤치',mood:'위로가 필요할 때',q:'모란이 피기까지는 / 나는 아직 나의 봄을 기다리고 있을 테요',src:'김영랑 「모란이 피기까지는」',t:.2,side:-4.6},
+ {n:'대나무숲',mood:'위로가 필요할 때',q:'모란이 피기까지는 / 나는 아직 나의 봄을 기다리고 있을 테요',src:'김영랑 「모란이 피기까지는」',t:.2,side:-4.6},
  {n:'물소리 다리',mood:'생각이 많을 때',q:'넓은 벌 동쪽 끝으로 / 옛이야기 지줄대는 실개천이 회돌아 나가고, / 얼룩백이 황소가 / 해설피 금빛 게으른 울음을 우는 곳, / 그곳이 차마 꿈엔들 잊힐리야.',src:'정지용 「향수」',t:crossT,side:0},
  {n:'책 오두막',mood:'혼자 있고 싶을 때',q:'산모퉁이를 돌아 논가 외딴 우물을 홀로 찾아가선 가만히 들여다봅니다.',src:'윤동주 「자화상」',t:.6,side:5.2},
- {n:'햇살 빈터',mood:'다시 시작하고 싶을 때',q:'어제도 가고 오늘도 갈 / 나의 길 새로운 길',src:'윤동주 「새로운 길」',t:.8,side:-6},
- {n:'유리온실 북카페',mood:'오늘의 한 권을 고를 때',q:'아이야 우리 식탁엔 은쟁반에 / 하이얀 모시 수건을 마련해 두렴',src:'이육사 「청포도」',t:1,side:0},
+ {n:'단풍 언덕',mood:'다시 시작하고 싶을 때',q:'어제도 가고 오늘도 갈 / 나의 길 새로운 길',src:'윤동주 「새로운 길」',t:.8,side:-6},
+ {n:'온실',mood:'오늘의 한 권을 고를 때',q:'아이야 우리 식탁엔 은쟁반에 / 하이얀 모시 수건을 마련해 두렴',src:'이육사 「청포도」',t:1,side:0},
  {n:'라벤더 쉼터',mood:'마음을 환기하고 싶을 때',q:'돌담에 속삭이는 햇발같이 / 풀 아래 웃음짓는 샘물같이 / 내 마음 고요히 고운 봄 길 위에 / 오늘 하루 하늘을 우러르고 싶다',src:'김영랑 「돌담에 속삭이는 햇발」',t:.112,side:-4.8}];
 ST.forEach(st=>{const p=path.getPointAt(Math.min(st.t,1)),tg=path.getTangentAt(Math.min(st.t,1)),n=new T.Vector3(-tg.z,0,tg.x);
  st.p=p;st.tg=tg;st.nook=p.clone().addScaledVector(n,st.side);st.face=Math.atan2(-n.x*Math.sign(st.side||1),-n.z*Math.sign(st.side||1));
  st.trig=p.clone().addScaledVector(n,st.side*.45);if(st.t===1){st.trig=V(0,-43)}});
 const GH=V(0,-48);
-// forest zones along the trail, one per shelter: guests pick where to read
-const ZONES=['꽃길','대나무숲','물가 버드나무길','자작나무숲','단풍 언덕','온실 정원','허브 정원'],ZSEG=[[.075,0],[.155,6],[.36,1],[.54,2],[.7,3],[.9,4],[9,5]];
+// 산책길 구역. 쉼터마다 하나씩이고, 이름은 쉼터 이름 하나만 쓴다
+const ZONES=ST.map(s=>s.n),ZSEG=[[.075,0],[.155,6],[.36,1],[.54,2],[.7,3],[.9,4],[9,5]];
 const SECT=[{n:'정원',z:[0,6],ic:'<circle cx="12" cy="6" r="2.6"/><circle cx="16" cy="10" r="2.6"/><circle cx="12" cy="14" r="2.6"/><circle cx="8" cy="10" r="2.6"/><path d="M12 16.6V22M12 19.5c1.5-1.6 3.2-2 4.8-2"/>'},
  {n:'자연림',z:[1,3,4],ic:'<path d="M12 2.5l5.5 8h-3.2l4.7 7H5l4.7-7H6.5zM12 17.5V22"/>'},
  {n:'식물원',z:[2,5],ic:'<path d="M3.5 21V11L12 4l8.5 7v10zM12 4v17M3.5 15.5h17M8 21v-3.5a4 4 0 0 1 8 0V21"/>'}];

@@ -28,7 +28,7 @@
  ST.forEach((st,i)=>{if(i===5)return;h+=`<circle cx="${st.trig.x-x0}" cy="${st.trig.z-z0}" r="${fs*3}" fill="${SC_[ZSEC[i]]}" opacity=".35"/>`});
  h+=`<path d="${pd}" fill="none" stroke="#d9c49c" stroke-width="${fs*.9}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const gx=GH.x-x0,gz=GH.z-z0;h+=`<g class="zp" data-z="5"><rect x="${gx-6}" y="${gz-4.5}" width="12" height="9" rx="1.5" fill="#bfe0d6" stroke="#fff" stroke-width="${fs*.25}"/><path d="M${gx-6} ${gz}h12M${gx-2} ${gz-4.5}v9M${gx+2} ${gz-4.5}v9" stroke="#fff" stroke-width="${fs*.15}"/>`+
-  `<text x="${gx+7.5}" y="${gz+fs*.35}" font-size="${fs}" fill="#4a3f38">온실 · 단비</text></g>`;
+  `<text x="${gx+7.5}" y="${gz+fs*.35}" font-size="${fs}" fill="#4a3f38">온실</text></g>`;
  ST.forEach((st,i)=>{if(i===5)return;const x=st.trig.x-x0,z=st.trig.z-z0,left=x>VW*.55;
   h+=`<g class="zp" data-z="${i}"><circle cx="${x}" cy="${z}" r="${fs*2.2}" fill="transparent"/><circle cx="${x}" cy="${z}" r="${fs*.75}" fill="${ZC[i]}" stroke="#fff" stroke-width="${fs*.22}"/>`+
   `<text x="${left?x-fs*1.3:x+fs*1.3}" y="${z+fs*.35}" font-size="${fs}" text-anchor="${left?'end':'start'}" fill="#4a3f38">${ZONES[i]}</text></g>`});
@@ -46,7 +46,7 @@
  const openMap=()=>{const x=me.g.position.x-x0,z=me.g.position.z-z0;['mme','mme2'].forEach(id=>{const c=document.getElementById(id);c.setAttribute('cx',x);c.setAttribute('cy',z)});pickZ=null;mgo.disabled=true;mgon.textContent='';pin.setAttribute('visibility','hidden');shelfBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));msh.classList.add('on');setTimeout(()=>msh.querySelector('.sx').focus(),50)};
  const closeSheet=el=>el.classList.remove('on');
  document.getElementById('mapb').addEventListener('click',openMap);
- msv.addEventListener('click',e=>{const g=e.target.closest('.zp');if(!g)return;const i=+g.dataset.z;if(i===5)sel('z',5,'온실 · 단비',gx,gz-4.5);else sel('z',i,ZONES[i],ST[i].trig.x-x0,ST[i].trig.z-z0)});
+ msv.addEventListener('click',e=>{const g=e.target.closest('.zp');if(!g)return;const i=+g.dataset.z;if(i===5)sel('z',5,'온실',gx,gz-4.5);else sel('z',i,ZONES[i],ST[i].trig.x-x0,ST[i].trig.z-z0)});
  shelfBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;sel('s',k,SHN[k]+(k===4?'의 서가':' 서가'),null)});
  mgo.addEventListener('click',()=>{if(!pickZ)return;closeSheet(msh);const [kind,i]=pickZ;if(kind==='z')toZone(i);else toShelf(i)});
  // 휴대폰 메뉴 ⋯ : 위쪽 버튼을 한곳에 모은다 (원래 버튼을 눌러 상태는 그대로)
