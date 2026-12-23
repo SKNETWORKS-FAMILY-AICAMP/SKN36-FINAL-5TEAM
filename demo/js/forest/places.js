@@ -1,11 +1,11 @@
-// 쉼터 일곱 곳과 유리온실 북카페, 겨울 장식
+// 쉬어 가는 곳 네 군데와 지나가는 풍경, 유리온실 북카페, 겨울 장식
 // station builds
 const books=(par,x,y,z,n,rot)=>{for(let i=0;i<n;i++){const h=.32+rnd()*.16;add(new T.BoxGeometry(.11,h,.3),M([0xf7c9a8,0xcfe0c8,0xcfe4ef,0xf8e3a3,0xe4d4ee,0xf6b5b0,0xffffff][Math.floor(rnd()*7)]),x+i*.125,y+h/2,z,par).rotation.y=rot||0}};
 const LANT=[];const lantern=(par,x,z,h)=>{const a=add(new T.CylinderGeometry(.06,.08,h,6),M(0xa98262),x,h/2,z,par),b=add(new T.BoxGeometry(.4,.5,.4),G(0xffe2a0,.35),x,h+.2,z,par),c=add(new T.ConeGeometry(.36,.25,4),M(0xa98262),x,h+.58,z,par);c.rotation.y=PI/4;LANT.push({par,x,z,h,objs:[a,b,c]})};
 const seasonMats=[];const SM=(cat,c,i)=>{const m=SMat(c);seasonMats.push([m,cat,c,i]);return m};
 const snowCaps=[];const snowM=SMat(0xf6f9fb);const cap=(o)=>{o.castShadow=false;o.visible=false;snowCaps.push(o);return o};
 // 1 entrance: gate + little free library
-{const st=ST[0],p=path.getPointAt(.06),tg=path.getTangentAt(.06),g=grp(p.x,p.z,Math.atan2(tg.x,tg.z));
+{const st=S_GATE,p=path.getPointAt(GATE_T),tg=path.getTangentAt(GATE_T),g=grp(p.x,p.z,Math.atan2(tg.x,tg.z));
  [-2,2].forEach(x=>add(new T.CylinderGeometry(.22,.26,4.2,7),M(0xb89272),x,2.1,0,g));
  add(new T.BoxGeometry(5,.35,.4),M(0xb89272),0,4.2,0,g);cap(add(new T.BoxGeometry(5.08,.12,.46),snowM,0,4.43,0,g));
  const sg=new T.Mesh(new T.PlaneGeometry(2.8,.7),new T.MeshLambertMaterial({map:signTex('고요서가 숲길',512,128,58),side:T.DoubleSide}));sg.position.set(0,3.6,0);sg.rotation.y=PI;g.add(sg);
@@ -15,31 +15,31 @@ const snowCaps=[];const snowM=SMat(0xf6f9fb);const cap=(o)=>{o.castShadow=false;
  add(new T.BoxGeometry(.85,.65,.04),new T.MeshPhongMaterial({color:0xe8f6f2,transparent:true,opacity:.45}),0,1.6,.31,b);books(b,-.35,1.25,0,6);lantern(b,1,0,1.6)}
 // 2 big tree bench
 const BENCH={};
-{const st=ST[1],g=grp(st.nook.x,st.nook.z,st.face);
+{const st=S_BAMBOO,g=grp(st.nook.x,st.nook.z,st.face);
  add(new T.CylinderGeometry(.7,1.1,5.5,8),M(0xa58060),-.2,2.75,-1.6,g);
  [[0,8,-1.6,4.2,0x9cc58f],[2.6,7,-1,2.6,0xf3c0bb],[-2.6,7.2,-1.8,2.8,0xb3d59a],[0,9.8,-1.4,2.6,0xf6c9c2],[1.4,6.2,1.2,2,0xa6c98a]].forEach((c,i)=>add(new T.IcosahedronGeometry(c[3],0),SM(c[4]===0xf3c0bb||c[4]===0xf6c9c2?'accent':'leaf',c[4],i),c[0],c[1],c[2],g).rotation.set(rnd(),rnd(),rnd()));
  BENCH.g=g;BENCH.objs=[add(new T.BoxGeometry(2.4,.12,.6),M(0xe6cba4),0,.55,.4,g),add(new T.BoxGeometry(2.4,.5,.1),M(0xe6cba4),0,.9,.12,g)];[-1,1].forEach(x=>BENCH.objs.push(add(new T.BoxGeometry(.12,.55,.55),M(0xcfae86),x,.27,.4,g)));
  books(g,.6,.61,.45,4,PI/2)}
 // 3 bridge
-const br={c:ST[2].p.clone(),a:Math.atan2(ST[2].tg.x,ST[2].tg.z)};
+const br={c:S_BRIDGE.p.clone(),a:Math.atan2(S_BRIDGE.tg.x,S_BRIDGE.tg.z)};
 {const g=grp(br.c.x,br.c.z,br.a);for(let i=0;i<15;i++){const z=-3.5+i*.5,y=.22+(1-(z/3.6)**2)*.75,sl=-(2*z/(3.6**2))*.75;const pl=add(new T.BoxGeometry(2.3,.12,.46),M(i%2?0xdcbf98:0xe6cba4),0,y,z,g);pl.rotation.x=Math.atan(sl)*-1;
   if(i%2===0)[-1.18,1.18].forEach(x=>add(new T.CylinderGeometry(.05,.05,.8,5),M(0xb89272),x,y+.4,z,g))}
  [-1.18,1.18].forEach(x=>{const pts=[];for(let i=0;i<=14;i+=2){const z=-3.5+i*.5;pts.push(new T.Vector3(x,.22+(1-(z/3.6)**2)*.75+.8,z))}const c=new T.CatmullRomCurve3(pts);add(new T.TubeGeometry(c,20,.05,5,false),M(0xb89272),0,0,0,g)});
  lantern(g,1.6,3.8,1.5);lantern(g,-1.6,-3.8,1.5)}
 // 4 book hut
-{const st=ST[3],g=grp(st.nook.x,st.nook.z,st.face);
+{const st=S_HUT,g=grp(st.nook.x,st.nook.z,st.face);
  add(new T.BoxGeometry(3.4,2.6,3),M(0xfff4e4),0,1.3,-.6,g);const rf=add(new T.ConeGeometry(1,1.8,4),M(0xe8a07e),0,3.5,-.6,g);rf.rotation.y=PI/4;rf.scale.set(2.9,1,2.6);{const sc=cap(add(new T.ConeGeometry(1,1.1,4),snowM,0,3.92,-.6,g));sc.rotation.y=PI/4;sc.scale.set(1.75,1,1.6)}
  add(new T.BoxGeometry(.9,1.7,.1),M(0xd9b98d),-.7,.85,.92,g);add(new T.CylinderGeometry(.42,.42,.1,14),G(0xffe2a0,.4),.8,1.6,.92,g).rotation.x=PI/2;
  add(new T.BoxGeometry(1.6,.08,.4),M(0xe6cba4),.8,.7,1.2,g);books(g,.15,.74,1.2,9);
  add(new T.BoxGeometry(1.2,.1,.5),M(0xe6cba4),-.7,.45,1.8,g);lantern(g,-1.9,1.2,1.7)}
 // 5 clearing
-{const st=ST[4],g=grp(st.nook.x,st.nook.z,st.face);
+{const st=S_MAPLE,g=grp(st.nook.x,st.nook.z,st.face);
  const bl=add(new T.BoxGeometry(2.6,.04,2),M(0xf7c9a8),0,.03,0,g);bl.castShadow=false;for(let i=0;i<4;i++)add(new T.BoxGeometry(.3,.045,2),M(0xfffaf2),-1.05+i*.7,.035,0,g).castShadow=false;
  books(g,-.6,.05,.3,3,.3);add(new T.CylinderGeometry(.35,.28,.4,10),M(0xd9b48c),.7,.2,-.4,g);
  for(let i=0;i<5;i++)shaft(st.nook.x+(rnd()-.5)*8,st.nook.z+(rnd()-.5)*8,2+rnd()*2);
  CAT='flower';for(let i=0;i<40;i++){const a=rnd()*6.28,r=3+rnd()*5;put(small,st.nook.x+Math.cos(a)*r,.32,st.nook.z+Math.sin(a)*r,.11,.11,.11,0,[0xf6b5b0,0xfff1b8,0xffffff,0xe4d4ee][i%4])}}
 // herb garden pergola with a bench
-{const st=ST[6],a=st.face,ca=Math.cos(a),sa=Math.sin(a),W=(lx,lz)=>[st.nook.x+lx*ca+lz*sa,st.nook.z-lx*sa+lz*ca];
+{const st=S_LAV,a=st.face,ca=Math.cos(a),sa=Math.sin(a),W=(lx,lz)=>[st.nook.x+lx*ca+lz*sa,st.nook.z-lx*sa+lz*ca];
  const g=grp(st.nook.x,st.nook.z,a);[[-1.3,-.8],[1.3,-.8],[-1.3,.8],[1.3,.8]].forEach(([x,z])=>{add(new T.BoxGeometry(.16,2.5,.16),M(0xe6cba4),x,1.25,z,g);HERB.posts.push(W(x,z))});
  [-.8,.8].forEach(z=>add(new T.BoxGeometry(3.2,.14,.14),M(0xd9b98d),0,2.55,z,g));for(let i=0;i<6;i++)add(new T.BoxGeometry(.1,.1,2.1),M(0xe6cba4),-1.25+i*.5,2.66,0,g);
  cap(add(new T.BoxGeometry(3.1,.08,2),snowM,0,2.76,0,g));

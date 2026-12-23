@@ -46,7 +46,8 @@
 
 <div class="card" id="card" aria-live="polite">
   <button class="cmore" id="cmore" aria-expanded="false" aria-label="쉼터 설명과 시 보기"><b id="ct"></b><svg class="i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><small id="cn"></small><q id="cq"></q>
-  <div class="ft"><span id="cb"></span></div>
+  <div class="ftxt" id="cft" hidden></div>
+  <div class="ft"><span id="cb"></span><button type="button" class="full" id="cfull" aria-controls="cft" aria-expanded="false">시 전문 보기</button></div>
 </div>
 
 <div class="hint glass" id="hint">숲길을 따라 천천히 걸어 보세요.<br>가고 싶은 곳을 누르거나 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 방향키로 걸어요. 화면을 끌면 주위를 둘러볼 수 있어요.</div>
@@ -174,6 +175,7 @@ const d=new Date(),mo=d.getMonth(),hr=d.getHours();L.dataset.s=K.includes(q.seas
 <script src="js/forest/places.js"></script>
 <script src="js/forest/sky.js"></script>
 <script src="js/characters/people.js"></script>
+<script src="js/librarian/poems.js"></script>
 <script src="js/librarian/book-card.js"></script>
 <script src="js/characters/drinks.js"></script>
 <script src="js/ui/shelter.js"></script>

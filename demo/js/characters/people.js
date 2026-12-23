@@ -14,7 +14,7 @@ const me=chibi({name:'조용한 책갈피',me:1,skin:0xf9d9c2,cloth:0xfdf3e6,apr
 const start=()=>{const p=path.getPointAt(0),t=path.getTangentAt(0);me.g.position.copy(p);me.g.rotation.y=Math.atan2(t.x,t.z);yaw=me.g.rotation.y+PI};
 const lib=chibi({name:'단비',lib:1,skin:0xf6d3bb,cloth:0xcfe0c8,apron:0xfffaf2,pants:0xb9cdb2,hair:0x5e4636});lib.g.position.set(GH.x+3,.2,GH.z-.4);
 const reader=chibi({name:'나무 그늘',skin:0xf9dcc8,cloth:0xcfe4ef,apron:0xffffff,pants:0xbcd3e0,hair:0x3e302a,hat:0xf8e3a3});
-{const st=ST[1];const q=new T.Vector3(.7,0,.75).applyAxisAngle(new T.Vector3(0,1,0),st.face);reader.g.position.set(st.nook.x+q.x,.18,st.nook.z+q.z);reader.g.rotation.y=st.face}
+{const st=S_BAMBOO;const q=new T.Vector3(.7,0,.75).applyAxisAngle(new T.Vector3(0,1,0),st.face);reader.g.position.set(st.nook.x+q.x,.18,st.nook.z+q.z);reader.g.rotation.y=st.face}
 const walker=chibi({name:'아침 산책',skin:0xf3cdb4,cloth:0xe4d4ee,apron:0xfffaf2,pants:0xd2c3df,hair:0x2f2622,hat:0xcfe0c8});
 const guest=chibi({name:'창가의 독자',skin:0xf9d9c2,cloth:0xf7c9a8,apron:0xfff1c4,pants:0xe8b99c,hair:0x6b4a38});guest.g.position.set(GH.x-3.4,.2,GH.z+1.6);
 const all=[me,lib,reader,walker,guest];

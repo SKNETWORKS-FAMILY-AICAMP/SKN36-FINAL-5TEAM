@@ -4,7 +4,7 @@
 .card .cmore{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0;border:0;background:none;color:inherit;text-align:left}
 .card .cmore svg.i{flex:none;stroke:#7d8f6e;transition:transform .25s ease}.card.open .cmore svg.i{transform:rotate(180deg)}.card.open .cmore b{flex:1}
 .card:not(.open){width:auto;max-width:calc(100% - 32px);padding:0 12px 0 16px;border-radius:999px;background:rgba(255,251,242,.86);box-shadow:0 4px 14px rgba(60,70,40,.18)}
-.card:not(.open)>small,.card:not(.open)>q,.card:not(.open)>.ft{display:none}.card:not(.open) b{font-size:15px;white-space:nowrap}
+.card:not(.open)>small,.card:not(.open)>q,.card:not(.open)>.ft,.card:not(.open)>.ftxt{display:none}.card:not(.open) b{font-size:15px;white-space:nowrap}
 
 /* ---- 2026-12-21 설문 반영: 숲 지도 바로 가기, 첫 방문 그림 카드, 휴대폰 배치 ---- */
 /* 첫 화면 버튼 두 개: 컴퓨터는 나란히, 휴대폰은 위아래로. 크기는 똑같이. 숲길은 초록, 온실은 노랑 기운만 도는 비치는 유리. --a는 색의 진하기, 밤에는 밝은 글자 */

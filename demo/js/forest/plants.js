@@ -1,8 +1,8 @@
 // 나무, 구역별 식물, 덤불, 낙엽, 햇살
 // trees
 const leafG=[0x9cc58f,0xb3d59a,0xa6c98a,0x8fbf8a,0xc2dca2],pineG=[0x7fae86,0x6fa07c,0x8dbb8f],acc=[0xf4b183,0xf8d27a,0xf3b0aa,0xf6c1bb];
-const clear=(x,z)=>{if(dmin(pP,x,z)<3.4||dmin(sP,x,z)<3)return false;for(const st of ST){const r=st===ST[4]?10:st===ST[5]?0:6;if(r&&Math.hypot(x-st.nook.x,z-st.nook.z)<r)return false}
- if(Math.abs(x-GH.x)<11&&z<-38&&z>-60)return false;return true};
+const clear=(x,z)=>{if(dmin(pP,x,z)<3.4||dmin(sP,x,z)<3)return false;for(const st of SPOT){const r=st===S_MAPLE?10:st===S_GLASS?0:6;if(r&&Math.hypot(x-st.nook.x,z-st.nook.z)<r)return false}
+ if(Math.abs(x-GH.x)<11&&z<-38&&z>-60)return false;if(Math.abs(x-pP[0].x)<8&&z>pP[0].z-4)return false;return true};
 const tree=(x,z,k)=>{const r=rnd(),sc=.8+rnd()*.6,ry=rnd()*6;
  if(r<.38){const h=7+rnd()*5;CAT='trunk';put(trunks,x,0,z,.35*sc,h*.35,.35*sc,ry,0xa98262);const c=pineG[Math.floor(rnd()*3)];CAT='pine';
   put(cones,x,h*.22,z,2.4*sc,h*.45,2.4*sc,ry,c);put(cones,x,h*.45,z,1.9*sc,h*.38,1.9*sc,ry+.4,c);put(cones,x,h*.66,z,1.3*sc,h*.34,1.3*sc,ry+.8,c)}
@@ -12,7 +12,7 @@ const tree=(x,z,k)=>{const r=rnd(),sc=.8+rnd()*.6,ry=rnd()*6;
 // zone plants: bamboo culms and leaves, birch trunks (soft glow at night), reeds and a flower bed
 const gCulm=new T.CylinderGeometry(.08,.11,1,5);gCulm.translate(0,.5,0);
 const gBLeaf=new T.IcosahedronGeometry(1,0);
-const culms=IM(gCulm,LOWZ?380:600),bleaf=IM(gBLeaf,LOWZ?760:1800),birchT=IM(gTrunk,160),reeds=IM(new T.ConeGeometry(1,1,3),LOWZ?260:520,false),fbed=IM(new T.IcosahedronGeometry(1,0),LOWZ?260:520,false);
+const culms=IM(gCulm,LOWZ?460:800),bleaf=IM(gBLeaf,LOWZ?920:2400),birchT=IM(gTrunk,200),reeds=IM(new T.ConeGeometry(1,1,3),LOWZ?260:520,false),fbed=IM(new T.IcosahedronGeometry(1,0),LOWZ?420:900,false);
 birchT.material.emissive=new T.Color(0xdfe6f4);birchT.material.emissiveIntensity=0;
 const ZCLUMP=[];
 const bamboo=(x,z)=>{const n=(LOWZ?3:4)+Math.floor(rnd()*3);for(let k=0;k<n&&culms.count<culms.instanceMatrix.count;k++){const a=rnd()*6.28,rr=rnd()*.7,cx=x+Math.cos(a)*rr,cz=z+Math.sin(a)*rr,h=7.5+rnd()*4,lean=(rnd()-.5)*.12,ry=rnd()*6;
@@ -30,29 +30,29 @@ const pine=(x,z)=>{const sc=.8+rnd()*.6,ry=rnd()*6,h=8+rnd()*5;CAT='trunk';put(t
  put(cones,x,h*.22,z,2.4*sc,h*.45,2.4*sc,ry,c);put(cones,x,h*.45,z,1.9*sc,h*.38,1.9*sc,ry+.4,c);put(cones,x,h*.66,z,1.3*sc,h*.34,1.3*sc,ry+.8,c)};
 const blossom=(x,z)=>{const sc=.8+rnd()*.5,ry=rnd()*6,h=3.4+rnd()*2;CAT='trunk';put(trunks,x,0,z,.36*sc,h,.36*sc,ry,0x9a7462);CAT='accent';const c=acc[Math.floor(rnd()*4)];
  put(blobs,x,h+1.1*sc,z,2.2*sc,1.6*sc,2.2*sc,ry,c);put(blobs,x+1.2*sc,h+.5*sc,z+.4,1.4*sc,1.1*sc,1.4*sc,ry+1,c);put(blobs,x-1*sc,h+1.8*sc,z-.3,1.3*sc,1.1*sc,1.3*sc,ry+2,c)};
-const ZT=[(x,z)=>rnd()<.55?blossom(x,z):tree(x,z),bamboo,(x,z)=>dmin(sP,x,z)<14&&rnd()<.8?willow(x,z):tree(x,z),(x,z)=>rnd()<.85?birchTree(x,z):tree(x,z),(x,z)=>rnd()<.8?maple(x,z):tree(x,z),(x,z)=>rnd()<.8?pine(x,z):tree(x,z),(x,z)=>rnd()<.6?blossom(x,z):tree(x,z)];
-const ZCAP=[34,LOWZ?70:95,52,LOWZ?60:72,62,58,12],zN=[0,0,0,0,0,0,0];
-let placed=0;for(let i=0;i<4200&&placed<420;i++){const x=(rnd()-.5)*110,z=(rnd()-.5)*130-2;if(Math.hypot(x,z+2)>66)continue;if(!clear(x,z))continue;const zi=zoneAt(x,z);if(zN[zi]>=ZCAP[zi])continue;
+const ZT=[(x,z)=>rnd()<.55?blossom(x,z):tree(x,z),(x,z)=>rnd()<.6?blossom(x,z):tree(x,z),bamboo,(x,z)=>dmin(sP,x,z)<14&&rnd()<.8?willow(x,z):tree(x,z),(x,z)=>rnd()<.85?birchTree(x,z):tree(x,z),(x,z)=>rnd()<.8?maple(x,z):tree(x,z),(x,z)=>rnd()<.8?pine(x,z):tree(x,z)];
+const ZCAP=[46,30,LOWZ?42:70,60,LOWZ?84:100,70,58],zN=[0,0,0,0,0,0,0];
+let placed=0;for(let i=0;i<7000&&placed<470;i++){const x=(rnd()-.5)*2*(WR+6),z=WC+(rnd()-.5)*2*(WR+6);if(Math.hypot(x,z-WC)>WR+6)continue;if(!clear(x,z))continue;const zi=zoneAt(x,z);if(zN[zi]>=ZCAP[zi])continue;
  ZT[zi](x,z);zN[zi]++;placed++}
 // bamboo walls on both sides of the trail through the grove
-for(let u=.16;u<.355;u+=.0085)[-1,1].forEach(k=>{const p=path.getPointAt(u),t=path.getTangentAt(u),o=k*(3.7+rnd()*2.6),x=p.x-t.z*o+(rnd()-.5)*.6,z=p.z+t.x*o;if(clear(x,z))bamboo(x,z)});
+for(let u=.215;u<.345;u+=.0036)[-1,1].forEach(k=>{const p=path.getPointAt(u),t=path.getTangentAt(u),o=k*(3.7+rnd()*2.6),x=p.x-t.z*o+(rnd()-.5)*.6,z=p.z+t.x*o;if(clear(x,z))bamboo(x,z)});
 // herb garden: lavender rows behind a wooden pergola, low clipped hedges lining the path
 const lav=IM(new T.ConeGeometry(1,1,4),LOWZ?280:560,false),mound=IM(new T.IcosahedronGeometry(1,0),LOWZ?90:160,false),hedge=IM(new T.BoxGeometry(1,1,1),70);
 const HERB={posts:[]};
-{const st=ST[6],a=st.face,ca=Math.cos(a),sa=Math.sin(a),W=(lx,lz)=>[st.nook.x+lx*ca+lz*sa,st.nook.z-lx*sa+lz*ca];
+{const st=S_LAV,a=st.face,ca=Math.cos(a),sa=Math.sin(a),W=(lx,lz)=>[st.nook.x+lx*ca+lz*sa,st.nook.z-lx*sa+lz*ca];
  const plant=(x,z)=>{if(mound.count>=mound.instanceMatrix.count||dmin(pP,x,z)<2.3)return;const s=.32+rnd()*.12;CAT='mound';put(mound,x,.18,z,s,s*.7,s,rnd()*6,0x7f9f7a);
   CAT='lav';for(let k=0;k<4&&lav.count<lav.instanceMatrix.count;k++){const b=rnd()*6.28,o=rnd()*s*.6;put(lav,x+Math.cos(b)*o,.38+rnd()*.12,z+Math.sin(b)*o,.075,.5+rnd()*.18,.075,0,0x9b7fd4,(rnd()-.5)*.35)}};
  const step=LOWZ?.95:.7;for(let r=0;r<5;r++)for(let c=-6;c<=6;c+=step){const [x,z]=W(c+(r%2)*step/2,-2.2-r*.85);plant(x,z)}
  for(let c=-6;c<=6;c+=step*1.4)[3.2,4].forEach(zz=>{const [x,z]=W(c,zz);if(Math.abs(c)>2.2)plant(x,z)});
- CAT='hedge';for(let u=.082;u<.152;u+=.0052)[-1,1].forEach(k=>{if(hedge.count>=hedge.instanceMatrix.count)return;const p=path.getPointAt(u),t=path.getTangentAt(u),o=k*2.35,x=p.x-t.z*o,z=p.z+t.x*o;
+ CAT='hedge';for(let u=.1;u<.165;u+=.0036)[-1,1].forEach(k=>{if(hedge.count>=hedge.instanceMatrix.count)return;const p=path.getPointAt(u),t=path.getTangentAt(u),o=k*2.35,x=p.x-t.z*o,z=p.z+t.x*o;
   if(Math.hypot(x-st.trig.x,z-st.trig.z)<2.2)return;put(hedge,x,.28,z,.55,.56,1.05,Math.atan2(t.x,t.z),0x5f8f4f)})}
 // reeds along the stream banks, a flower bed lining the entrance path
-CAT='reed';for(let i=0;i<4000&&reeds.count<reeds.instanceMatrix.count;i++){const k=Math.floor(rnd()*240),p=sP[k],t=stream.getTangentAt(k/240),o=(rnd()<.5?-1:1)*(1.9+rnd()*1.8),x=p.x-t.z*o,z=p.z+t.x*o;if(Math.hypot(x,z+2)>64||dmin(pP,x,z)<2.4)continue;
+CAT='reed';for(let i=0;i<4000&&reeds.count<reeds.instanceMatrix.count;i++){const k=Math.floor(rnd()*240),p=sP[k],t=stream.getTangentAt(k/240),o=(rnd()<.5?-1:1)*(1.9+rnd()*1.8),x=p.x-t.z*o,z=p.z+t.x*o;if(Math.hypot(x,z-WC)>WR+4||dmin(pP,x,z)<2.4)continue;
  put(reeds,x,.6,z,.06,1.3+rnd()*.9,.06,rnd()*6,0x8fb86a,(rnd()-.5)*.3)}
-CAT='fbed';for(let i=0;i<5000&&fbed.count<fbed.instanceMatrix.count;i++){const u=rnd()*.078,p=path.getPointAt(u),t=path.getTangentAt(u),o=(rnd()<.5?-1:1)*(2+rnd()*2.4),x=p.x-t.z*o,z=p.z+t.x*o;
- if(Math.hypot(x-ST[0].nook.x,z-ST[0].nook.z)<1.6)continue;const s=.18+rnd()*.14;put(fbed,x,.22+rnd()*.12,z,s,s*.8,s,rnd()*6,0xf07fb4)}
+CAT='fbed';for(let i=0;i<5000&&fbed.count<fbed.instanceMatrix.count;i++){const u=rnd()*.08,p=path.getPointAt(u),t=path.getTangentAt(u),o=(rnd()<.5?-1:1)*(2+rnd()*2.4),x=p.x-t.z*o,z=p.z+t.x*o;
+ if(Math.hypot(x-S_GATE.nook.x,z-S_GATE.nook.z)<1.6)continue;const s=.18+rnd()*.14;put(fbed,x,.22+rnd()*.12,z,s,s*.8,s,rnd()*6,0xf07fb4)}
 // undergrowth
-for(let i=0;i<1600;i++){const x=(rnd()-.5)*90,z=(rnd()-.5)*110;const dp=dmin(pP,x,z);if(dp<1.7||dmin(sP,x,z)<2)continue;let r=rnd();if(r>=.35&&r<.55&&i%3&&zoneAt(x,z)===1)r=.6;
+for(let i=0;i<(LOWZ?1900:2400);i++){const x=(rnd()-.5)*110,z=WC+(rnd()-.5)*132;const dp=dmin(pP,x,z);if(dp<1.7||dmin(sP,x,z)<2)continue;let r=rnd();if(r>=.35&&r<.55&&i%3&&zoneAt(x,z)===2)r=.6;
  if(r<.35){CAT='grass';put(grass,x,.25,z,.14,.5,.14,rnd()*6,0x8fb77c)}
  else if(r<.55&&dp<9){CAT='flower';put(small,x,.32,z,.1,.1,.1,0,[0xf6b5b0,0xfff1b8,0xffffff,0xe4d4ee,0xf4a77e][i%5])}
  else if(r<.68){CAT='bush';put(blobs,x,.4,z,.7+rnd()*.5,.5+rnd()*.3,.7+rnd()*.5,rnd()*6,leafG[i%5])}
@@ -64,7 +64,7 @@ CAT='rock';sP.forEach((p,i)=>{if(i%3)return;const t=stream.getTangentAt(i/240);[
 let s2=77;const rnd2=()=>(s2=s2*16807%2147483647)/2147483647;
 const gLeaf=new T.PlaneGeometry(.42,.3);gLeaf.rotateX(-PI/2);const gPad=new T.CircleGeometry(.36,7);gPad.rotateX(-PI/2);
 const litter=IM(gLeaf,2200,false),pads=IM(gPad,160,false);litter.material.side=T.DoubleSide;
-CAT='litter';for(let i=0;i<2200;i++){const a=rnd2()*PI*2,r=Math.sqrt(rnd2())*62,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(dmin(sP,x,z)<2.2)continue;put(litter,x,.035+rnd2()*.02,z,.8+rnd2()*.7,1,.8+rnd2()*.7,rnd2()*6,0xc8321e)}
+CAT='litter';for(let i=0;i<2200;i++){const a=rnd2()*PI*2,r=Math.sqrt(rnd2())*WR,x=Math.cos(a)*r,z=WC+Math.sin(a)*r;if(dmin(sP,x,z)<2.2)continue;put(litter,x,.035+rnd2()*.02,z,.8+rnd2()*.7,1,.8+rnd2()*.7,rnd2()*6,0xc8321e)}
 CAT='pad';sP.forEach((p,i)=>{if(i%2||rnd2()<.35)return;const t=stream.getTangentAt(i/240),o=(rnd2()-.5)*2.2;put(pads,p.x-t.z*o,.075,p.z+t.x*o,.7+rnd2()*.6,1,.7+rnd2()*.6,rnd2()*6,0x6f9a3a)});
 CAT='padf';sP.forEach((p,i)=>{if(i%9)return;const t=stream.getTangentAt(i/240),o=(rnd2()-.5)*1.6;put(small,p.x-t.z*o,.14,p.z+t.x*o,.09,.07,.09,0,0xf2d23a)});
 const bloom=IM(new T.IcosahedronGeometry(1,1),1400,false);CAT='bloom';

@@ -1,4 +1,6 @@
 // 단비가 건네는 책 카드와 구절 카드, 표지, 주인장의 서가
+// 시 전문을 행과 연을 살려 넣는다 (책 카드와 쉼터 카드가 함께 쓴다)
+const poemInto=(el,text)=>{el.textContent='';el.classList.add('poem');text.split('\n').forEach(l=>{const d=document.createElement('div');if(l.trim()){d.className='pl';d.textContent=l}else d.className='gap';el.appendChild(d)})};
 const bc=document.getElementById('bcard');
 // the book first, then the piece inside it: 이란 · 『사랑에 관한 6가지 단상』 중 「너에게」 · 퍼플 · 2023
 const srcOf=r=>[r.author,r.coll&&('『'+r.coll+'』'+(r.work&&r.work!==r.coll?' 중 「'+r.work+'」':'')),r.pub,r.year].filter(Boolean).join(' · ');
@@ -25,7 +27,7 @@ const bookSrc=(el,r)=>{el.textContent=srcOf(r);if(/^https?:\/\//i.test(r.externa
 document.getElementById('bc-warn').addEventListener('click',()=>{const r=bc._r;if(!r)return;r.qok=true;putQ(r);bcSaveSync()});
 const showBook=(r,i,dk)=>{const md=i===4?OWN:MOODS[i];bc._own=i===4;document.getElementById('bc-go').textContent=i===4?'이 자리에서 펼쳐 읽기':r.own?'주인장 서가에서 찾기':'숲에서 이 책 찾기';bc.classList.toggle('quo',!!r.quo);bc.setAttribute('aria-label',r.quo?'오늘의 구절':'단비가 고른 책');showCover(r,i,md);
  document.getElementById('bc-shelf').textContent=r.quo?'오늘의 구절':md.n+'에서 꺼냈어요';document.getElementById('bc-t').textContent=r.quo?'「'+r.book+'」':'『'+r.book+'』';{const y=document.getElementById('bc-why');y.textContent=r.quo?'':r.why||r.say;y.hidden=!y.textContent}putQ(r);bookSrc(document.getElementById('bc-src'),r);
- {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;ft.classList.toggle('poem',isP);if(isP)r.full.split('\n').forEach(l=>{const d=document.createElement('div');if(l.trim()){d.className='pl';d.textContent=l}else d.className='gap';ft.appendChild(d)});else ft.textContent=r.full||r.para||'';fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}document.getElementById('bc-dk').textContent=dk+'와 함께';
+ {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;ft.classList.toggle('poem',isP);if(isP)poemInto(ft,r.full);else ft.textContent=r.full||r.para||'';fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}document.getElementById('bc-dk').textContent=dk+'와 함께';
  bc._r=r;bc._i=i;bc._dk=dk;bcSaveSync();document.getElementById('bc-go').hidden=!!r.quo;bc.classList.add('on')};
 document.getElementById('bc-full').addEventListener('click',e=>{const ft=document.getElementById('bc-ft'),open=ft.hidden;ft.hidden=!open;e.currentTarget.textContent=open?e.currentTarget.dataset.c:e.currentTarget.dataset.o;e.currentTarget.setAttribute('aria-expanded',open)});
 const bcSaveSync=()=>{const r=bc._r,b=document.getElementById('bc-save');if(!r||!r.q||(r.qwarn&&!r.qok)){b.hidden=true;return}b.hidden=false;const has=saved.some(x=>x.k==='b:'+r.q);b.disabled=has;b.textContent=has?'담았어요':'문장 담기'};

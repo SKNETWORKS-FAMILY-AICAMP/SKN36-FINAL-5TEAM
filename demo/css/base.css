@@ -21,9 +21,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f8e3
 .room b{font-size:17px;margin-left:4px}.room span{opacity:.8;font-size:14px}
 .prog{display:flex;gap:6px;align-items:center;border-radius:999px;padding:8px 14px;font-size:13px}
 .prog i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8)}
-.prog .sg{display:flex;align-items:center;gap:6px}.prog .sg+.sg{margin-left:2px;padding-left:8px;border-left:1px solid rgba(255,255,255,.28)}
-.prog .si{border:0;background:transparent;width:28px;height:28px;margin:-4px -2px;padding:0;border-radius:50%;display:grid;place-items:center}.prog .si svg{width:17px;height:17px}.prog .si:hover,.prog .si.on{background:rgba(255,255,255,.22)}
-@media(max-width:600px){.prog .sg:not(.open) .pd{display:none}.prog .sg+.sg{padding-left:6px}.tl #prog{order:3}.tl .row2{order:2}}
+@media(max-width:600px){.tl #prog{order:3}.tl .row2{order:2}}
 .prog .pd{border:0;background:transparent;padding:6px;margin:-6px -3px;border-radius:50%;display:grid;place-items:center}.prog .pd:hover i{background:rgba(255,255,255,.45)}.prog .pd:hover i.on{background:#f8e3a3}
 .prog i.on{background:#f8e3a3;border-color:#f8e3a3}
 .sm{font-size:13px;border-radius:999px;padding:6px 12px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.22);min-height:32px}

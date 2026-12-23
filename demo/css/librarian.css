@@ -33,9 +33,9 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 .bcard q{display:block;font-family:"Gowun Batang",serif;font-size:16px;line-height:1.5;quotes:"“" "”";margin:6px 0}
 .bcard .src{color:#8a7a68;font-size:12px;margin:0 0 6px}
 .bcard .cvby{color:#9a8a78;font-size:11px;margin:-4px 0 6px}.bcard .cvby a{color:#7d8f6e}
-.bcard .full{border:1px solid #d9cdb4;background:#fffaf0;color:#5a4a3c;border-radius:999px;padding:3px 12px;font-size:13px;margin:0 0 8px;cursor:pointer}
-.bcard .ftxt{white-space:pre-line;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.75;max-height:34vh;overflow:auto;background:#fdf7ea;border-radius:12px;padding:12px 14px;margin:0 0 8px}
-.bcard .ftxt.poem{white-space:normal}.bcard .ftxt .pl{padding-left:1.3em;text-indent:-1.3em;margin:0 0 .3em}.bcard .ftxt .gap{height:.9em}
+.bcard .full,.card .full{border:1px solid #d9cdb4;background:#fffaf0;color:#5a4a3c;border-radius:999px;padding:3px 12px;font-size:13px;margin:0 0 8px;cursor:pointer}
+.bcard .ftxt,.card .ftxt{white-space:pre-line;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.75;max-height:34vh;overflow:auto;background:#fdf7ea;border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.bcard .ftxt.poem,.card .ftxt.poem{white-space:normal}.bcard .ftxt .pl,.card .ftxt .pl{padding-left:1.3em;text-indent:-1.3em;margin:0 0 .3em}.bcard .ftxt .gap,.card .ftxt .gap{height:.9em}
 .bcard .qby,.l .qby{display:block;font-size:12px;color:#8a7a68;margin:-2px 0 6px}.bcard q,.l q{white-space:pre-line}.bcard .src a,.l .src a{color:#5f7a50}.bcard.quo{max-height:calc(100% - 32px);overflow:auto}.bcard.quo b{font-size:18px}.bcard.quo q{font-size:16px;line-height:1.6;margin:8px 0;word-break:keep-all}.l q{word-break:keep-all}.l .qh{display:block;font-size:12px;color:#7d8f6e}.l .full{border:1px solid #d9cdb4;background:#fffaf0;color:#5a4a3c;border-radius:999px;padding:3px 12px;font-size:13px;min-height:34px;margin:4px 0}.l .go.more{background:#eef0e2;color:#4a3f38}.l .go.more:hover{background:#e3e7d2}
 .l .src{display:block;font-size:12px;color:#8a7a68;margin:-2px 0 4px}
 .bcard .dk{display:inline-block;font-size:13px;background:#fdf0cf;border-radius:999px;padding:2px 10px}
@@ -51,3 +51,4 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 .dlinks{display:grid;gap:8px}.dlinks:empty{display:none}.dlinks a{display:flex;align-items:center;justify-content:center;border-radius:999px;min-height:44px;background:#f4a77e;color:#3d2f27;text-decoration:none;font:15px "Gowun Dodum",sans-serif}.dlinks a{background:#fee500;color:#3c1e1e}.dsoon{color:#7d6f60;font-size:13px;background:#f6efe0;border-radius:14px;padding:10px}.dsoon[hidden]{display:none}
 .dbt{display:flex;gap:8px;justify-content:center}.dbt button{border:0;border-radius:999px;min-height:42px;padding:0 20px;font:15px "Gowun Dodum",sans-serif;background:#eef0e2;color:#4a3f38;cursor:pointer}.dbt .go{background:#f4a77e;color:#3d2f27}
 #bye .bdon{margin-top:2px;border:0;background:none;font:14px "Gowun Dodum",sans-serif;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+.card .full{margin:0;min-height:32px;white-space:nowrap}.card .ftxt{margin:8px 0 10px}.card .ftxt[hidden],.card q[hidden]{display:none}

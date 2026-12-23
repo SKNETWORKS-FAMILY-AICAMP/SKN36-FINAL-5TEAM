@@ -9,4 +9,4 @@ cvs.addEventListener('pointermove',e=>{if(!drag)return;yawT=null;const dx=e.clie
 cvs.addEventListener('pointerup',e=>{if(drag&&drag.moved<8){v2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(v2,camera);const h=ray.intersectObject(ground);if(h[0]){route=[];goal=-1;beacon.visible=false;target=h[0].point.clone();target.y=0;if(inGHp(me.g.position)&&!inGHp(target)){target.x=Math.max(GH.x-5.2,Math.min(GH.x+5.2,target.x));target.z=Math.max(GH.z-3.5,Math.min(GH.z+3.9,target.z))}marker.position.x=target.x;marker.position.z=target.z;marker.material.opacity=.9;walk=null;auto=false}}drag=null});
 cvs.addEventListener('wheel',e=>{dist=Math.max(5,Math.min(14,dist+e.deltaY*.01))},{passive:true});
 document.getElementById('cam').addEventListener('click',()=>{yaw=me.g.rotation.y+PI;dist=8});
-document.getElementById('reset').addEventListener('click',()=>{start();target=null;route=[];zgo=-1;walk=null});
+document.getElementById('reset').addEventListener('click',()=>{start();target=null;route=[];walk=null});
