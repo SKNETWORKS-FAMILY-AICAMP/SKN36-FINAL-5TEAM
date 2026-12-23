@@ -39,10 +39,23 @@
 .shelves button[aria-pressed=true]{background:#4a3f38;color:#fbf6ec;box-shadow:none}
 .gsheet .go{width:100%;min-height:54px;border:0;border-radius:27px;background:#4a3f38;color:#fbf6ec;font-size:18px}.gsheet .go:disabled{opacity:.4}
 .gsheet .go small{opacity:.75;margin-left:8px;font-size:15px}
-#menush .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:40px}
-#menush .mg button{border:0;border-radius:16px;min-height:52px;background:#efe6d6;color:#4a3f38;font-size:15px;padding:6px}
-#menush .mg button[aria-pressed=true]{background:#4a3f38;color:#fbf6ec}
-#menush .mg .w2{grid-column:span 2}
+/* 점 세 개 메뉴: 묶음마다 옅은 색을 달리한다. 계절은 둥근 그림, 켜고 끄는 것은 스위치, 나머지는 누르면 바로 하는 단추 */
+#menush .mg{display:grid;gap:10px;margin-top:34px}
+#menush .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-radius:20px;padding:10px 12px 12px}
+#menush .ms.scene{background:#e9f3df}#menush .ms.mine{background:#fbe9de}#menush .ms.shop{background:#fdf3d2}
+#menush h4{grid-column:1/-1;margin:0 2px;font:700 15px "Gowun Batang",serif;color:#5f5247}
+#menush .ms button{border:0;background:none;color:#4a3f38;font-size:15px;padding:0;min-height:48px}
+#menush i{display:grid;place-items:center;flex:none;font-style:normal}#menush svg.i{width:24px;height:24px;stroke:currentColor}
+#menush .mpick{display:flex;flex-direction:column;align-items:center;gap:4px}
+#menush .mpick i{width:54px;height:54px;border-radius:50%;border:3px solid transparent}
+#menush .spring i{background:#f9d5df;color:#a84a68}#menush .summer i{background:#cbe8c4;color:#3c7040}#menush .autumn i{background:#f8d3b0;color:#a5551c}#menush .winter i{background:#d5e6f3;color:#3f6a8c}
+#menush .mpick[aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 2.5px currentColor}#menush .mpick[aria-pressed=true] span{font-weight:700}
+#menush .ms .msw{grid-column:span 2;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:16px;background:rgba(255,255,255,.72);text-align:left;margin-top:4px}
+#menush .msw span{flex:1;white-space:nowrap}
+#menush .msw em{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:#c9cdbf;transition:background .2s}#menush .msw em::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+#menush .msw[aria-pressed=true]{background:#fff}#menush .msw[aria-pressed=true] em{background:#5f9455}#menush .msw[aria-pressed=true] em::after{transform:translateX(16px)}#menush .msw[aria-pressed=true] i{color:#4b7d42}
+#menush .mact{grid-column:span 2;display:flex;align-items:center;gap:10px;text-align:left}
+#menush .mact i{width:44px;height:44px;border-radius:14px;background:#fff}#menush .mine .mact i{color:#b9603a}#menush .shop .mact i{color:#94700f}
 #guide{position:fixed;inset:0;z-index:13;display:none;place-items:center;background:rgba(40,30,20,.38)}#guide.on{display:grid}
 #guide .gc{width:min(340px,calc(100% - 48px));background:#fbf6ec;color:#4a3f38;border-radius:26px;padding:20px 20px 14px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
 #guide .art{height:220px;border-radius:18px;overflow:hidden}#guide .art svg{width:100%;height:100%;display:block}

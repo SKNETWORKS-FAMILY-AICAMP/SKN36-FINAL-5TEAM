@@ -63,12 +63,24 @@
  mgo.addEventListener('click',()=>{if(!pickZ)return;closeSheet(msh);const [kind,i]=pickZ;if(kind==='z')toZone(i);else toShelf(i)});
  // 휴대폰 메뉴 ⋯ : 위쪽 버튼을 한곳에 모은다 (원래 버튼을 눌러 상태는 그대로)
  const mnu=document.getElementById('menush'),mg=document.getElementById('mgrid'),clk=sel_=>()=>{const el=document.querySelector(sel_);if(el)el.click()};
- const openMenu=()=>{const it=[];['spring','summer','autumn','winter'].forEach((s,k)=>it.push({t:['봄','여름','가을','겨울'][k],on:season===s,f:clk(`#seasons [data-s="${s}"]`),keep:1}));
-  it.push({t:night?'낮으로':'밤 산책',w:1,on:!!night,f:clk('#time'),keep:1},{t:'숲 소리',w:1,on:sndOn,f:clk('#snd'),keep:1});
-  if(!document.getElementById('umb').hidden)it.push({t:'우산',w:1,on:document.getElementById('umb').getAttribute('aria-pressed')==='true',f:clk('#umb'),keep:1});
-  it.push({t:'아바타',w:1,f:clk('.pills button[aria-label="내 아바타"]')},{t:'후원하기',w:1,f:clk('#don')},{t:'숲길 입구로',w:1,f:clk('#reset')},{t:'시점 초기화',w:1,f:clk('#cam')},{t:'도움말',w:1,f:()=>showGuide()});
-  mg.innerHTML='';it.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;if(o.w)b.className='w2';if(o.on!==undefined)b.setAttribute('aria-pressed',!!o.on);b.addEventListener('click',()=>{o.f();if(o.keep)setTimeout(openMenu,60);else closeSheet(mnu)});mg.appendChild(b)});
-  mnu.classList.add('on')};
+ // 성격별로 세 묶음: 풍경 바꾸기(계절은 하나 고르기, 나머지는 켜고 끄기) / 나 / 고요서가
+ const MI={spring:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-3-3-2-6 0-6s3 3 0 6M14 11.5c2-4 5-3 5.5-1s-2 3.5-5.5 1M13.2 14c4 1 4 4 2.3 5s-4-1-2.3-5M10.8 14c-4 1-4 4-2.3 5s4-1 2.3-5M10 11.5c-2-4-5-3-5.5-1s2 3.5 5.5 1"/>',
+  summer:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  autumn:'<path d="M12 21v-7M12 14c-6 1-8-3-7-7 2 0 3 .5 4 1.5C9.5 6 10.5 4 12 3c1.5 1 2.5 3 3 5.5 1-1 2-1.5 4-1.5 1 4-1 8-7 7z"/>',
+  winter:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+  night:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',sound:'<path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  umb:'<path d="M3 12a9 8 0 0 1 18 0zM12 4V2M12 12v6.5a2 2 0 0 1-4 0"/>',me:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c.5-4 3.5-6 7.5-6s7 2 7.5 6"/>',
+  gate:'<path d="M4 6h16M6 6v14M18 6v14M8 10h8M12 20v-6M9.5 16.5L12 14l2.5 2.5"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',help:'<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1"/><circle cx="12" cy="12" r="9"/>'};
+ const openMenu=()=>{const fi=[...mg.querySelectorAll('button')].indexOf(document.activeElement),umbB=document.getElementById('umb');
+  const G3=[['풍경 바꾸기','scene',[...['spring','summer','autumn','winter'].map((s,k)=>({t:['봄','여름','가을','겨울'][k],k:'mpick '+s,ic:s,on:season===s,f:clk(`#seasons [data-s="${s}"]`),keep:1})),
+    {t:'밤 산책',k:'msw',ic:'night',on:!!night,f:clk('#time'),keep:1},{t:'숲 소리',k:'msw',ic:'sound',on:sndOn,f:clk('#snd'),keep:1},
+    ...(umbB.hidden?[]:[{t:'우산',k:'msw',ic:'umb',on:umbB.getAttribute('aria-pressed')==='true',f:clk('#umb'),keep:1}])]],
+   ['나','mine',[{t:'아바타 바꾸기',k:'mact',ic:'me',f:clk('.pills button[aria-label="내 아바타"]')},{t:'숲길 입구로',k:'mact',ic:'gate',f:clk('#reset')}]],
+   ['고요서가','shop',[{t:'후원하기',k:'mact',ic:'heart',f:clk('#don')},{t:'도움말',k:'mact',ic:'help',f:()=>showGuide()}]]];
+  mg.innerHTML='';G3.forEach(([n,c,it])=>{const sec=document.createElement('div');sec.className='ms '+c;sec.setAttribute('role','group');sec.setAttribute('aria-label',n);sec.innerHTML='<h4>'+n+'</h4>';
+   it.forEach(o=>{const b=document.createElement('button');b.type='button';b.className=o.k;b.innerHTML='<i><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+MI[o.ic]+'</svg></i><span>'+o.t+'</span>'+(o.k==='msw'?'<em></em>':'');if(o.on!==undefined)b.setAttribute('aria-pressed',!!o.on);
+    b.addEventListener('click',()=>{o.f();if(o.keep)setTimeout(openMenu,60);else closeSheet(mnu)});sec.appendChild(b)});mg.appendChild(sec)});
+  if(fi>=0)mg.querySelectorAll('button')[fi]?.focus();mnu.classList.add('on')};
  document.getElementById('more').addEventListener('click',openMenu);
  [msh,mnu].forEach(el=>{el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.sx'))closeSheet(el)});
   let y0=null;el.querySelector('.grab').parentNode.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});el.querySelector('.sp').addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>80&&el.querySelector('.sp').scrollTop<=0)closeSheet(el);y0=null})});

@@ -27,7 +27,7 @@
 body.brm .card,body.brm .tag,body.brm .bub,body.brm .hint,body.bpo .card{visibility:hidden}
 .breath .ring{grid-row:2;width:170px;height:170px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,248,225,.22);display:grid;place-content:center;text-align:center;transform:scale(.7);box-shadow:0 0 40px rgba(255,240,200,.35)}
 .breath small{display:block;font-size:14px;color:#fff;opacity:.9;margin-top:2px}
-.breath .move{grid-row:3;max-width:min(460px,calc(100% - 40px));text-align:center;font:400 20px/1.55 "Gowun Batang",serif;min-height:54px}
+.breath .move{word-break:keep-all;grid-row:3;max-width:min(460px,calc(100% - 40px));text-align:center;font:400 20px/1.55 "Gowun Batang",serif;min-height:54px}
 .breath .stop{grid-row:4;align-self:start;pointer-events:auto;border:1px solid rgba(255,255,255,.5);background:rgba(52,46,36,.4);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px}
 .bpanel{position:fixed;left:50%;bottom:104px;z-index:8;transform:translateX(-50%);width:min(400px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;background:rgba(255,251,242,.97);color:#4a3f38;border-radius:22px;padding:16px;display:none;box-shadow:0 12px 32px rgba(60,70,40,.25)}
 .bpanel.on{display:block}
@@ -42,6 +42,9 @@ body.brm .card,body.brm .tag,body.brm .bub,body.brm .hint,body.bpo .card{visibil
 .routs button b{display:block;font-size:15px}.routs button span{font-size:13px;color:#7a6f60}
 .routs button[aria-pressed=true]{background:#eef6e9;border-color:#9cc58f}
 .mus{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;cursor:pointer}.mus input{width:20px;height:20px;accent-color:#8fb486}
-.bpanel .go2{width:100%;min-height:46px;border:0;border-radius:999px;background:#f4a77e;color:#3d2f27;font-size:16px}
+.bpanel .routs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bpanel .routs button{min-height:46px;padding:4px 8px;text-align:center;font-size:15px}
+.bpanel .rd{margin:8px 2px 0;font-size:14px;line-height:1.45;color:#6b6152;min-height:2.9em;word-break:keep-all}
+.bpanel .go1{font:700 16px "Gowun Batang",serif;color:#4a3f38;text-align:center;margin:12px 0 8px}
+.bpanel .durs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bpanel .durs button{min-height:58px;border:0;border-radius:18px;background:#f4a77e;color:#3d2f27;font-size:19px}.bpanel .durs button:hover{background:#ee9a6d}
 .bpanel .disc{display:block;margin-top:10px;font-size:13px;color:#8a7a6a;line-height:1.45}
 .breath p{margin:0;font:700 24px "Gowun Batang",serif;color:#fff;text-shadow:0 1px 8px rgba(40,50,30,.5)}

@@ -36,7 +36,6 @@
     <button id="snd" aria-label="숲 소리" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndx" d="M17 9l4 6M21 9l-4 6"/></svg></button>
     <button id="umb" aria-label="우산" aria-pressed="true" hidden><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12a9 8 0 0 1 18 0zM12 4V2M12 12v6.5a2 2 0 0 1-4 0"/></svg></button>
     <button id="don" aria-label="후원하기"><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-    <button id="cam" aria-label="시점 초기화"><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </div>
   <div class="pills glass seasons" id="seasons" role="group" aria-label="계절 바꾸기">
     <button data-s="spring" aria-pressed="false">봄</button><button data-s="summer" aria-pressed="false">여름</button><button data-s="autumn" aria-pressed="false">가을</button><button data-s="winter" aria-pressed="false">겨울</button>
@@ -56,14 +55,14 @@
 <div class="breath" id="breath"><div class="ring" id="ring"><p id="btxt">들이쉬고</p><small id="bcount"></small></div><p class="move" id="bmove"></p><button class="stop" id="bstop">그만하기</button></div>
 <section class="bpanel" id="bpanel" aria-label="숨 고르기 설정">
   <header><b>숨 고르기</b><button id="bclose" aria-label="닫기">✕</button></header>
-  <p class="sub">4초 들이쉬고 6초 내쉬는 느린 호흡이에요. 1분에 6번쯤 숨 쉬는 속도로, 내쉬는 숨을 길게 해서 몸이 긴장을 풀도록 도와요.</p>
-  <h4>시간</h4>
-  <div class="seg" id="bdur"><button data-v="60" aria-pressed="false">1분</button><button data-v="180" aria-pressed="true">3분</button><button data-v="300" aria-pressed="false">5분</button></div>
+  <p class="sub">4초 들이쉬고 6초 길게 내쉬어요.</p>
   <h4>함께 할 동작</h4>
   <div class="routs" id="brout"></div>
+  <p class="rd" id="brd" aria-live="polite"></p>
   <label class="mus"><input type="checkbox" id="bmus" checked> 호흡에 맞춘 음악 함께 듣기</label>
-  <button class="go2" id="bstart">시작하기</button>
-  <small class="disc">가볍게 쉬어 가는 안내예요. 의료적 치료를 대신하지 않아요. 어지럽거나 아프면 바로 멈추고 평소처럼 숨 쉬세요.</small>
+  <h4 class="go1">시간을 누르면 바로 시작해요</h4>
+  <div class="durs" id="bdur"><button data-v="60">1분</button><button data-v="180">3분</button><button data-v="300">5분</button></div>
+  <small class="disc">의료적 치료를 대신하지 않아요. 어지럽거나 아프면 바로 멈추세요.</small>
 </section>
 
 <div class="bar glass" role="toolbar" aria-label="행동">
@@ -76,6 +75,7 @@
  <svg class="big" id="mapsvg" role="img" aria-label="숲길 지도"></svg>
  <div class="shelves" id="mshelf"></div>
  <button class="go" id="mgo" disabled>걸어가기<small id="mgon"></small></button></div></section>
+<section class="gsheet" id="featsh" role="dialog" aria-labelledby="feath"><div class="sp"><button class="sx" aria-label="추천 책 닫기">✕</button><h3 id="feath">단비의 추천 5권</h3><div id="featls"></div></div></section>
 <section class="gsheet" id="menush" aria-label="메뉴"><div class="sp"><div class="grab"></div><button class="sx" aria-label="메뉴 닫기">✕</button><div class="mg" id="mgrid"></div></div></section>
 <section id="guide" aria-label="숲길 안내"><div class="gc"><div class="art" id="gart"></div><p id="gtx"></p><div class="dots" id="gdots"><i></i><i></i><i></i></div>
  <div class="row"><button class="skip" id="gskip">건너뛰기</button><button class="nx" id="gnx">다음</button></div></div></section>

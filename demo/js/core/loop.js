@@ -37,7 +37,7 @@ const frame=()=>{
  if(near!==cur){cur=near;showCard(cur)}
  restStep(dt,moving);
  if(goal>=0&&!route.length&&near===goal)found();
- if((goal>=0||walk)&&!drag)yawT=me.g.rotation.y+PI;
+ if((goal>=0||walk||target)&&!drag)yawT=me.g.rotation.y+PI;
  if(beacon.visible)beacon.material.opacity=(.16+(reduce?0:Math.sin(t*2.4)*.06))*(1-nightT*.3);
  markers.forEach((m,i)=>{m.g.rotation.y=t*.8+i;m.g.position.y=(i===GI?7.2:3.2)+(reduce?0:Math.sin(t*1.5+i)*.15);m.mm.color.setHex(visited.has(i)?0xd8ecc8:0xfff1c4);m.mm.emissive.setHex(visited.has(i)?0xbfe0a8:0xfff1c4)});
  if(yawT!==null){let d=yawT-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*2.2);if(Math.abs(d)<.01)yawT=null}
@@ -67,6 +67,7 @@ const frame=()=>{
  const hp=me.g.position;stepView(dt,moving);
  sun.position.set(hp.x+18,30,hp.z+10);sun.target.position.set(hp.x,0,hp.z);
  renderer.render(scene,camera);
+ {const p=!landEl.classList.contains('on')&&(inK>.6?place({g:FEAT.mk},0):inK<.1&&hp.z>GH.z+5&&hp.distanceTo(FEAT.out.position)<9.5&&place({g:FEAT.out},0));if(p&&p[0]>-200&&p[0]<innerWidth+200){featTag.style.display='';featTag.style.transform=`translate(${Math.max(74,Math.min(innerWidth-74,p[0]))}px,${p[1]}px) translate(-50%,0)`}else featTag.style.display='none'}
  {const p=place({g:ownMk},.55);if(p&&ownMk.position.distanceTo(hp)<22){ownTag.style.display='';ownTag.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else ownTag.style.display='none'}
  all.forEach(c=>{const p=place(c,2.25),q=place(c,2.8);if(p&&c.g.position.distanceTo(hp)<30){c.el.style.display='';c.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else c.el.style.display='none';
   if(q)c.bub.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-100%)`});

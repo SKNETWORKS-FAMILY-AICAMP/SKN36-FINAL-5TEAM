@@ -39,4 +39,12 @@ const rotGet=()=>{try{return JSON.parse(localStorage.getItem('gy-rot')||'{}')}ca
 const rndNot=(n,last)=>{if(n<2)return 0;let k=Math.floor(Math.random()*(n-1));if(k>=last)k++;return k};
 const ownIntro=()=>{const ownN=rndNot(OWN_P.length,rotGet().own??-1);rotSet('own',ownN);const p=OWN_P[ownN%OWN_P.length],r=Object.assign({},OWN_BOOKS[0],{q:p.q,work:p.work,para:p.para}),dk=p.dk||pick(SEAS[season].drinks,ownN);say(lib,'주인장 이란 작가님의 책, 꺼내 드릴게요',2200);
  fetchBook(4,()=>{showBook(r,4,dk);say(lib,p.q,4200,1);setTimeout(()=>serve(dk),4400)})};
+// 단비의 추천 5권: 선반 아래 단추를 누르면 표지와 구절을 크게 본다
+const featTag=document.createElement('button');featTag.className='ftag';featTag.type='button';featTag.textContent='추천 5권 크게 보기';featTag.style.display='none';document.body.appendChild(featTag);
+{const sh=document.getElementById('featsh'),ls=document.getElementById('featls'),shut=()=>sh.classList.remove('on');
+ featTag.addEventListener('click',()=>{document.getElementById('feath').textContent=SEAS[season].ko+', 단비의 추천 5권';ls.innerHTML='';
+  FEAT.picks.forEach((k,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),t=document.createElement('div'),add3=(n,x)=>{const e=document.createElement(n);e.textContent=x;t.appendChild(e)};
+   c.width=210;c.height=300;c.getContext('2d').drawImage(FEAT.fronts[i][0],0,0);c.setAttribute('aria-hidden','true');add3('b','『'+k.book+'』');add3('small',k.author);add3('q',k.q);d.append(c,t);ls.appendChild(d)});
+  sh.classList.add('on');sh.querySelector('.sp').scrollTop=0;sh.querySelector('.sx').focus()});
+ sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.sx'))shut()});addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}
 let ownSeen=false;const ownTag=document.createElement('div');ownTag.className='tag own';ownTag.innerHTML='<i>주인장</i>';ownTag.appendChild(document.createTextNode('이란의 서가'));document.body.appendChild(ownTag);

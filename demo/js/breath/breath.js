@@ -8,15 +8,16 @@ const ROUT=[
  {n:'걸으며 숨 쉬기',d:'가만히 있기 지루할 때, 숲길을 천천히 걸으며 걸음에 맞춰 호흡해요',walk:true,steps:['네 걸음 동안 들이쉬고, 여섯 걸음 동안 내쉬어요','발바닥이 땅에 닿는 느낌에 마음을 두어요','어깨 힘을 빼고 팔을 자연스럽게 흔들어요','눈에 들어오는 나무 색을 하나씩 바라봐요','물소리와 바람 소리에 귀를 기울여요']}];
 let brDur=180,brRout=0,brTotal=0,brIdx=-1,brInh=null,brK=0;
 const brout=document.getElementById('brout');
-brout.innerHTML=ROUT.map((r,i)=>`<button data-i="${i}" aria-pressed="${i===0}"><b>${r.n}</b><span>${r.d}</span></button>`).join('');
-brout.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brRout=+b.dataset.i;brout.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-const bdur=document.getElementById('bdur');bdur.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brDur=+b.dataset.v;bdur.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+brout.innerHTML=ROUT.map((r,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${r.n}</button>`).join('');
+const brd=document.getElementById('brd');brd.textContent=ROUT[0].d;
+brout.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brRout=+b.dataset.i;brd.textContent=ROUT[brRout].d;brout.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const bdur=document.getElementById('bdur');bdur.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brDur=+b.dataset.v;startBreath()}); // 시간을 누르면 바로 시작한다
 brB.addEventListener('click',()=>{if(breathing>0){endBreath(false);return}bpanel.classList.toggle('on');document.body.classList.toggle('bpo',bpanel.classList.contains('on'));brB.setAttribute('aria-pressed',bpanel.classList.contains('on'))});
 document.getElementById('bclose').addEventListener('click',()=>{bpanel.classList.remove('on');document.body.classList.remove('bpo');brB.setAttribute('aria-pressed',false)});
 const fmt=x=>{x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-document.getElementById('bstart').addEventListener('click',()=>{bpanel.classList.remove('on');document.body.classList.remove('bpo');document.body.classList.add('brm');chat.classList.remove('on');target=null;route=[];goal=-1;beacon.visible=false;
+const startBreath=()=>{bpanel.classList.remove('on');document.body.classList.remove('bpo');document.body.classList.add('brm');chat.classList.remove('on');target=null;walk=null;auto=false;route=[];goal=-1;beacon.visible=false;
  breathing=brTotal=brDur;brIdx=-1;brInh=null;brEl.classList.add('on');brWalkInit();brB.setAttribute('aria-pressed',true);
- if(document.getElementById('bmus').checked)musStart()});
+ if(document.getElementById('bmus').checked)musStart()};
 const endBreath=done=>{breathing=0;brW=null;brEl.classList.remove('walk');document.body.classList.remove('brm');brEl.classList.remove('on');brB.setAttribute('aria-pressed',false);musStop();
  if(done)say(me,brTotal/60+'분 동안 숨을 골랐어요. 한결 가벼워졌어요',3000)};
 document.getElementById('bstop').addEventListener('click',()=>endBreath(false));

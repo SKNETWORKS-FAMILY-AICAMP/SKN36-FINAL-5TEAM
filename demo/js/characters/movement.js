@@ -16,7 +16,7 @@ const lw=(o,a,lx,lz)=>{const c=Math.cos(a),s=Math.sin(a);return [o.x+lx*c+lz*s,o
  // glasshouse walls with the door gap, and the furniture inside
  obB(GH.x,GH.z-4.5,6.1,.12);obB(GH.x-6,GH.z,.12,4.6);obB(GH.x+6,GH.z,.12,4.6);obB(GH.x-3.55,GH.z+4.5,2.55,.12);obB(GH.x+3.55,GH.z+4.5,2.55,.12);
  MOODS.forEach(md=>obB(GH.x+md.x,GH.z-4,1.2,.3));obB(GH.x-5.5,GH.z-.6,.3,.95);
- obB(GH.x+3,GH.z+.6,1.5,.4);obB(GH.x+2.6,GH.z+3.1,.85,.4);obC(GH.x-3.4,GH.z+.6,.75);obC(GH.x-3.9,GH.z+3.4,.75);XM.ob=OB[OB.length-1];XM.ox=XM.ob.x;XM.ob.x=1e6;obC(GH.x-1,GH.z+2.2,.75);
+ obB(GH.x+3,GH.z+.6,1.5,.4);obC(GH.x-3.4,GH.z+.6,.75);obC(GH.x-3.9,GH.z+3.4,.75);XM.ob=OB[OB.length-1];XM.ox=XM.ob.x;XM.ob.x=1e6;obC(GH.x-1,GH.z+2.2,.75);
  [[-5.2,3.6],[5.2,3.6],[-5.2,-2.6],[5.2,-2.6],[5,-1]].forEach(([x,z])=>obC(GH.x+x,GH.z+z,.4));
  // gate posts and stations
  {const gp=path.getPointAt(GATE_T),tg=path.getTangentAt(GATE_T),a=Math.atan2(tg.x,tg.z);[-2,2].forEach(x=>{const w=lw(gp,a,x,0);obC(w[0],w[1],.3)})}

@@ -52,3 +52,9 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 .dbt{display:flex;gap:8px;justify-content:center}.dbt button{border:0;border-radius:999px;min-height:42px;padding:0 20px;font:15px "Gowun Dodum",sans-serif;background:#eef0e2;color:#4a3f38;cursor:pointer}.dbt .go{background:#f4a77e;color:#3d2f27}
 #bye .bdon{margin-top:2px;border:0;background:none;font:14px "Gowun Dodum",sans-serif;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
 .card .full{margin:0;min-height:32px;white-space:nowrap}.card .ftxt{margin:8px 0 10px}.card .ftxt[hidden],.card q[hidden]{display:none}
+
+/* 단비의 추천 5권 */
+.ftag{position:fixed;left:0;top:0;z-index:4;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,251,242,.94);color:#4a3f38;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px rgba(60,70,40,.25)}
+#featsh h3{margin:6px 48px 12px 4px;font:700 20px "Gowun Batang",serif}
+#featls>div{display:flex;gap:14px;padding:12px 4px;border-top:1px solid #e8dfcc}#featls canvas{flex:none;width:84px;height:120px;border-radius:6px;box-shadow:0 4px 10px rgba(60,50,30,.25)}
+#featls b{display:block;font:700 17px "Gowun Batang",serif}#featls small{display:block;margin:2px 0 8px;color:#7d8f6e;font-size:14px}#featls q{font:400 15px/1.6 "Gowun Batang",serif;word-break:keep-all}
