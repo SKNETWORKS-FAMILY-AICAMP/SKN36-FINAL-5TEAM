@@ -41,7 +41,12 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 .bcard .dk{display:inline-block;font-size:13px;background:#fdf0cf;border-radius:999px;padding:2px 10px}
 .bcard .ft{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
 .bcard .ft button{border:0;border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;background:#eef0e2;color:#4a3f38}
-.bcard .ft .go{background:#f4a77e;color:#3d2f27}.bcard .ft button[disabled]{color:#8a7a6a;cursor:default}.bcard .ft{flex-wrap:wrap}
+.bcard .ft .go{background:#f4a77e;color:#3d2f27}
+.bcard .ft button{transition:background .45s ease,color .45s ease}.bcard .ft #bc-save.got{background:#5f7a50;color:#fff}.bcard .ft #bc-save.full10{color:#7a6a5a}.bcard .ft #bc-save[aria-disabled=true]{cursor:default}
+.bcard .ft #bc-save.pop{animation:savepop .6s ease}#saved.pop{animation:savecount 1.8s ease}
+@keyframes savepop{40%{transform:scale(1.07)}}@keyframes savecount{20%,60%{background:#5f7a50;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.bcard .ft #bc-save.pop,#saved.pop{animation:none}}
+.bcard .ft button[disabled]{color:#8a7a6a;cursor:default}.bcard .ft{flex-wrap:wrap}
 @media(max-width:760px){.bcard{grid-template-columns:72px 1fr}.bcard .cov{height:104px;font-size:12px}}
 .donc{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(40,50,35,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.donc.on{display:grid}
 .dk2{background:rgba(255,251,242,.98);color:#4a3f38;border-radius:24px;padding:24px 22px 18px;width:min(380px,calc(100% - 32px));text-align:center;box-shadow:0 18px 44px rgba(60,70,40,.28);display:grid;gap:12px;font-family:"Gowun Dodum",sans-serif}
