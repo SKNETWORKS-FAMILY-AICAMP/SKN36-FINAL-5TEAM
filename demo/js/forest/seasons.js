@@ -110,15 +110,18 @@ let night=0,nightT=0;const tB=document.getElementById('time'),hintEl=document.ge
 let toastT=null;const toast=()=>{const P=SEAS[season];hintEl.textContent=P.ko+' · '+(night?'밤':'낮')+(WXL[WX.k]?' · '+WXL[WX.k]:'')+'  '+(night?P.nightName:P.dayName);hintEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>hintEl.style.opacity=0,2600)};
 const syncURL=()=>{try{history.replaceState(null,'','#'+season+'-'+(night?'night':'day')+(wxForced?'-'+wxForced:''))}catch(e){}};
 const greet=log.querySelector('.l');
-const setSeason=(s,instant)=>{if(!SEAS[s])return;season=s;setTargets(s);mixT=instant?.001:2.6;
+// 시연용 R 키: 겨울은 맑음과 눈, 다른 계절은 맑음과 비만 오간다. R로 켠 날씨는 계절을 바꾸면 그 계절에 맞게 바뀐다. 주소로 정한 날씨와 실제 서울 날씨는 그대로 둔다
+let wxByKey=false;const wetOf=s=>s==='winter'?'snow':'rain';
+const setSeason=(s,instant)=>{if(!SEAS[s])return;season=s;if(wxByKey&&wxForced!=='clear'&&wxForced!==wetOf(s)){wxForced=wetOf(s);setWeather(wxForced)}setTargets(s);mixT=instant?.001:2.6;
  sBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
  if(greet)greet.textContent='저는 이 온실의 사서 단비예요. '+SEAS[s].walk+'은 어땠어요? 지금 마음을 한마디로 들려주면, 오늘 읽을 책 한 권과 '+SEAS[s].sip+' 한 잔을 골라 드릴게요.';
  if(instant)stepSeason(1);else{toast();syncURL()}};
 const setNight=(v,instant)=>{night=v?1:0;tB.textContent=night?'낮으로 돌아가기':'밤 산책하기';tB.setAttribute('aria-pressed',!!night);if(instant)nightT=night;else{toast();syncURL()}};
 tB.addEventListener('click',()=>setNight(!night));
 sBtns.forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.s)));
-addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('-'),w=h.find(x=>WXK.includes(x));if(w&&w!==wxForced){wxForced=w;setWeather(w)}if(!SEAS[h[0]])return;if(h[0]!==season)setSeason(h[0]);if((h[1]==='night')!==!!night)setNight(h[1]==='night')});
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;const i='1234'.indexOf(e.key);if(i>=0)setSeason(SKEYS[i]);else if(e.key.toLowerCase()==='n')setNight(!night);else if(e.key.toLowerCase()==='r'){wxForced=['clear','rain','snow'][(['clear','rain','snow'].indexOf(WX.k)+1)%3];setWeather(wxForced,true)}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('-'),w=h.find(x=>WXK.includes(x));if(w&&w!==wxForced){wxForced=w;wxByKey=false;setWeather(w)}if(!SEAS[h[0]])return;if(h[0]!==season)setSeason(h[0]);if((h[1]==='night')!==!!night)setNight(h[1]==='night')});
+// 글자 대신 자판의 자리(e.code)도 보아 한글 입력 상태에서도 듣는다. Ctrl+R 같은 브라우저 단축키에는 반응하지 않는다
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234'.indexOf(e.key),is=c=>e.code==='Key'+c||e.key.toLowerCase()===c.toLowerCase();if(i>=0)setSeason(SKEYS[i]);else if(is('N'))setNight(!night);else if(is('R')){wxForced=WX.k==='clear'?wetOf(season):'clear';wxByKey=true;setWeather(wxForced,true)}});
 {let q={};try{q=Object.fromEntries(new URLSearchParams(location.search));const h=location.hash.slice(1).split('-');if(SEAS[h[0]]){q.season=h[0];q.time=h[1]}}catch(e){}
  const now=new Date(),mo=now.getMonth(),hr=now.getHours();
  setSeason(SEAS[q.season]?q.season:SKEYS[mo>=2&&mo<=4?0:mo>=5&&mo<=7?1:mo>=8&&mo<=10?2:3],true);

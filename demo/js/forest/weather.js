@@ -1,5 +1,5 @@
 // 날씨: 비, 눈, 젖은 길, 우산, 오늘 서울 날씨
-// ---- weather: today's weather in Seoul (Open-Meteo, no key, no location prompt); on any failure the forest stays clear. #rain / #snow / #cloudy in the address (or ?weather=rain where query strings reach the page) forces it for demos; R cycles it
+// ---- weather: today's weather in Seoul (Open-Meteo, no key, no location prompt); on any failure the forest stays clear. #rain / #snow / #cloudy in the address (or ?weather=rain where query strings reach the page) forces it for demos; R switches clear and the wet weather of the season (seasons.js)
 const WXK=['clear','cloudy','rain','snow'],WXL={cloudy:'흐림',rain:'비',snow:'눈'};
 const wxPick=()=>{let h=location.hash.slice(1).split('-').find(x=>WXK.includes(x));if(!h)try{const q=new URLSearchParams(location.search).get('weather');if(WXK.includes(q))h=q}catch(e){}return h||null};
 let wxForced=wxPick();
