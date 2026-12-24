@@ -46,7 +46,14 @@ const copyText=t=>{const a=document.createElement('textarea'),f=document.activeE
   if(full.length<1800||matchMedia('(pointer:coarse)').matches){go(full);return}
   const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "글로 복사"를 누른 뒤 메일에 붙여넣어 주세요.';
   go(link(ok?'(여기에 붙여넣기를 해 주세요. Ctrl+V)':'(고요서가 숲길에서 복사한 글을 붙여넣어 주세요.)'))});
- dc.addEventListener('click',()=>{const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent='글로 복사',1800)};if(copyText(body()))done();else try{navigator.clipboard.writeText(body()).then(done,()=>{})}catch(e){}})}
+ // 복사가 막힌 브라우저에서는 글을 그대로 펼쳐 손으로 복사할 수 있게 한다
+ const label=dc.textContent,fail=()=>{const a=document.getElementById('dtext');a.value=body();a.hidden=false;a.focus();a.select();note.textContent='위의 글을 길게 눌러 모두 선택한 뒤 복사해 주세요.'};
+ const done=()=>{dc.textContent='복사했어요';setTimeout(()=>dc.textContent=INAPP?'문장 복사하기':label,2400);if(INAPP)note.textContent='복사했어요. 메일 앱이나 카카오톡 "나와의 채팅"을 열어 붙여넣기 하면 돼요.'};
+ dc.addEventListener('click',()=>{if(copyText(body()))return done();try{navigator.clipboard.writeText(body()).then(done,fail)}catch(e){fail()}});
+ // 카카오톡 같은 앱 안의 브라우저는 메일 앱에 다녀온 뒤 화면 전체가 비는 일이 있었다(안드로이드 카카오톡). 바깥 화면까지 비면 이 페이지에서는 되돌릴 수 없어서 메일 앱을 부르지 않고 복사로 안내한다
+ const kakao=/KAKAOTALK/i.test(navigator.userAgent),INAPP=kakao||/NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\//i.test(navigator.userAgent);
+ if(INAPP){dm.classList.add('inapp');dm.querySelector('label').textContent='오늘의 문장을 간직하기';dc.textContent='문장 복사하기';de.disabled=true;
+  note.textContent='복사한 뒤 메일이나 메모에 붙여넣어 주세요. '+(kakao?'카카오톡':'이 앱')+' 안에서는 메일 앱에 다녀오면 화면이 비어 버릴 수 있어서, 메일 바로 보내기는 크롬이나 삼성 인터넷 같은 브라우저에서 열었을 때 쓸 수 있어요.'}}
 // 휴대폰에서 메일 주소를 적는 동안에는 창을 화면 맨 위로 올리고 메일 칸을 문장보다 먼저 보인다. 키패드가 아래를 가려도 입력란과 보내기가 남는다
 {const dm=document.getElementById('dmail');let t=0;const phone=matchMedia('(max-width:760px),(pointer:coarse)');
  dm.addEventListener('focusin',e=>{clearTimeout(t);if(e.target.id==='dmail-e'&&phone.matches){drawer.classList.add('mailing');drawer.scrollTop=0}});
