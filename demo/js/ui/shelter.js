@@ -29,12 +29,20 @@ try{const v=JSON.parse(localStorage.getItem('gy-visit7')||'{}');if(v.d===today()
 try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q,r:x.r&&typeof x.r==='object'?x.r:null})});renderSaved();keep()}catch(e){}
 // send the day's sentences to one's own mail: opens the mail app with them written in, nothing goes through us
 const copyText=t=>{const a=document.createElement('textarea'),f=document.activeElement;a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();f&&f.focus&&f.focus();return ok};
-{const dm=document.getElementById('dmail'),note=dm.querySelector('small'),de=document.getElementById('dmail-e'),dc=document.getElementById('dcopy');
+{let left=0; // 메일 앱을 열었는지: 1 열었음, 2 메일 앱으로 넘어감
+ // 메일은 손님의 메일 앱이 보낸다. 숲길은 보내졌는지 알 수 없으므로, 돌아왔을 때 확인할 곳만 알려 준다
+ const back=document.getElementById('mailback'),away=()=>{if(left===1)left=2},home=()=>{if(left!==2||document.hidden)return;left=0;GYBACK.clear();back.classList.add('on')};GYBACK.show=()=>back.classList.add('on');
+ addEventListener('blur',away);addEventListener('focus',home);document.addEventListener('visibilitychange',()=>document.hidden?away():home());addEventListener('pageshow',home);
+ back.querySelector('button').addEventListener('click',()=>back.classList.remove('on'));
+ const dm=document.getElementById('dmail'),note=dm.querySelector('small'),de=document.getElementById('dmail-e'),dc=document.getElementById('dcopy');
  const body=()=>'오늘 고요서가 숲길에서 담은 문장\n\n'+saved.map(x=>x.t+'\n'+x.q).join('\n\n')+'\n\n— 고요서가 숲길';
  dm.addEventListener('submit',e=>{e.preventDefault();const to=de.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){de.focus();de.setAttribute('aria-invalid','true');return}de.removeAttribute('aria-invalid');
   // 컴퓨터에서는 메일 주소줄이 2,000자쯤을 넘으면 메일 창이 아예 열리지 않는다. 길면 글을 복사해 두고 붙여넣도록 안내한다
   const link=b=>'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent('고요서가 숲길에서 담은 문장 ('+today()+')')+'&body='+encodeURIComponent(b);
-  const go=h=>{const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},full=link(body());
+  // 새 탭(_blank)으로 열면 휴대폰에서 빈 탭이 남아, 메일을 보내고 돌아왔을 때 빈 화면이 보인다. 그래서 이 화면에서 바로 메일 앱을 부른다
+  // 그 방법이 막힌 브라우저에서는 2초 뒤 다른 방법으로 여는 단추를 보인다
+  const open=(h,tab)=>{const a=document.createElement('a');a.href=h;if(tab){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);left=1;GYBACK.mark();a.click();a.remove()},alt=document.getElementById('dalt');
+  const go=h=>{alt.hidden=true;alt.onclick=()=>{alt.hidden=true;open(h,1)};open(h);setTimeout(()=>{if(left===1&&!document.hidden){alt.hidden=false;alt.scrollIntoView({block:'nearest'})}},2000)},full=link(body());
   if(full.length<1800||matchMedia('(pointer:coarse)').matches){go(full);return}
   const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "글로 복사"를 누른 뒤 메일에 붙여넣어 주세요.';
   go(link(ok?'(여기에 붙여넣기를 해 주세요. Ctrl+V)':'(고요서가 숲길에서 복사한 글을 붙여넣어 주세요.)'))});
@@ -47,5 +55,5 @@ const copyText=t=>{const a=document.createElement('textarea'),f=document.activeE
 savedBtn.addEventListener('click',()=>drawer.classList.toggle('on'));
 {const shut=()=>drawer.classList.remove('on');document.getElementById('drawx').addEventListener('click',shut);
  addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
- addEventListener('pointerdown',e=>{if(drawer.classList.contains('on')&&!drawer.contains(e.target)&&!savedBtn.contains(e.target))shut()},true)}
+ addEventListener('pointerdown',e=>{if(drawer.classList.contains('on')&&!drawer.contains(e.target)&&!savedBtn.contains(e.target)&&!e.target.closest('#mailback'))shut()},true)}
 const say=(c,t,ms,q)=>{c.bub.textContent=t;c.bub.classList.toggle('q',!!q);c.bub.classList.add('on');c.bubT=(ms||2600)/1000};

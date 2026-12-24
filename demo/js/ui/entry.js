@@ -19,6 +19,7 @@
  const enter=dan=>{land.classList.remove('on');
   if(land.dataset.s!==season)setSeason(land.dataset.s,true);const ln=land.classList.contains('night');if(ln!==!!night)setNight(ln,true);if(!matchMedia('(max-width:600px)').matches)sndAuto();
   GY_ENTER=true;window.GY.dan=dan;open()};
+ window.GY.resume=(s,n)=>{land.classList.remove('on');if(s!==season)setSeason(s,true);if(n!==!!night)setNight(n,true);lS(s);lN(n);window.GY.dan=false;window.GY.afterEnter()};
  window.GY.endEnter=()=>{GY_ENTER=false};
  document.getElementById('lgo').addEventListener('click',()=>enter(false));
  document.getElementById('ldanbi').addEventListener('click',()=>enter(true));
