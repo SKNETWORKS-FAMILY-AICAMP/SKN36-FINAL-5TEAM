@@ -61,7 +61,8 @@ flowchart LR
 | 파일 (`danbi/`) | 하는 일 | 실패하면 |
 |---|---|---|
 | `orchestrator.py` | 순서와 갈림길, 답의 모양 | |
-| `agents/guardrail.py` | ① 위기 신호, 답하지 않을 요청 | |
+| `agents/guardrail.py` | ① 위기 신호(분명한 말은 늘 109, 애매한 말은 Claude가 판단), 답하지 않을 요청 | |
+| `care.py` | 위기 신호의 단어 규칙. 화면의 `demo/js/librarian/care.js`와 같아야 한다 (시험이 견준다) | |
 | `agents/emotion.py` | ② 감정 분류 (TF-IDF + 로지스틱 회귀) → 서가 | 단어 규칙 |
 | `agents/books.py` | ③ 책 검색과 다시 줄 세우기 | 그 서가에서 대출이 많은 책 |
 | `agents/drink.py` | ④ 계절 음료 | 카페인 없는 기본 음료 |

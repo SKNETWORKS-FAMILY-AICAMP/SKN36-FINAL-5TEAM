@@ -22,6 +22,7 @@ class State(TypedDict, total=False):
     start_llm: Any
     # 가드레일이 채우는 칸
     crisis: int
+    maybe: bool
     flag: str | None
     # 감정 읽기가 채우는 칸
     feel: dict

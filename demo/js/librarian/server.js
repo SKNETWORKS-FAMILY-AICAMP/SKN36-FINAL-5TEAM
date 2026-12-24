@@ -5,7 +5,7 @@ const TALK_MAX=10,talkOK=()=>{const d=new Date().toLocaleDateString('sv');let v=
 // the service server (server/ in the repository) adds window.GOYO_API to this page; anywhere else (claude.ai, a plain file) it is not set and the rules below answer
 const API=typeof window.GOYO_API==='string'?window.GOYO_API:'';
 const CHIP={'생각이 많아요':'think','잠이 안 와요':'sleep','조금 지쳤어요':'tired'};
-const MORE_ASK='다른 책도 보여 주세요';let lastRi=-1;
+const MORE_ASK='다른 책도 보여 주세요';let lastRi=-1,lastCalm=false; // 바로 앞 답의 서가, 무거운 마음이었는지
 const isMore=t=>/다른\s?(책|작품)|한\s?권\s?(만\s?)?더/.test(t)&&[...t].length<=20;
 const vid=()=>{try{let v=localStorage.getItem('gy-vid');if(!v){v=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('gy-vid',v)}return v}catch(e){return ''}};
 // books and passages already handed over in this visit (ids only, never the words)

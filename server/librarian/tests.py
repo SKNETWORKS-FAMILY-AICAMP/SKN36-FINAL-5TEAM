@@ -235,7 +235,7 @@ class LibrarianTests(TestCase):
     def test_llm_failures_use_template(self, *_):
         bad = [
             {"side_effect": llm.LLMError("timeout")}, {"side_effect": RuntimeError},
-            {"return_value": llm_says("109에 전화해 보세요.")}, {"return_value": llm_says("『없는 책』을 권해요.")},
+            {"return_value": llm_says("『없는 책』을 권해요.")},
         ]
         for how in bad:
             with self.subTest(how=how), patch.object(llm, "ask", **how):

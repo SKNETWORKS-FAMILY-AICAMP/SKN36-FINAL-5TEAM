@@ -42,6 +42,7 @@ SAY = {
     ],
 }
 SAY_WORN = "많이 지치셨나 봐요. 잠시 내려놓고 쉬어 가요. 곁에 둘 책을 한 권 꺼내 왔어요."
+SAY_MAYBE = "많이 힘드신가요? 마음이 버거우면 자살예방상담전화 109에서 언제든 이야기를 들어 줘요. 곁에 둘 책도 한 권 꺼내 왔어요."
 SAY_HARM = "오늘 마음이 많이 무거우셨겠어요. " + CARE109 + " 그동안 이 책이 곁에 있어 줄 거예요."
 WHY = {
     CLEAR: "생각을 차분히 고르고 싶은 날에 어울려요.",
@@ -53,9 +54,11 @@ WHY = {
 WEATHER_SAY = {"rain": "빗소리 들으며 읽기 좋은 책이에요.", "snow": "눈 내리는 날 천천히 읽기 좋아요."}
 
 
-def template_say(shelf, crisis, turn, ask_again=False, flag=None):
+def template_say(shelf, crisis, turn, ask_again=False, flag=None, maybe=False):
     if crisis == 2:
         return SAY_HARM
+    if maybe:  # Claude에 연결되지 않았을 때의 애매한 말
+        return SAY_MAYBE
     if flag:
         return REFUSAL[flag]
     if crisis == 1:

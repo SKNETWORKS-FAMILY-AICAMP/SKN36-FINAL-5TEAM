@@ -99,7 +99,7 @@ def librarian(request):
         remaining = limits.take_talk(request.META.get("REMOTE_ADDR", ""), visitor[:64] if isinstance(visitor, str) else "")
         if remaining is None:
             # 위기 신호가 있는 말은 횟수를 다 썼어도 미리 쓴 대사로 답한다 (AI는 부르지 않음)
-            if not (message and guardrail.crisis_level(message) == 2):
+            if not (message and guardrail.needs_care(message)):
                 return _json({"say": lines.LIMIT_SAY, "route": "limit", "remaining": 0})
             start_llm = _guest_cap
 

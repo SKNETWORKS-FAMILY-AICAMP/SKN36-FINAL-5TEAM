@@ -82,7 +82,7 @@ def answer(text="", chip=None, season=None, night=None, weather=None, visit=None
     state = {
         "text": text, "chip": chip, "season": season if season in SEASONS else now_season(),
         "night": now_night() if night is None else night, "weather": weather, "visit": visit or {}, "start_llm": start_llm,
-        "crisis": 0, "flag": None, "more": False, "work": None, "trace": [],
+        "crisis": 0, "maybe": False, "flag": None, "more": False, "work": None, "trace": [],
     }
     if chip:
         shelf_id, state["text"] = rules.CHIPS[chip]
