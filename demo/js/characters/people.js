@@ -34,7 +34,7 @@ const stepLib=dt=>{const f=fetch_;litK+=((litIdx>=0?1:0)-litK)*Math.min(1,dt*2.5
  if(d<.08){f.pts.shift();if(!f.pts.length){if(f.st==='go'){f.st='pick';f.w=1.0;lib.g.rotation.y=f.md.face}else{fetch_={st:'idle'};const cb=f.done;cb&&cb()}}return}
  tmp.normalize();lib.g.position.addScaledVector(tmp,Math.min(d,3.2*dt));lib.walk+=(1-lib.walk)*Math.min(1,dt*8);
  let a=Math.atan2(tmp.x,tmp.z)-lib.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));lib.g.rotation.y+=a*Math.min(1,dt*10)};
-let featSeason='';const drawFeat=()=>{if(featSeason===season)return;featSeason=season;const x=FEAT.cv.getContext('2d'),w=512,h=150,S=SEAS[season];
+let featSeason='';const drawFeat=()=>{if(featSeason===season)return;featSeason=season;FEAT.put(season);const x=FEAT.cv.getContext('2d'),w=512,h=150,S=SEAS[season];
  x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.strokeStyle='#d9bd94';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#5f7d55';x.textAlign='center';x.textBaseline='middle';
  x.font='700 46px "Gowun Batang", serif';x.fillText(S.ko+', 단비의 추천 5권',w/2,62);x.font='30px "Gowun Dodum", sans-serif';x.fillStyle='#8a7a68';x.fillText(S.walk+'에서 고른 책',w/2,112);FEAT.tex.needsUpdate=true;
  const pal={spring:[0xf6c6d0,0xfbe3a8,0xcfe8c0,0xf9d9c2,0xe4d4ee],summer:[0x9fd0de,0xcfe8c0,0xfff1c4,0x8fc7b8,0xcfe4ef],autumn:[0xf4a77e,0xe8c27a,0xc98f6b,0xf3d6a0,0xb5835a],winter:[0xdfe8f0,0xc9d6e8,0xfffaf2,0xb9a8e0,0xe8e2d6]}[season];

@@ -27,7 +27,7 @@ const bookSrc=(el,r)=>{el.textContent=srcOf(r);if(/^https?:\/\//i.test(r.externa
 document.getElementById('bc-warn').addEventListener('click',()=>{const r=bc._r;if(!r)return;r.qok=true;putQ(r);bcSaveSync()});
 const showBook=(r,i,dk)=>{const md=i===4?OWN:MOODS[i];bc._own=i===4;document.getElementById('bc-go').textContent=i===4?'이 자리에서 펼쳐 읽기':r.own?'주인장 서가에서 찾기':'숲에서 이 책 찾기';bc.classList.toggle('quo',!!r.quo);bc.setAttribute('aria-label',r.quo?'오늘의 구절':'단비가 고른 책');showCover(r,i,md);
  document.getElementById('bc-shelf').textContent=r.quo?'오늘의 구절':md.n+'에서 꺼냈어요';document.getElementById('bc-t').textContent=r.quo?'「'+r.book+'」':'『'+r.book+'』';{const y=document.getElementById('bc-why');y.textContent=r.quo?'':r.why||r.say;y.hidden=!y.textContent}putQ(r);bookSrc(document.getElementById('bc-src'),r);
- {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;ft.classList.toggle('poem',isP);if(isP)poemInto(ft,r.full);else ft.textContent=r.full||r.para||'';fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}document.getElementById('bc-dk').textContent=dk+'와 함께';
+ {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;ft.classList.toggle('poem',isP);if(isP)poemInto(ft,r.full);else ft.textContent=r.full||r.para||'';fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}{const e=document.getElementById('bc-dk');e.hidden=!dk;e.textContent=dk+'와 함께'}
  bc._r=r;bc._i=i;bc._dk=dk;bcSaveSync();document.getElementById('bc-go').hidden=!!r.quo;bc.classList.add('on')};
 document.getElementById('bc-full').addEventListener('click',e=>{const ft=document.getElementById('bc-ft'),open=ft.hidden;ft.hidden=!open;e.currentTarget.textContent=open?e.currentTarget.dataset.c:e.currentTarget.dataset.o;e.currentTarget.setAttribute('aria-expanded',open)});
 // 문장 담기 단추: 담은 문장은 초록으로 채우고, 하루치를 다 담았으면 단추에 알린다. 말풍선은 카드에 가려 안 보일 수 있어 단추에서 바로 보여 준다
@@ -44,12 +44,4 @@ const rotGet=()=>{try{return JSON.parse(localStorage.getItem('gy-rot')||'{}')}ca
 const rndNot=(n,last)=>{if(n<2)return 0;let k=Math.floor(Math.random()*(n-1));if(k>=last)k++;return k};
 const ownIntro=()=>{const ownN=rndNot(OWN_P.length,rotGet().own??-1);rotSet('own',ownN);const p=OWN_P[ownN%OWN_P.length],r=Object.assign({},OWN_BOOKS[0],{q:p.q,work:p.work,para:p.para}),dk=p.dk||pick(SEAS[season].drinks,ownN);say(lib,'주인장 이란 작가님의 책, 꺼내 드릴게요',2200);
  fetchBook(4,()=>{showBook(r,4,dk);say(lib,p.q,4200,1);setTimeout(()=>serve(dk),4400)})};
-// 단비의 추천 5권: 선반 아래 단추를 누르면 표지와 구절을 크게 본다
-const featTag=document.createElement('button');featTag.className='ftag';featTag.type='button';featTag.textContent='추천 5권 크게 보기';featTag.style.display='none';document.body.appendChild(featTag);
-{const sh=document.getElementById('featsh'),ls=document.getElementById('featls'),shut=()=>sh.classList.remove('on');
- featTag.addEventListener('click',()=>{document.getElementById('feath').textContent=SEAS[season].ko+', 단비의 추천 5권';ls.innerHTML='';
-  FEAT.picks.forEach((k,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),t=document.createElement('div'),add3=(n,x)=>{const e=document.createElement(n);e.textContent=x;t.appendChild(e)};
-   c.width=210;c.height=300;c.getContext('2d').drawImage(FEAT.fronts[i][0],0,0);c.setAttribute('aria-hidden','true');add3('b','『'+k.book+'』');add3('small',k.author);add3('q',k.q);d.append(c,t);ls.appendChild(d)});
-  sh.classList.add('on');sh.querySelector('.sp').scrollTop=0;sh.querySelector('.sx').focus()});
- sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.sx'))shut()});addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}
 let ownSeen=false;const ownTag=document.createElement('div');ownTag.className='tag own';ownTag.innerHTML='<i>주인장</i>';ownTag.appendChild(document.createTextNode('이란의 서가'));document.body.appendChild(ownTag);

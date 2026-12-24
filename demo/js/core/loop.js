@@ -37,7 +37,7 @@ const frame=()=>{
  let ni=-1,nd=1e9;ST.forEach((st,i)=>{const d=Math.hypot(me.g.position.x-st.trig.x,me.g.position.z-st.trig.z);if(d<nd){nd=d;ni=i}});
  const near=inGHp(me.g.position)?GI:nd<(ni===GI?6:4.5)?ni:-1;
  if(near!==cur){cur=near;showCard(cur)}
- restStep(dt,moving);
+ restStep(dt,moving);featStep(dt,moving);
  if(goal>=0&&!route.length&&near===goal)found();
  if((goal>=0||walk||target)&&!drag)yawT=me.g.rotation.y+PI;
  if(beacon.visible)beacon.material.opacity=(.16+(reduce?0:Math.sin(t*2.4)*.06))*(1-nightT*.3);
@@ -69,9 +69,9 @@ const frame=()=>{
  const hp=me.g.position;stepView(dt,moving);
  sun.position.set(hp.x+18,30,hp.z+10);sun.target.position.set(hp.x,0,hp.z);
  renderer.render(scene,camera);
- {const p=!landEl.classList.contains('on')&&(inK>.6?place({g:FEAT.mk},0):inK<.1&&hp.z>GH.z+5&&hp.distanceTo(FEAT.out.position)<9.5&&place({g:FEAT.out},0));if(p&&p[0]>-200&&p[0]<innerWidth+200){featTag.style.display='';featTag.style.transform=`translate(${Math.max(74,Math.min(innerWidth-74,p[0]))}px,${p[1]}px) translate(-50%,0)`}else featTag.style.display='none'}
+ {const p=!landEl.classList.contains('on')&&(inK>.6?place({g:!FEAT.isOut&&!SHOT.on&&hp.distanceTo(FEAT.tag.position)<3.4?FEAT.tag:FEAT.mk},0):inK<.1&&FEAT.isOut&&hp.z>GH.z+5&&hp.distanceTo(FEAT.tag.position)<9.5&&place({g:FEAT.tag},0));if(p&&p[0]>-200&&p[0]<innerWidth+200){featTag.style.display='';featTag.style.transform=`translate(${Math.max(74,Math.min(innerWidth-74,p[0]))}px,${p[1]}px) translate(-50%,0)`}else featTag.style.display='none'}
  {const p=place({g:ownMk},.55);if(p&&ownMk.position.distanceTo(hp)<22){ownTag.style.display='';ownTag.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else ownTag.style.display='none'}
- all.forEach(c=>{const p=place(c,2.25),q=place(c,2.8);if(p&&c.g.position.distanceTo(hp)<30){c.el.style.display='';c.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else c.el.style.display='none';
+ all.forEach(c=>{const p=place(c,2.25),q=place(c,2.8);if(p&&c.g.position.distanceTo(hp)<30&&!(c===lib&&FEAT.isOut&&hp.z>GH.z+5&&hp.distanceTo(FEAT.tag.position)<9.5)){c.el.style.display='';c.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}else c.el.style.display='none';
   if(q)c.bub.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-100%)`});
  bgmStep(dt);if(XM.g.visible!==(season==='winter')){XM.g.visible=season==='winter';if(XM.ob)XM.ob.x=XM.g.visible?XM.ox:1e6}if(XM.g.visible){const tt=performance.now()/1000;XM.tw.forEach((m,i)=>m.color.setHSL(XM.h[i],.85,.55+.2*Math.sin(tt*1.6+i*1.7)))}
  requestAnimationFrame(frame)};

@@ -18,6 +18,8 @@ const lw=(o,a,lx,lz)=>{const c=Math.cos(a),s=Math.sin(a);return [o.x+lx*c+lz*s,o
  MOODS.forEach(md=>obB(GH.x+md.x,GH.z-4,1.2,.3));obB(GH.x-5.5,GH.z-.6,.3,.95);
  obB(GH.x+3,GH.z+.6,1.5,.4);obC(GH.x-3.4,GH.z+.6,.75);obC(GH.x-3.9,GH.z+3.4,.75);XM.ob=OB[OB.length-1];XM.ox=XM.ob.x;XM.ob.x=1e6;obC(GH.x-1,GH.z+2.2,.75);
  [[-5.2,3.6],[-5.2,-2.6],[5.2,-2.6],[5,-1]].forEach(([x,z])=>obC(GH.x+x,GH.z+z,.4));
+ // 계절 가판대: 쓰지 않는 자리는 멀리 치워 둔다 (forest/places.js의 FEAT.put)
+ [5.35,3.95].forEach(z=>{obB(GH.x+3.55,GH.z+z,1.7,.4);FEAT.obs.push(OB[OB.length-1])});FEAT.put(season);
  // gate posts and stations
  {const gp=path.getPointAt(GATE_T),tg=path.getTangentAt(GATE_T),a=Math.atan2(tg.x,tg.z);[-2,2].forEach(x=>{const w=lw(gp,a,x,0);obC(w[0],w[1],.3)})}
  obC(S_GATE.nook.x,S_GATE.nook.z,.45);HERB.posts.forEach(([x,z])=>obC(x,z,.15));
@@ -27,7 +29,7 @@ const lw=(o,a,lx,lz)=>{const c=Math.cos(a),s=Math.sin(a);return [o.x+lx*c+lz*s,o
  obC(POND.x,POND.z,POND.r-.3); // 연못에는 들어가지 않는다
  // rocks and tree trunks
  const m4=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),sc=new T.Vector3();
- const zero=new T.Matrix4().makeScale(0,0,0),doorway=(x,z)=>(Math.abs(x-GH.x)<2.6&&z>GH.z+4.4&&z<GH.z+12.5)||(x>GH.x-2.2&&x<GH.x+4.4&&z>GH.z-2.4&&z<=GH.z+4.4); // 문 앞과 온실 안 통로. 여기 놓인 돌과 덤불이 길을 막지 않게 치운다
+ const zero=new T.Matrix4().makeScale(0,0,0),doorway=(x,z)=>(x>GH.x+1&&x<GH.x+6.4&&z>GH.z+4.4&&z<GH.z+8.6)||(Math.abs(x-GH.x)<2.6&&z>GH.z+4.4&&z<GH.z+12.5)||(x>GH.x-2.2&&x<GH.x+4.4&&z>GH.z-2.4&&z<=GH.z+4.4); // 문 앞과 온실 안 통로. 여기 놓인 돌과 덤불이 길을 막지 않게 치운다
  for(let i=0;i<rocks.count;i++){rocks.getMatrixAt(i,m4);m4.decompose(p,q,sc);if(doorway(p.x,p.z)){rocks.setMatrixAt(i,zero);continue}const s=Math.max(sc.x,sc.z);if(s>=.28)obC(p.x,p.z,s*.85)}
  {const bc_=blobs.userData.c||[];for(let i=0;i<blobs.count;i++){if(!bc_[i]||bc_[i][0]!=='bush')continue;blobs.getMatrixAt(i,m4);m4.decompose(p,q,sc);if(doorway(p.x,p.z)){blobs.setMatrixAt(i,zero);continue}obC(p.x,p.z,Math.max(sc.x,sc.z)*.6)}}
  rocks.instanceMatrix.needsUpdate=blobs.instanceMatrix.needsUpdate=true;

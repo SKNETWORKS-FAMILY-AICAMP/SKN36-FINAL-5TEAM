@@ -60,9 +60,13 @@ form button{min-width:44px;min-height:42px;border:0;border-radius:999px;backgrou
 
 /* 단비의 추천 5권 */
 .ftag{position:fixed;left:0;top:0;z-index:4;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,251,242,.94);color:#4a3f38;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px rgba(60,70,40,.25)}
-#featsh h3{margin:6px 48px 12px 4px;font:700 20px "Gowun Batang",serif}
-#featls>div{display:flex;gap:14px;padding:12px 4px;border-top:1px solid #e8dfcc}#featls canvas{flex:none;width:84px;height:120px;border-radius:6px;box-shadow:0 4px 10px rgba(60,50,30,.25)}
-#featls b{display:block;font:700 17px "Gowun Batang",serif}#featls small{display:block;margin:2px 0 8px;color:#7d8f6e;font-size:14px}#featls q{font:400 15px/1.6 "Gowun Batang",serif;word-break:keep-all}
+#featsh h3{margin:6px 48px 14px 4px;font:700 20px "Gowun Batang",serif}
+#featsh.on{animation:featin .7s ease}#featsh.on .sp{width:min(860px,calc(100% - 32px));padding:20px 22px 24px;animation:featup .8s ease}@keyframes featin{from{opacity:0}}@keyframes featup{from{translate:0 18px}}
+#featls{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:18px 16px}#featls button{flex:0 0 calc((100% - 64px)/5);min-width:0;padding:0;border:0;background:none;color:inherit;text-align:center;cursor:pointer}
+#featls canvas{display:block;width:100%;height:auto;aspect-ratio:7/10;border-radius:4px 9px 9px 4px;box-shadow:0 6px 16px rgba(60,50,30,.28);margin-bottom:10px;transition:transform .3s ease}#featls button:hover canvas{transform:translateY(-4px)}
+#featls b{display:block;font:700 16px/1.35 "Gowun Batang",serif;word-break:keep-all}#featls small{display:block;margin-top:3px;color:#6f7f61;font-size:14px}.bcard .dk[hidden]{display:none}
+@media(max-width:600px){#featls{gap:14px 12px}#featls button{flex-basis:calc((100% - 24px)/3);max-width:118px}#featls b{font-size:15px}#featsh.on .sp{width:auto;padding:16px 16px max(20px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#featsh.on,#featsh.on .sp{animation:none}#featls canvas{transition:none}}
 /* 책 카드: 화면보다 길어지면 글 부분만 위아래로 넘기고, 아래 단추는 늘 보인다 */
 .bcard{max-height:calc(100% - 24px);grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 .bcard>div:nth-child(2){min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
