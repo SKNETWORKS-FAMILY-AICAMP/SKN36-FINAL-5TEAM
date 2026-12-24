@@ -44,7 +44,7 @@ const copyText=t=>{const a=document.createElement('textarea'),f=document.activeE
   const open=(h,tab)=>{const a=document.createElement('a');a.href=h;if(tab){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);left=1;GYBACK.mark();a.click();a.remove()},alt=document.getElementById('dalt');
   const go=h=>{alt.hidden=true;alt.onclick=()=>{alt.hidden=true;open(h,1)};open(h);setTimeout(()=>{if(left===1&&!document.hidden){alt.hidden=false;alt.scrollIntoView({block:'nearest'})}},2000)},full=link(body());
   if(full.length<1800||matchMedia('(pointer:coarse)').matches){go(full);return}
-  const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "글로 복사"를 누른 뒤 메일에 붙여넣어 주세요.';
+  const ok=copyText(body());note.textContent=ok?'문장이 많아서 글을 복사해 두었어요. 열린 메일에 붙여넣기(Ctrl+V)만 하면 돼요.':'문장이 많아서 메일에 다 넣지 못했어요. 아래 "문장 복사하기"를 누른 뒤 메일에 붙여넣어 주세요.';
   go(link(ok?'(여기에 붙여넣기를 해 주세요. Ctrl+V)':'(고요서가 숲길에서 복사한 글을 붙여넣어 주세요.)'))});
  // 복사가 막힌 브라우저에서는 글을 그대로 펼쳐 손으로 복사할 수 있게 한다
  const label=dc.textContent,fail=()=>{const a=document.getElementById('dtext');a.value=body();a.hidden=false;a.focus();a.select();note.textContent='위의 글을 길게 눌러 모두 선택한 뒤 복사해 주세요.'};

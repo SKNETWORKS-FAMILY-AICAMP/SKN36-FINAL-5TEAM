@@ -16,14 +16,14 @@
  {const gs=[document.getElementById('lgo'),document.getElementById('ldanbi')],lb=document.querySelector('#lgo .lbar');let w=6;const pt=setInterval(()=>{w+=(92-w)*.09;lb.style.width=w+'%'},200);
   Promise.race([MODELS.catch(()=>0),new Promise(r=>setTimeout(r,4000))]).then(()=>{clearInterval(pt);lb.style.width='';gs.forEach(g=>{g.classList.remove('wait');g.removeAttribute('aria-busy')})})}
  let GY_ENTER=false;
- const enter=dan=>{land.classList.remove('on');
+ const enter=dan=>{GYBACK.enter();land.classList.remove('on');
   if(land.dataset.s!==season)setSeason(land.dataset.s,true);const ln=land.classList.contains('night');if(ln!==!!night)setNight(ln,true);if(!matchMedia('(max-width:600px)').matches)sndAuto();
   GY_ENTER=true;window.GY.dan=dan;open()};
  window.GY.resume=(s,n)=>{land.classList.remove('on');if(s!==season)setSeason(s,true);if(n!==!!night)setNight(n,true);lS(s);lN(n);window.GY.dan=false;window.GY.afterEnter()};
  window.GY.endEnter=()=>{GY_ENTER=false};
  document.getElementById('lgo').addEventListener('click',()=>enter(false));
  document.getElementById('ldanbi').addEventListener('click',()=>enter(true));
- document.getElementById('exit').addEventListener('click',()=>{chat.classList.remove('on');bc.classList.remove('on');pk.classList.remove('on');if(breathing>0)endBreath(false);
+ document.getElementById('exit').addEventListener('click',()=>{GYBACK.leave();chat.classList.remove('on');bc.classList.remove('on');pk.classList.remove('on');if(breathing>0)endBreath(false);
   target=null;route=[];goal=-1;beacon.visible=false;auto=false;walk=null;start();
   // farewell: fade the sound out, show a calm goodbye in the season's colours
   const hadSnd=sndOn;if(sndOn){sndOn=false;sB.setAttribute('aria-pressed',false);sx.style.display=''}

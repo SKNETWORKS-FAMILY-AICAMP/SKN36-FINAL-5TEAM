@@ -102,7 +102,7 @@
   let seen=null;try{seen=localStorage.getItem('gy-guide')}catch(e){}if(!seen)setTimeout(showGuide,700)};
  // 이동 중 사용: 화면을 안 볼 때 소리를 멈추고, 자리를 기억해 다시 열면 이어서 걷는다
  const savePos=()=>{if(document.getElementById('land').classList.contains('on'))return;try{sessionStorage.setItem('gy-pos2',JSON.stringify({x:+me.g.position.x.toFixed(2),z:+me.g.position.z.toFixed(2),r:+me.g.rotation.y.toFixed(3),t:Date.now()}))}catch(e){}};
- setInterval(savePos,3000);addEventListener('pagehide',savePos);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos();if(ac&&ac.state==='running')ac.suspend()}else if(ac&&sndOn)ac.resume()});
+ setInterval(()=>{savePos();GYBACK.save()},3000);addEventListener('pagehide',()=>{savePos();GYBACK.save()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){savePos();GYBACK.save();if(ac&&ac.state==='running')ac.suspend()}else if(ac&&sndOn)ac.resume()});
 }
 removeEventListener('error',loadFail,true); // 모두 준비됨 (core/guard.js)
