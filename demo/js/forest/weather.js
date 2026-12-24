@@ -40,9 +40,11 @@ const setWeather=(k,show)=>{if(!WXK.includes(k))k='clear';WX.k=k;
  Object.assign(WT,{dark:{clear:0,cloudy:.5,rain:1,snow:.6}[k],wet:k==='rain'?1:0,rain:k==='rain'?1:0,snow:k==='snow'?1:0});syncUmb();if(show){toast();syncURL()}};
 // 빗소리: 숲 소리가 켜져 있고 비가 올 때만. 수목원에서 녹음한 소리(sounds/rain.js)를 처음 비가 올 때 한 번 불러오고, 못 불러오면 만든 소리로 낸다
 let rainSnd=null,rainRec=null;
-const loadRain=()=>rainRec||(rainRec=new Promise(ok=>{const to=setTimeout(()=>ok(null),15000),end=b=>{clearTimeout(to);window.GOYO_RAIN=null;ok(b&&b.duration>37.8?b:null)};
- const s=document.createElement('script');s.src='sounds/rain.js';s.onerror=()=>end(null);
- s.onload=()=>{try{const t=atob(window.GOYO_RAIN),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);const p=ac.decodeAudioData(a.buffer,end,()=>end(null));if(p&&p.catch)p.catch(()=>{})}catch(e){end(null)}};document.head.appendChild(s)}));
+// 녹음한 소리 파일(sounds/)을 불러온다. min초보다 짧거나 못 불러오면 null
+const loadSound=(file,key,min)=>new Promise(ok=>{const to=setTimeout(()=>ok(null),15000),end=b=>{clearTimeout(to);window[key]=null;ok(b&&b.duration>=min?b:null)};
+ const s=document.createElement('script');s.src='sounds/'+file;s.onerror=()=>end(null);
+ s.onload=()=>{try{const t=atob(window[key]),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);const p=ac.decodeAudioData(a.buffer,end,()=>end(null));if(p&&p.catch)p.catch(()=>{})}catch(e){end(null)}};document.head.appendChild(s)});
+const loadRain=()=>rainRec||(rainRec=loadSound('rain.js','GOYO_RAIN',37.8));
 const madeRain=()=>{const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3+(Math.random()*2-1)*.25}return b};
 // 온실 안에서는 유리 지붕 너머로 들리듯 작고 부드럽게
 // 빗소리 고르기: 'rec' 녹음 그대로, 'soft' 녹음을 더 작고 부드럽게, 'made' 예전에 만든 소리. [높은 소리를 줄이는 자리(Hz), 크기]

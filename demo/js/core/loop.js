@@ -65,7 +65,7 @@ const frame=()=>{
   const hp=me.g.position,pc=SEAS[season].part;leaves.forEach(l=>{const d=l.userData,f=((t*d.sp*.12*pc.fall+d.o)%1);l.position.set(hp.x+d.x+Math.sin(t*pc.sway+d.o)*pc.amp,9-f*9,hp.z+d.z+Math.cos(t*.5+d.o)*pc.amp*.4);l.rotation.set(t*d.sp*pc.spin+d.o,t*.7*pc.spin,d.o);l.scale.setScalar(pc.size);l.visible=d.i<pc.n&&(pc.night||nightT<.6)});
   sparks.forEach(sp=>{const d=sp.userData;const uu=(d.u+t*.012)%1,p=stream.getPointAt(uu),tg=stream.getTangentAt(uu);sp.position.set(p.x-tg.z*d.off,.08,p.z+tg.x*d.off);sp.rotation.z=Math.atan2(tg.x,tg.z);sp.material.opacity=.6*(1-L.ice)});
   flies.forEach(f=>{const d=f.userData;f.position.set(d.x+Math.sin(t*.5+d.o)*1.2,1+Math.sin(t*.8+d.o)*.6,d.z+Math.cos(t*.4+d.o)*1.2);f.visible=nightT>.05})}
- nightT+=(night-nightT)*Math.min(1,dt*1.5);stepSeason(dt);applyTime(nightT);wxStep(dt,t);
+ nightT+=(night-nightT)*Math.min(1,dt*1.5);stepSeason(dt);applyTime(nightT);wxStep(dt,t);snowStep(dt,t);
  const hp=me.g.position;stepView(dt,moving);
  sun.position.set(hp.x+18,30,hp.z+10);sun.target.position.set(hp.x,0,hp.z);
  renderer.render(scene,camera);
