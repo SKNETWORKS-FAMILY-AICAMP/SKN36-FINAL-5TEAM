@@ -25,15 +25,17 @@ const shelfLight=new T.PointLight(0xffffff,0,7,2);scene.add(shelfLight);
 let fetch_={st:'idle'},litK=0,litIdx=-1;
 const fetchBook=(i,done)=>{const md=i===4?OWN:MOODS[i];litIdx=i;lbM.color.setHex(md.c);lbook.visible=false;shelfLight.color.setHex(md.c);shelfLight.position.set(md.pos.x,2.6,md.pos.z-.2);
  if(reduce){lbook.visible=true;setTimeout(done,600);return}
- fetch_={st:'go',pts:[md.via.clone(),md.pos.clone()],md,done,w:0}};
-const stepLib=dt=>{const f=fetch_;litK+=((litIdx>=0?1:0)-litK)*Math.min(1,dt*2.5);
+ fetch_={st:'go',pts:i===4?[md.via.clone(),md.pos.clone()]:[md.pos.clone()],md,done,w:0}};
+// 단비도 손님과 같은 빠르기(core/loop.js의 IN_V)로 걷는다: 서서히 출발하고 다 와서는 서서히 멈추며, 다리 움직임과 돌아서는 빠르기도 손님과 같다
+let libV=0,libGait=0;const libTurn=(to,dt)=>{let a=to-lib.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));lib.g.rotation.y+=a*Math.min(1,dt*5)};
+const stepLib=dt=>{const f=fetch_;libGait+=dt*Math.max(6,Math.min(10,libV*2.5));litK+=((litIdx>=0?1:0)-litK)*Math.min(1,dt*2.5);
  MOODS.forEach((m,i)=>m.strip.emissiveIntensity=.08+(i===litIdx?litK*1.1:0));OWN.strip.emissiveIntensity=.3+(reduce?0:Math.sin(clock.elapsedTime*2)*.15)+(litIdx===4?litK:0);shelfLight.intensity=litK*1.4;ownMk.rotation.y=clock.elapsedTime*.8;ownMk.position.y=3.5+(reduce?0:Math.sin(clock.elapsedTime*1.5)*.12);
- if(f.st==='idle'){lib.walk+=(0-lib.walk)*Math.min(1,dt*8);lib.g.rotation.y=Math.atan2(me.g.position.x-lib.g.position.x,me.g.position.z-lib.g.position.z)*.5;return}
- if(f.st==='pick'){f.w-=dt;lib.walk+=(0-lib.walk)*Math.min(1,dt*8);lib.aR.rotation.x=-2.4;lib.aL.rotation.x=-.4;if(f.w<.5)lbook.visible=true;if(f.w<=0){f.st='back';f.pts=[f.md.via.clone(),HOME.clone()]}return}
- const tg=f.pts[0];tmp.subVectors(tg,lib.g.position);tmp.y=0;const d=tmp.length();
- if(d<.08){f.pts.shift();if(!f.pts.length){if(f.st==='go'){f.st='pick';f.w=1.0;lib.g.rotation.y=f.md.face}else{fetch_={st:'idle'};const cb=f.done;cb&&cb()}}return}
- tmp.normalize();lib.g.position.addScaledVector(tmp,Math.min(d,3.2*dt));lib.walk+=(1-lib.walk)*Math.min(1,dt*8);
- let a=Math.atan2(tmp.x,tmp.z)-lib.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));lib.g.rotation.y+=a*Math.min(1,dt*10)};
+ if(f.st==='idle'){libV=0;lib.walk+=(0-lib.walk)*Math.min(1,dt*8);libTurn(Math.atan2(me.g.position.x-lib.g.position.x,me.g.position.z-lib.g.position.z)*.5,dt);return}
+ if(f.st==='pick'){libV=0;f.w-=dt;libTurn(f.md.face,dt);lib.walk+=(0-lib.walk)*Math.min(1,dt*8);lib.aR.rotation.x=-2.4;lib.aL.rotation.x=-.4;if(f.w<.5)lbook.visible=true;if(f.w<=0){f.st='back';f.pts=f.md===OWN?[f.md.via.clone(),HOME.clone()]:[HOME.clone()]}return}
+ const tg=f.pts[0];tmp.subVectors(tg,lib.g.position);tmp.y=0;const d=tmp.length();if(f.st==='back'&&f.done&&f.pts.length===1&&d<1.3){const cb=f.done;f.done=null;cb()} // 거의 다 왔을 때 책을 건네, 기다리는 시간을 줄인다
+ if(d<.08){f.pts.shift();if(!f.pts.length){if(f.st==='go'){f.st='pick';f.w=1.0}else{fetch_={st:'idle'};const cb=f.done;cb&&cb()}}return}
+ tmp.normalize();libV+=((f.pts.length>1?IN_V:Math.min(IN_V,.7+d*1.6))-libV)*Math.min(1,dt*3.5);lib.g.position.addScaledVector(tmp,Math.min(d,libV*dt));lib.walk+=(1-lib.walk)*Math.min(1,dt*8);
+ libTurn(Math.atan2(tmp.x,tmp.z),dt)};
 let featSeason='';const drawFeat=()=>{if(featSeason===season)return;featSeason=season;FEAT.put(season);const x=FEAT.cv.getContext('2d'),w=512,h=150,S=SEAS[season];
  x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.strokeStyle='#d9bd94';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#5f7d55';x.textAlign='center';x.textBaseline='middle';
  x.font='700 46px "Gowun Batang", serif';x.fillText(S.ko+', 단비의 추천 5권',w/2,62);x.font='30px "Gowun Dodum", sans-serif';x.fillStyle='#8a7a68';x.fillText(S.walk+'에서 고른 책',w/2,112);FEAT.tex.needsUpdate=true;

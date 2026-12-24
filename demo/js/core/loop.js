@@ -50,7 +50,7 @@ const frame=()=>{
   if(bi!==brIdx){brIdx=bi;const R=ROUT[brRout],per=Math.max(1,Math.floor(brTotal/10/R.steps.length));bmove.textContent=R.steps[Math.floor(bi/per)%R.steps.length];if(bi%2===0)musChord(bi/2)}
   if(inh!==brInh){brInh=inh;musBreath(inh)}
   if(brW)brWalkStep(dt,cy,inh);else if(!reduce)yaw+=dt*.08;if(breathing<=0)endBreath(true)}
- all.forEach(c=>{const sw=reduce?0:Math.sin((c===me?gait:t*10)+c.phase);c.b.position.y=c.walk*Math.abs(sw)*.07+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
+ all.forEach(c=>{const sw=reduce?0:Math.sin((c===me?gait:c===lib?libGait:t*10)+c.phase);c.b.position.y=c.walk*Math.abs(sw)*.07+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
   if(!(c===me&&hbook.visible)&&!(c===lib&&fetch_.st==='pick')){c.aL.rotation.x=c.walk*sw*.6;c.aR.rotation.x=-c.walk*sw*.6}
   if(c===reader||c===guest){c.aL.rotation.x=-1.1;c.aR.rotation.x=-1.1}
   if(c.bubT>0){c.bubT-=dt;if(c.bubT<=0)c.bub.classList.remove('on')}});
