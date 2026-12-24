@@ -58,7 +58,7 @@ const frame=()=>{
  if(lbook.visible&&fetch_.st!=='pick'){lib.aR.rotation.x=-1.2;lib.aL.rotation.x=-1.2}
  placeCup();if(cup.visible){if(cup.parent===me.b)me.aR.rotation.x=-1.3;if(!ice.visible)steam.forEach(m=>{const f=(t*.45+m.userData.o)%1;m.position.set(Math.sin(t*2+m.userData.o*6)*.03,.12+f*.3,0);m.scale.setScalar(.6+f*1.4);m.material.opacity=.45*(1-f)*(reduce?0:1)})}
  if(breathing>0&&!brW){const k=brK;me.aL.rotation.z=-.25-k*.9;me.aR.rotation.z=.25+k*.9}else{me.aL.rotation.z=-.25;me.aR.rotation.z=.25}
- if(umb.visible){me.aL.rotation.x=-.9;me.aL.rotation.z=-.05}
+ if(umb.visible&&!hbook.visible){me.aL.rotation.x=-.9;me.aL.rotation.z=-.05}
  // ambient motion
  if(!reduce){
   birds.forEach(b=>{const d=b.userData,a=t*d.s+d.o;b.position.set(d.cx+Math.cos(a)*d.r,d.h+Math.sin(t*.7+d.o),d.cz+Math.sin(a)*d.r);b.rotation.y=-a;b.children[0].rotation.x=Math.sin(t*9+d.o)*.6;b.children[1].rotation.x=-Math.sin(t*9+d.o)*.6;b.visible=nightT<.6&&season!=='winter'});

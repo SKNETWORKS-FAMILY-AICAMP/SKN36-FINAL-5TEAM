@@ -27,12 +27,19 @@ for(let i=0;i<34;i++){const u=.01+i/34*.95+rnd()*.015,p=path.getPointAt(u),tg=pa
  const m=new T.Mesh(pudGeo,pudM);m.rotation.x=-PI/2;m.position.set(p.x-tg.z*off,.045,p.z+tg.x*off);m.scale.set(.7+rnd()*.8,.4+rnd()*.45,1);m.rotation.z=rnd()*PI;m.visible=false;scene.add(m);puds.push(m);
  if(!reduce)for(let j=0;j<(LOWSPEC?1:2);j++){const r=new T.Mesh(ripGeo,ripM.clone());r.rotation.x=-PI/2;r.userData={p:m,o:rnd(),dx:(rnd()-.5)*.5,dz:(rnd()-.5)*.3};r.visible=false;scene.add(r);rips.push(r)}}
 // umbrella: held in the left hand on rain or snow days (the cup stays in the right)
-const umb=new T.Group();{const cm=new T.MeshPhongMaterial({color:0xf3b8a2,flatShading:true,shininess:10,specular:0x222222,side:T.DoubleSide}),dm=M(0x6b5446,false);
- const can=new T.Mesh(new T.ConeGeometry(1.08,.42,10,1,true),cm);can.position.y=1.92;can.castShadow=true;umb.add(can);
- const tip=new T.Mesh(new T.SphereGeometry(.05,6,4),dm);tip.position.y=2.15;umb.add(tip);
- const sh=new T.Mesh(new T.CylinderGeometry(.025,.025,1.9,6),dm);sh.position.y=.95;umb.add(sh);
- const hk=new T.Mesh(new T.TorusGeometry(.08,.025,5,10,PI),dm);hk.position.set(.08,0,0);hk.rotation.z=PI;umb.add(hk)}
-umb.position.set(-.37,.64,.3);umb.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(.2,1,-.2).normalize());umb.visible=false;me.b.add(umb);
+const makeUmb=col=>{const u=new T.Group(),cm=new T.MeshPhongMaterial({color:col,flatShading:true,shininess:10,specular:0x222222,side:T.DoubleSide}),dm=M(0x6b5446,false);
+ const can=new T.Mesh(new T.ConeGeometry(1.08,.42,10,1,true),cm);can.position.y=1.92;can.castShadow=true;u.add(can);
+ const tip=new T.Mesh(new T.SphereGeometry(.05,6,4),dm);tip.position.y=2.15;u.add(tip);
+ const sh=new T.Mesh(new T.CylinderGeometry(.025,.025,1.9,6),dm);sh.position.y=.95;u.add(sh);
+ const hk=new T.Mesh(new T.TorusGeometry(.08,.025,5,10,PI),dm);hk.position.set(.08,0,0);hk.rotation.z=PI;u.add(hk);u.visible=false;return u};
+// 우산을 드는 두 자세: 왼손에 들기(0), 그리고 책을 펼쳐 두 손이 찼을 때 어깨에 기대기(1)
+const UMB=[[-.37,.64,.3,.2,-.2],[-.63,.7,-.28,.22,0]],umbPose=(u,k)=>{if(k===u.userData.k)return;u.userData.k=k;const [x,y,z,a,b]=UMB[k];u.position.set(x,y,z);u.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(a,1,b).normalize())};
+const umb=makeUmb(0xf3b8a2);umbPose(umb,0);me.b.add(umb);
+// 산책하는 사람들과 단비의 우산: 사람마다 차분한 색으로. 온실 안에 있거나 멀리 있으면 그리지 않는다
+const npcUmb=[[walker,0xb7a6cc],[reader,0x9fbac6],[guest,0xdcc48e],[lib,0xa3bd97]].map(([c,col])=>{const u=makeUmb(col);c.b.add(u);return {c,u}});
+const npcUmbStep=wet=>npcUmb.forEach(({c,u})=>{const p=c.g.position,on=wet&&!(Math.abs(p.x-GH.x)<6.5&&Math.abs(p.z-GH.z)<5)&&p.distanceTo(me.g.position)<60;
+ if(u.visible!==on){u.visible=on;if(!on)c.aL.rotation.z=-.25}if(!on)return;
+ const rd=c===reader||c===guest||(c===lib&&lbook.visible);umbPose(u,rd?1:0);c.aL.rotation.z=rd?-.25:-.05;if(!rd)c.aL.rotation.x=-.9});
 const uB=document.getElementById('umb');let umbOn=true;try{umbOn=localStorage.getItem('gy-umb')!=='0'}catch(e){}
 const syncUmb=()=>{const wet=WX.k==='rain'||WX.k==='snow';uB.hidden=!wet;uB.setAttribute('aria-pressed',umbOn)};
 uB.addEventListener('click',()=>{umbOn=!umbOn;try{localStorage.setItem('gy-umb',umbOn?'1':'0')}catch(e){}syncUmb()});
@@ -70,7 +77,7 @@ const wxStep=(dt,t)=>{const k=Math.min(1,dt*.8);Object.keys(WN).forEach(n=>WN[n]
   for(let i=0;i<RN;i++){const o=i*6;let y=rainA[o+1]-rainS[i]*dt;if(y<0){y+=RH;rainA[o]=(Math.random()-.5)*2*RB;rainA[o+2]=(Math.random()-.5)*2*RB;rainA[o+3]=rainA[o]+.06;rainA[o+5]=rainA[o+2]}const l=rainA[o+4]-rainA[o+1];rainA[o+1]=y;rainA[o+4]=y+l}rainG.attributes.position.needsUpdate=true}
  const S=WN.snow*(inGH?0:1);snowP.visible=SN>0&&S>.02;if(snowP.visible){flakeM.opacity=.9*S;snowP.position.set(hp.x,0,hp.z);
   for(let i=0;i<SN;i++){const o=i*3;let y=snowA[o+1]-dt*(.9+(i%5)*.12);snowA[o]+=Math.sin(t*.8+snowO[i])*dt*.3;if(y<0){y+=RH;snowA[o]=(Math.random()-.5)*2*RB;snowA[o+2]=(Math.random()-.5)*2*RB}snowA[o+1]=y}snowG.attributes.position.needsUpdate=true}
- umb.visible=umbOn&&(WX.k==='rain'||WX.k==='snow')&&!inGH&&!hbook.visible;
+ umb.visible=umbOn&&(WX.k==='rain'||WX.k==='snow')&&!inGH;umbPose(umb,hbook.visible?1:0);npcUmbStep(WX.k==='rain'||WX.k==='snow');
  rainAudio(sndOn&&WX.k==='rain'&&!document.hidden,inGH)};
 setWeather(wxForced||'clear');
 const wxFetch=()=>{if(wxForced)return;const c=new AbortController(),to=setTimeout(()=>c.abort(),6000);
