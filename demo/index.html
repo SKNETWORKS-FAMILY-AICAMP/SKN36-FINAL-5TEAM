@@ -116,7 +116,7 @@
  <div class="sum" id="bysum"></div>
  <button type="button" class="again" id="byego">다시 숲길로</button>
  <button type="button" class="bdon" id="bydon">숲길 후원하기</button>
-</div></section>
+</div><p class="bsrc"><span>이 서비스는 AI 허브(한국지능정보사회진흥원)의</span> <span>「감성 대화 말뭉치」 데이터를 활용했습니다.</span></p></section>
 <section id="land" class="on" data-s="autumn" aria-label="고요서가 숲길 첫 화면">
  <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
@@ -166,6 +166,26 @@
   <button type="button" data-s="spring">봄</button><button type="button" data-s="summer">여름</button><button type="button" data-s="autumn">가을</button><button type="button" data-s="winter">겨울</button><button type="button" class="nt" id="lnt">밤</button>
  </div>
 </section>
+<button type="button" class="privb" id="privb" aria-haspopup="dialog">개인정보처리방침</button>
+<section class="gsheet" id="privsh" role="dialog" aria-modal="true" aria-labelledby="privh"><div class="sp" tabindex="0"><button type="button" class="sx" aria-label="개인정보처리방침 닫기">✕</button><h3 id="privh">개인정보처리방침</h3>
+ <p>고요서가 숲길은 회원 가입이 없고, 이름이나 연락처를 묻지 않아요. 손님의 글과 기록을 이렇게 다뤄요.</p>
+ <h4>단비에게 쓴 글</h4>
+ <div data-at="server"><p>책을 고르고 답을 쓰려고, 손님이 쓴 글을 미국 회사 Anthropic의 AI인 Claude에 보낼 때가 있어요. 전화번호, 이메일, 주민등록번호, 카드번호 모양은 가리고 보내요. 이름, 집 주소, 계좌번호는 가리지 못하니 적지 말아 주세요.</p>
+ <p>우리 서버에는 손님의 글과 단비의 답을 저장하지 않아요. Anthropic은 받은 글과 답을 30일 안에 지우고, AI 학습에 쓰지 않는 것을 기본으로 해요. 다만 이용 정책을 어긴 것으로 의심되는 글은 2년까지, 법에서 정한 경우에는 더 오래 보관할 수 있어요.</p></div>
+ <div data-at="demo"><p>지금 보시는 곳은 claude.ai에 올린 시범 화면이에요. 손님이 허락하면 쓴 글을 손님의 Claude 계정으로 Claude에 보내 답을 만들어요. 여기서는 번호를 가리지 않으니 개인정보를 적지 말아 주세요. 보낸 글은 Claude의 개인정보처리방침을 따라요. 허락하지 않으면 글을 어디에도 보내지 않아요. 그때는 단비가 미리 준비된 말로 답해요.</p>
+ <p>우리는 손님의 글과 단비의 답을 받거나 저장하지 않아요.</p></div>
+ <h4>하루 대화 횟수</h4>
+ <p data-at="server">하루 10번까지 이야기할 수 있어서 횟수를 세요. 접속 주소(IP)와 브라우저에 만든 임의의 번호를 섞어 알아볼 수 없는 값으로 바꾸고, 그 값과 날짜, 횟수만 저장해요. 원래 접속 주소와 번호는 저장하지 않아요. 이 기록은 7일이 지나면 지워요.</p>
+ <p data-at="demo">하루 10번까지 이야기할 수 있어요. 횟수는 손님의 브라우저에만 적어 둬요.</p>
+ <h4>손님의 기기에만 두는 것</h4>
+ <p>담은 문장, 다녀간 쉼터, 고른 아바타, 화면 설정은 손님의 브라우저에 저장해요. 담은 문장과 다녀간 쉼터는 날짜가 바뀌면 새로 시작해요. 걷던 자리와 단비가 방금 권한 책은 창을 닫으면 지워져요. 브라우저에서 이 사이트의 데이터를 지우면 모두 사라져요.</p>
+ <h4>메일과 후원</h4>
+ <p>담은 문장은 손님의 메일 앱이 보내요. 적은 메일 주소는 우리에게 오지 않아요. 후원은 카카오페이에서 이루어지고, 우리는 결제 정보를 받지 않아요.</p>
+ <h4>함께 쓰는 외부 서비스</h4>
+ <p>글꼴(Google), 3D 도구(Cloudflare), 날씨(Open-Meteo)<span data-at="server">, 책 표지(카카오 등)</span>를 불러올 때 손님의 접속 주소가 그 회사에 전해질 수 있어요. 날씨는 서울 날씨만 보고, 손님의 위치는 묻지 않아요.</p>
+ <h4>문의</h4>
+ <p>개인정보 보호책임자: 고요서가 숲길 운영자 장성희<br>문의 이메일: shjang929@gmail.com<br>시행일: 2026년 12월 24일</p>
+</div></section>
 <script>/* paint the first screen in today's season right away, before three.js arrives (same rule as setSeason/setNight below) */
 try{const L=document.getElementById('land'),K=['spring','summer','autumn','winter'],q=Object.fromEntries(new URLSearchParams(location.search)),h=location.hash.slice(1).split('-');if(K.includes(h[0])){q.season=h[0];q.time=h[1]}
 const d=new Date(),mo=d.getMonth(),hr=d.getHours();L.dataset.s=K.includes(q.season)?q.season:K[mo>=2&&mo<=4?0:mo>=5&&mo<=7?1:mo>=8&&mo<=10?2:3];L.classList.toggle('night',q.time==='night'||(q.time!=='day'&&(hr>=19||hr<6)))}catch(e){}</script>
@@ -173,6 +193,7 @@ const d=new Date(),mo=d.getMonth(),hr=d.getHours();L.dataset.s=K.includes(q.seas
 
 <!-- 아래 파일들은 한 화면을 나눈 것이라 앞 파일에서 만든 이름을 뒤 파일이 이어 쓴다. 순서를 바꾸지 않는다. -->
 <script src="js/core/guard.js"></script>
+<script src="js/ui/privacy.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/core/scene.js"></script>
 <script src="js/librarian/cover-card.js"></script>
