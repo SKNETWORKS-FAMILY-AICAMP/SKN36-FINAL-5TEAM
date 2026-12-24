@@ -15,18 +15,20 @@ const stamp=(c,side)=>{const a=c.g.rotation.y,x=c.g.position.x+Math.cos(a)*side*
 // ---- 뽀드득 소리: 숲 소리가 켜져 있을 때, 내 발이 닿는 순간에만 작게
 // 직접 녹음한 소리로 바꾸려면 sounds/에 파일을 넣고 SNOW_REC에 이름을 적는다. 만드는 법은 demo/README.md에 있다
 const SNOW_REC='',SNOW_LEN=.6; // SNOW_LEN: 녹음에 든 한 걸음의 길이(초). 여러 걸음을 이 간격으로 이어 두면 돌아가며 쓴다
+// 걸음보다 소리를 느긋하게: 1은 한 발은 또렷하게 한 발은 아주 옅게, 2는 두 걸음에 한 번 더 길게. [길이(초), 다른 발의 크기]
+const SNOW_KIND=1,SNOW_SOFT={1:[.42,.2],2:[.58,0]}[SNOW_KIND];
 let snB=null,snRec=null,snLast=-1;
 // 눈이 눌려 알갱이가 잇달아 부서지는 소리를 다섯 가지 만들어 둔다
-const madeSnow=()=>[0,1,2,3,4].map(()=>{const sr=ac.sampleRate,len=.24+Math.random()*.08,n=Math.floor(sr*len),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random;
- for(let t=.004,k=0;t<len-.03;k++){const u=t/len,f=700+900*u+R()*900,am=(u<.3?u/.3:Math.pow(1-(u-.3)/.7,1.4))*(.45+R()*.55),q=Math.floor(sr*(.006+R()*.012)),s=Math.floor(t*sr);let lp=0,hp=0;
+const madeSnow=()=>[0,1,2,3,4].map(()=>{const sr=ac.sampleRate,len=SNOW_SOFT[0]*(.92+Math.random()*.16),n=Math.floor(sr*len),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random;
+ for(let t=.004,k=0;t<len-.03;k++){const u=t/len,f=700+900*u+R()*900,am=(u<.3?u/.3:Math.pow(1-(u-.3)/.7,1.4))*(.45+R()*.55),q=Math.floor(sr*(.008+R()*.016)),s=Math.floor(t*sr);let lp=0,hp=0;
   for(let i=0;i<q&&s+i<n;i++){const w=Math.sin(PI*i/q),x=R()*2-1;lp+=(x-lp)*.2;hp+=(lp-hp)*.05;d[s+i]+=am*w*((lp-hp)*1.7+Math.sin(2*PI*f*i/sr)*.3)}
-  t+=.006+R()*.009}
- let q=0;for(let i=0;i<n;i++)d[i]=q+=(d[i]-q)*.35; // 날카로운 소리를 깎아 폭신하게
+  t+=(.006+R()*.009)*len/.3}
+ let q=0;for(let i=0;i<n;i++)d[i]=q+=(d[i]-q)*.26; // 날카로운 소리를 깎아 폭신하게
  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)d[i]/=m||1;return b});
-const crunch=side=>{if(!sndOn||!ac||document.hidden)return;try{if(!snB)snB=madeSnow();
+const crunch=side=>{const amp=side>0?1:SNOW_SOFT[1];if(!amp||!sndOn||!ac||document.hidden)return;try{if(!snB)snB=madeSnow();
  if(SNOW_REC&&!snRec){snRec=1;loadSound(SNOW_REC,'GOYO_SNOW',.2).then(b=>{if(b)snRec=b})}
  const s=ac.createBufferSource(),g=ac.createGain(),rec=snRec&&snRec.duration,N=rec?Math.max(1,Math.floor(snRec.duration/SNOW_LEN+.1)):snB.length;let k=Math.floor(Math.random()*N);if(k===snLast)k=(k+1)%N;snLast=k;
- s.buffer=rec?snRec:snB[k];s.playbackRate.value=.92+Math.random()*.16;g.gain.value=(rec?.3:.075)*(.8+Math.random()*.4);s.connect(g);
+ s.buffer=rec?snRec:snB[k];s.playbackRate.value=.92+Math.random()*.16;g.gain.value=(rec?.3:.075)*amp*(.85+Math.random()*.3);s.connect(g);
  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=side*.15;g.connect(p).connect(ac.destination)}else g.connect(ac.destination);
  rec?s.start(0,k*SNOW_LEN,SNOW_LEN):s.start()}catch(e){}};
 // ---- 걷는 동작에 맞춰 왼발, 오른발. 걸음이 바닥에 닿는 때(sin이 0을 지날 때)에 자국을 남긴다
