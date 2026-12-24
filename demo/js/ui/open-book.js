@@ -4,13 +4,13 @@ const openBook=(()=>{
  const CALL=['마음에 닿은 구절을 담아 주세요','오늘의 구절을 담아 주세요','다음 장을 채울 구절을 담아 주세요'];
  // 예전에 담아 책 정보가 없는 구절은 가진 책에서 다시 찾는다. 없으면 구절만 보인다
  const dataOf=x=>{const c=CLASSICS.find(c=>c.q===x.q);if(x.r)return c&&!x.r.full&&!x.r.para?{...x.r,full:c.full,para:c.para}:x.r;if(c)return pageOf(c,c.m);const p=OWN_P.find(p=>p.q===x.q);return p?pageOf({...OWN_BOOKS[0],own:1,work:p.work,para:p.para},4):null};
- // 담은 구절이 전문이나 단락의 어디인지 찾는다. 줄바꿈과 빗금은 건너뛰고 견준다
- const findIn=(t,q)=>{const at=[];let a='';[...t].forEach((c,i)=>{if(!/[\s/]/.test(c)){a+=c;for(let k=0;k<c.length;k++)at.push(i)}});const b=q.replace(/[\s/]/g,''),i=b?a.indexOf(b):-1;return i<0?null:[at[i],at[i+b.length-1]+1]};
+ // 담은 구절이 전문이나 단락의 어디인지 찾는다. 줄바꿈, 빗금, 줄표는 건너뛰고 견준다
+ const findIn=(t,q)=>{const at=[];let a='';[...t].forEach((c,i)=>{if(!/[\s/―—]/.test(c)){a+=c;for(let k=0;k<c.length;k++)at.push(i)}});const b=q.replace(/[\s/―—]/g,''),i=b?a.indexOf(b):-1;return i<0?null:[at[i],at[i+b.length-1]+1]};
  const write=(t,q,poem)=>{const cs=[...t],m=findIn(t,q)||[0,0];let p=0;t.split('\n').forEach(l=>{const n=[...l].length,d=document.createElement('div');d.className=l.trim()?(poem?'pl':'pp'):'gap';
    const a=Math.max(p,m[0]),b=Math.min(p+n,m[1]);if(b>a){const k=document.createElement('mark');k.textContent=cs.slice(a,b).join('');d.append(cs.slice(p,a).join(''),k,cs.slice(b,p+n).join(''))}else d.textContent=l;tx.appendChild(d);p+=n+1});return m[1]>0};
  const quote=q=>{const e=document.createElement('q');e.textContent=q.replace(/ \/ /g,'\n');tx.appendChild(e)};
  const blank=()=>{const left=SAVE_MAX-saved.length;cv._tok=(cv._tok||0)+1;cv.removeAttribute('role');cv.removeAttribute('aria-label');cv.style.background='';$('ob-t').textContent='';$('ob-src').textContent='';$('ob-by').hidden=true;
-  const b=document.createElement('b'),p=document.createElement('p'),g=document.createElement('button');b.textContent=CALL[saved.length%CALL.length];p.textContent=(saved.length?'아직 '+left+'장이 비어 있어요. ':'')+'단비가 건네는 책에서 "문장 담기"를 누르면 이곳에 한 장씩 꽂혀요.';
+  const b=document.createElement('b'),p=document.createElement('p'),g=document.createElement('button');b.textContent=CALL[saved.length%CALL.length];p.textContent=(saved.length?'아직 '+left+'장이 비어 있어요. ':'')+'쉼터의 시나 단비가 건네는 책에서 "문장 담기"를 누르면 이곳에 한 장씩 꽂혀요.';
   g.type='button';g.textContent='단비에게 책 추천받기';g.addEventListener('click',()=>{shut();document.getElementById('a-lb').click()});tx.append(b,p,g)};
  const pages=()=>Math.min(SAVE_MAX,saved.length+1);
  const draw=()=>{const n=pages();at=Math.max(0,Math.min(n-1,at));const x=saved[at];tx.textContent='';tx.scrollTop=0;sh.classList.toggle('blank',!x);

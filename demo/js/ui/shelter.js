@@ -11,16 +11,24 @@ const cmore=document.getElementById('cmore');let cardI=-1;
 const cft=document.getElementById('cft'),cfull=document.getElementById('cfull');
 const openFull=on=>{if(on&&cardI>=0)poemInto(cft,ST[cardI].full);cft.hidden=!on;cft.scrollTop=0;cq.hidden=on;cfull.textContent=on?'전문 접기':'시 전문 보기';cfull.setAttribute('aria-expanded',on)};
 cfull.addEventListener('click',()=>openFull(cft.hidden));
-const openCard=on=>{card.classList.toggle('open',on);cmore.setAttribute('aria-expanded',on);if(!on)openFull(false)};
+const openCard=on=>{card.classList.toggle('open',on);cmore.setAttribute('aria-expanded',on);if(on)csaveSync();if(!on)openFull(false)};
 cmore.addEventListener('click',()=>openCard(!card.classList.contains('open')));
-const showCard=i=>{if(i!==cardI){cardI=i;openCard(false);}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';card.classList.add('on')};
+const showCard=i=>{if(i!==cardI){cardI=i;openCard(false);}if(i<0){card.classList.remove('on');return}const st=ST[i];cn.textContent=st.mood;ct.textContent=st.n;cq.textContent=st.q;cb.textContent=st.src;cb.style.display='';csaveSync();card.classList.add('on')};
 const savedBtn=document.getElementById('saved'),drawer=document.getElementById('drawer'),dlist=document.getElementById('dlist');
 const SAVE_MAX=10,today=()=>new Date().toLocaleDateString('sv');
 const keep=()=>{try{localStorage.setItem('gy-saved2',JSON.stringify({d:today(),items:saved}))}catch(e){}};
 const renderSaved=()=>{savedBtn.textContent='담은 문장 '+saved.length+'/'+SAVE_MAX;document.getElementById('dmail').hidden=!saved.length;if(!saved.length)return;dlist.innerHTML='';saved.forEach(x=>{const p=document.createElement('p');const sm=document.createElement('small');sm.textContent=x.t;p.textContent=x.q;p.prepend(sm);dlist.appendChild(p)})};
 const markVisit=i=>{if(visited.has(i))return;visited.add(i);dots[i].classList.add('on');document.getElementById('pt').textContent='쉼터 '+visited.size+'/'+ST.length};
 // one day's sentences: shelter lines and book lines together, up to 10, cleared when the date changes
-const saveItem=it=>{if(saved.some(x=>x.k===it.k))return 'dup';if(saved.length>=SAVE_MAX)return 'full';saved.push(it);renderSaved();keep();return 'ok'};
+// 쉼터의 시와 단비의 책에 같은 구절이 있으면 한 번만 센다. 줄바꿈, 빗금, 문장부호는 빼고 견준다
+const bareQ=q=>q.replace(/[^0-9A-Za-z가-힣]/g,''),isSaved=q=>saved.some(x=>bareQ(x.q)===bareQ(q));
+// 문장 담기 단추의 글과 색. 책 카드와 쉼터 카드가 함께 쓴다
+const saveBtnSync=(b,q)=>{const has=isSaved(q),full=!has&&saved.length>=SAVE_MAX;b.classList.remove('pop');b.classList.toggle('got',has);b.classList.toggle('full10',full);b.setAttribute('aria-disabled',has||full);b.textContent=has?'✓ 담았어요':full?SAVE_MAX+'개 다 담았어요':'문장 담기'};
+const savedSay=k=>{if(k==='full')say(me,'오늘은 문장을 '+SAVE_MAX+'개까지 담을 수 있어요',2600);else if(k==='ok'){say(me,'마음에 담았어요',1800);popOnce(savedBtn)}};
+const csave=document.getElementById('csave'),csaveSync=()=>{if(cardI>=0)saveBtnSync(csave,ST[cardI].q)};
+csave.addEventListener('click',()=>{const st=ST[cardI];if(!st)return;const p=POEMS[st.poem];
+ savedSay(saveItem({k:'b:'+st.q,t:'『'+p.coll+'』 「'+st.poem+'」 · '+p.author,q:st.q.replace(/ \/ /g,'\n'),r:pageOf({book:p.coll,author:p.author,work:st.poem,coll:p.coll,year:p.year,kind:'poem',full:p.full},(CLASSICS.find(c=>c.book===p.coll)||{m:3}).m)}));csaveSync();popOnce(csave)});
+const saveItem=it=>{if(saved.some(x=>x.k===it.k)||isSaved(it.q))return 'dup';if(saved.length>=SAVE_MAX)return 'full';saved.push(it);renderSaved();keep();return 'ok'};
 // 쉼터에 3초 머무르면 다녀간 곳으로 채워진다. 누를 것은 없다
 let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
 const keepVisit=()=>{try{localStorage.setItem('gy-visit7',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
@@ -59,7 +67,7 @@ const copyText=t=>{const a=document.createElement('textarea'),f=document.activeE
  dm.addEventListener('focusin',e=>{clearTimeout(t);if(e.target.id==='dmail-e'&&phone.matches){drawer.classList.add('mailing');drawer.scrollTop=0}});
  dm.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(()=>{drawer.classList.remove('mailing');window.scrollTo(0,0)},700)})}
 // 담은 문장 창: ✕, 바깥 누르기, Esc, '담은 문장' 단추 어느 것으로도 닫힌다
-savedBtn.addEventListener('click',()=>drawer.classList.toggle('on'));
+savedBtn.addEventListener('click',()=>{openCard(false);drawer.classList.toggle('on')}); // 펼쳐 둔 쉼터 카드와 겹치지 않게 접는다
 {const shut=()=>drawer.classList.remove('on');document.getElementById('drawx').addEventListener('click',shut);
  addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
  addEventListener('pointerdown',e=>{if(drawer.classList.contains('on')&&!drawer.contains(e.target)&&!savedBtn.contains(e.target)&&!e.target.closest('#mailback'))shut()},true)}

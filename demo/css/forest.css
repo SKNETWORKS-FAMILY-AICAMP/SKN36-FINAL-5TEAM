@@ -23,7 +23,7 @@
 /* 컴퓨터: 펼친 작은 지도 옆에 열어 지도와 단추를 덮지 않는다 */
 @media(min-width:601px){body:not(.minifold) .drawer{left:262px;top:122px}}
 .drawer h3{margin:0;font:700 17px "Gowun Batang",serif}
-.drawer p{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.5}
+.drawer.on~.card{visibility:hidden}.drawer p{white-space:pre-line;margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:15px;line-height:1.5}
 .drawer p small{display:block;font-family:"Gowun Dodum",sans-serif;color:#7d8f6e;font-size:13px}
 .breath{position:fixed;inset:0;display:none;place-items:center;z-index:7;pointer-events:none;background:radial-gradient(circle,rgba(255,250,235,.25),rgba(60,80,50,.25))}
 .breath.on{display:grid}
