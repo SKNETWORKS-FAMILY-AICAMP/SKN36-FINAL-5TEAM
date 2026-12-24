@@ -1,6 +1,13 @@
 // 단비가 건네는 책 카드와 구절 카드, 표지, 주인장의 서가
 // 시 전문을 행과 연을 살려 넣는다 (책 카드와 쉼터 카드가 함께 쓴다)
 const poemInto=(el,text)=>{el.textContent='';el.classList.add('poem');text.split('\n').forEach(l=>{const d=document.createElement('div');if(l.trim()){d.className='pl';d.textContent=l}else d.className='gap';el.appendChild(d)})};
+// 담은 구절이 전문이나 단락의 어디인지 찾는다. 줄바꿈, 빗금, 줄표는 건너뛰고 견준다
+const findIn=(t,q)=>{const at=[];let a='';[...t].forEach((c,i)=>{if(!/[\s/―—]/.test(c)){a+=c;for(let k=0;k<c.length;k++)at.push(i)}});const b=q.replace(/[\s/―—]/g,''),i=b?a.indexOf(b):-1;return i<0?null:[at[i],at[i+b.length-1]+1]};
+// 글을 한 줄씩 쓰면서 담은 구절에 옅은 초록을 칠한다(css의 mark.sv). 책 펼치기, 쉼터 카드, 책 카드가 함께 쓴다
+const markInto=(el,t,q,poem)=>{const cs=[...t],m=findIn(t,q)||[0,0];let p=0;t.split('\n').forEach(l=>{const n=[...l].length,d=document.createElement('div');d.className=l.trim()?(poem?'pl':'pp'):'gap';
+  const a=Math.max(p,m[0]),b=Math.min(p+n,m[1]);if(b>a){const k=document.createElement('mark');k.className='sv';k.textContent=cs.slice(a,b).join('');d.append(cs.slice(p,a).join(''),k,cs.slice(b,p+n).join(''))}else d.textContent=l;el.appendChild(d);p+=n+1});return m[1]>0};
+// 카드의 전문과 단락: 이미 담은 구절이면 칠해서 보인다
+const fullInto=(el,t,q,poem)=>{el.classList.toggle('poem',!!poem);if(t&&q&&isSaved(q)){el.textContent='';markInto(el,t,q,poem)}else if(poem)poemInto(el,t);else el.textContent=t||''};
 const bc=document.getElementById('bcard');
 // the book first, then the piece inside it: 이란 · 『사랑에 관한 6가지 단상』 중 「너에게」 · 퍼플 · 2023
 const srcOf=r=>[r.author,r.coll&&('『'+r.coll+'』'+(r.work&&r.work!==r.coll?' 중 「'+r.work+'」':'')),r.pub,r.year].filter(Boolean).join(' · ');
@@ -27,7 +34,7 @@ const bookSrc=(el,r)=>{el.textContent=srcOf(r);if(/^https?:\/\//i.test(r.externa
 document.getElementById('bc-warn').addEventListener('click',()=>{const r=bc._r;if(!r)return;r.qok=true;putQ(r);bcSaveSync()});
 const showBook=(r,i,dk)=>{openCard(false);const md=i===4?OWN:MOODS[i];bc._own=i===4;document.getElementById('bc-go').textContent=i===4?'이 자리에서 펼쳐 읽기':r.own?'주인장 서가에서 찾기':'숲에서 이 책 찾기';bc.classList.toggle('quo',!!r.quo);bc.setAttribute('aria-label',r.quo?'오늘의 구절':'단비가 고른 책');showCover(r,i,md);
  document.getElementById('bc-shelf').textContent=r.quo?'오늘의 구절':md.n+'에서 꺼냈어요';document.getElementById('bc-t').textContent=r.quo?'「'+r.book+'」':'『'+r.book+'』';{const y=document.getElementById('bc-why');y.textContent=r.quo?'':r.why||r.say;y.hidden=!y.textContent}putQ(r);bookSrc(document.getElementById('bc-src'),r);
- {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;ft.classList.toggle('poem',isP);if(isP)poemInto(ft,r.full);else ft.textContent=r.full||r.para||'';fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}{const e=document.getElementById('bc-dk');e.hidden=!dk;e.textContent=dk+'와 함께'}
+ {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;fullInto(ft,r.full||r.para||'',r.q,isP);fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}{const e=document.getElementById('bc-dk');e.hidden=!dk;e.textContent=dk+'와 함께'}
  bc._r=r;bc._i=i;bc._dk=dk;bcSaveSync();document.getElementById('bc-go').hidden=!!r.quo;bc.classList.add('on')};
 document.getElementById('bc-full').addEventListener('click',e=>{const ft=document.getElementById('bc-ft'),open=ft.hidden;ft.hidden=!open;e.currentTarget.textContent=open?e.currentTarget.dataset.c:e.currentTarget.dataset.o;e.currentTarget.setAttribute('aria-expanded',open)});
 // 문장 담기 단추: 담은 문장은 초록으로 채우고, 하루치를 다 담았으면 단추에 알린다. 말풍선은 카드에 가려 안 보일 수 있어 단추에서 바로 보여 준다
@@ -36,7 +43,7 @@ const bcSaveSync=()=>{const r=bc._r,b=document.getElementById('bc-save');b.class
 const popOnce=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
 // 책 펼치기(js/ui/open-book.js)에서 다시 볼 수 있게 책 정보와 단락, 전문도 함께 적어 둔다. 표지 그림 자체는 담지 않고 주소만 둔다
 const pageOf=(r,i)=>{const o={i:Number.isInteger(i)?i:3,s:season};['book','author','work','coll','pub','year','kind','full','para','quo','own','api','cvName','external_url','coverBy'].forEach(k=>{if(r[k])o[k]=r[k]});if(/^https?:/i.test(r.cover||''))o.cover=r.cover;return o};
-document.getElementById('bc-save').addEventListener('click',()=>{const r=bc._r;if(!r||!r.q)return;const t=r.qby||'『'+r.book+'』'+(r.work&&r.work!==r.book?' 「'+r.work+'」':'')+(r.author?' · '+r.author:'');const k=saveItem({k:'b:'+r.q,t,q:r.q,r:pageOf(r,bc._i)});savedSay(k);bcSaveSync();popOnce(document.getElementById('bc-save'))});
+document.getElementById('bc-save').addEventListener('click',()=>{const r=bc._r;if(!r||!r.q)return;const t=r.qby||'『'+r.book+'』'+(r.work&&r.work!==r.book?' 「'+r.work+'」':'')+(r.author?' · '+r.author:'');const k=saveItem({k:'b:'+r.q,t,q:r.q,r:pageOf(r,bc._i)});savedSay(k);bcSaveSync();fullInto(document.getElementById('bc-ft'),r.full||r.para||'',r.q,r.kind==='poem'&&!!r.full);popOnce(document.getElementById('bc-save'))});
 document.getElementById('bc-x').addEventListener('click',()=>{bc.classList.remove('on');lbook.visible=false;litIdx=-1});
 document.getElementById('bc-go').addEventListener('click',()=>{bc.classList.remove('on');lbook.visible=false;litIdx=-1;if(bc._own){const ft=document.getElementById('bc-ft');bc.classList.add('on');if(ft.textContent)ft.hidden=false;document.getElementById('bc-go').hidden=true;return}else seekBook(bc._r)});
 // the owner's shelf hands over a different passage each visit, and a drink with it

@@ -7,7 +7,8 @@
 .obm b{display:block;font:700 19px/1.4 "Gowun Batang",serif;word-break:keep-all}.obm small{display:block;margin-top:4px;font-size:13px;color:#7a6a58;word-break:keep-all}.obm #ob-by{font-size:11px;color:#8a7a68}.obm #ob-by[hidden]{display:none}.obm a{color:#5f7a50}
 .obr{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:34px 64px 30px 32px;font:16px/1.9 "Gowun Batang",serif;background:linear-gradient(90deg,rgba(90,65,35,.13),transparent 7%);outline-offset:-3px}
 .obr .gap{height:1em}.obr .pl{padding-left:1.3em;text-indent:-1.3em}.obr .pp{margin:0 0 .6em}
-.obr mark{background:linear-gradient(transparent 55%,#f8dfa0 55%);color:inherit}
+/* 담은 구절: 글자 뒤를 형광펜처럼 옅은 초록으로 칠한다 */
+mark.sv{background:#c9e4b6;color:#2f3a28;border-radius:5px;padding:.14em .2em;margin:0 -.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .obr q{display:block;white-space:pre-line;font-size:19px;line-height:1.8;quotes:"“" "”";margin:0 0 18px;word-break:keep-all}
 .obn{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:10px;font-size:14px;color:#4a3a28}
 .obn button{width:44px;height:44px;border:0;border-radius:50%;background:#fffaf0;color:#4a3f38;font-size:24px;line-height:1}.obn button:disabled{opacity:.4}.obn span{min-width:110px;text-align:center}

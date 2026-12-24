@@ -9,7 +9,7 @@ const card=document.getElementById('card'),cn=document.getElementById('cn'),ct=d
 // 쉼터에 오면 이름만 작게 보이고, 누르면 설명과 시가 펼쳐진다. 떠나면 다시 접힌다
 const cmore=document.getElementById('cmore');let cardI=-1;
 const cft=document.getElementById('cft'),cfull=document.getElementById('cfull');
-const openFull=on=>{if(on&&cardI>=0)poemInto(cft,ST[cardI].full);cft.hidden=!on;cft.scrollTop=0;cq.hidden=on;cfull.textContent=on?'전문 접기':'시 전문 보기';cfull.setAttribute('aria-expanded',on)};
+const openFull=on=>{if(on&&cardI>=0)fullInto(cft,ST[cardI].full,ST[cardI].q,true);cft.hidden=!on;cft.scrollTop=0;cq.hidden=on;cfull.textContent=on?'전문 접기':'시 전문 보기';cfull.setAttribute('aria-expanded',on)};
 cfull.addEventListener('click',()=>openFull(cft.hidden));
 const openCard=on=>{card.classList.toggle('open',on);cmore.setAttribute('aria-expanded',on);if(on)csaveSync();if(!on)openFull(false)};
 cmore.addEventListener('click',()=>openCard(!card.classList.contains('open')));
@@ -27,7 +27,7 @@ const saveBtnSync=(b,q)=>{const has=isSaved(q),full=!has&&saved.length>=SAVE_MAX
 const savedSay=k=>{if(k==='full')say(me,'오늘은 문장을 '+SAVE_MAX+'개까지 담을 수 있어요',2600);else if(k==='ok'){say(me,'마음에 담았어요',1800);popOnce(savedBtn)}};
 const csave=document.getElementById('csave'),csaveSync=()=>{if(cardI>=0)saveBtnSync(csave,ST[cardI].q)};
 csave.addEventListener('click',()=>{const st=ST[cardI];if(!st)return;const p=POEMS[st.poem];
- savedSay(saveItem({k:'b:'+st.q,t:'『'+p.coll+'』 「'+st.poem+'」 · '+p.author,q:st.q.replace(/ \/ /g,'\n'),r:pageOf({book:p.coll,author:p.author,work:st.poem,coll:p.coll,year:p.year,kind:'poem',full:p.full},(CLASSICS.find(c=>c.book===p.coll)||{m:3}).m)}));csaveSync();popOnce(csave)});
+ savedSay(saveItem({k:'b:'+st.q,t:'『'+p.coll+'』 「'+st.poem+'」 · '+p.author,q:st.q.replace(/ \/ /g,'\n'),r:pageOf({book:p.coll,author:p.author,work:st.poem,coll:p.coll,year:p.year,kind:'poem',full:p.full},(CLASSICS.find(c=>c.book===p.coll)||{m:3}).m)}));csaveSync();popOnce(csave);if(!cft.hidden){const y=cft.scrollTop;fullInto(cft,st.full,st.q,true);cft.scrollTop=y}});
 const saveItem=it=>{if(saved.some(x=>x.k===it.k)||isSaved(it.q))return 'dup';if(saved.length>=SAVE_MAX)return 'full';saved.push(it);renderSaved();keep();return 'ok'};
 // 쉼터에 3초 머무르면 다녀간 곳으로 채워진다. 누를 것은 없다
 let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
