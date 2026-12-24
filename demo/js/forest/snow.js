@@ -2,7 +2,7 @@
 // 겨울이면 날씨와 상관없이 나온다. 온실 안, 다리, 시냇물과 연못 위에는 남기지 않는다. 눈이 내리는 날에는 더 빨리 덮인다
 // ---- 발자국: 오래된 것부터 다시 써서 늘 PRN개까지만, 한 번에 그린다
 const PRN=96,PR={i:0,a:new Float32Array(PRN),n:0};
-const prG=new T.PlaneGeometry(.3,.5);prG.rotateX(-PI/2);
+const prG=new T.PlaneGeometry(.36,.56);prG.rotateX(-PI/2);
 const prA=new T.InstancedBufferAttribute(new Float32Array(PRN),1);prA.setUsage(T.DynamicDrawUsage);prG.setAttribute('aA',prA);
 // 바닥 색에 곱해서 눌린 눈처럼 푸르스름하게 어둡게 한다. 밤과 낮, 안개에 저절로 어울린다
 const prM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,
@@ -19,8 +19,9 @@ let snB=null,snRec=null,snLast=-1;
 // 눈이 눌려 알갱이가 잇달아 부서지는 소리를 다섯 가지 만들어 둔다
 const madeSnow=()=>[0,1,2,3,4].map(()=>{const sr=ac.sampleRate,len=.24+Math.random()*.08,n=Math.floor(sr*len),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random;
  for(let t=.004,k=0;t<len-.03;k++){const u=t/len,f=700+900*u+R()*900,am=(u<.3?u/.3:Math.pow(1-(u-.3)/.7,1.4))*(.45+R()*.55),q=Math.floor(sr*(.006+R()*.012)),s=Math.floor(t*sr);let lp=0,hp=0;
-  for(let i=0;i<q&&s+i<n;i++){const w=Math.sin(PI*i/q),x=R()*2-1;lp+=(x-lp)*.32;hp+=(lp-hp)*.05;d[s+i]+=am*w*((lp-hp)*1.5+Math.sin(2*PI*f*i/sr)*.28)}
+  for(let i=0;i<q&&s+i<n;i++){const w=Math.sin(PI*i/q),x=R()*2-1;lp+=(x-lp)*.2;hp+=(lp-hp)*.05;d[s+i]+=am*w*((lp-hp)*1.7+Math.sin(2*PI*f*i/sr)*.3)}
   t+=.006+R()*.009}
+ let q=0;for(let i=0;i<n;i++)d[i]=q+=(d[i]-q)*.35; // 날카로운 소리를 깎아 폭신하게
  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)d[i]/=m||1;return b});
 const crunch=side=>{if(!sndOn||!ac||document.hidden)return;try{if(!snB)snB=madeSnow();
  if(SNOW_REC&&!snRec){snRec=1;loadSound(SNOW_REC,'GOYO_SNOW',.2).then(b=>{if(b)snRec=b})}
