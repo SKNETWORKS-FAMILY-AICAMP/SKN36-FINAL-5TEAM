@@ -3,7 +3,7 @@
 let yaw=0,dist=8,target=null,drag=null,walk=null,cur=-1,breathing=0,auto=false;
 start();
 const visited=new Set(),saved=[];
-const prog=document.getElementById('prog');prog.innerHTML=ZONES.map((n,i)=>`<button class="pd" data-z="${i}" title="${n}" aria-label="${n}"><i></i></button>`).join('')+'<span id="pt">쉼터 0/'+ST.length+'</span>';
+const prog=document.getElementById('prog');prog.innerHTML=ZONES.map((n,i)=>`<button class="pd" data-z="${i}" aria-label="${n}"><i></i></button>`).join('')+'<span id="pt">쉼터 0/'+ST.length+'</span>';
 const dots=[];prog.querySelectorAll('.pd').forEach(b=>dots[+b.dataset.z]=b.querySelector('i'));
 const card=document.getElementById('card'),cn=document.getElementById('cn'),ct=document.getElementById('ct'),cq=document.getElementById('cq'),cb=document.getElementById('cb');
 // 쉼터에 오면 이름만 작게 보이고, 누르면 설명과 시가 펼쳐진다. 떠나면 다시 접힌다
