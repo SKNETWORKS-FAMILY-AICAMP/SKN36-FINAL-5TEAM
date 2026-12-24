@@ -160,4 +160,4 @@
 /* loading: the enter button spins until the 3D forest is ready */
 #land .lgo.wait{pointer-events:none;opacity:.8}#land .lgo.wait svg{display:none}#land .lgo.wait::after{content:'';width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lspin .8s linear infinite}@keyframes lspin{to{transform:rotate(360deg)}}
 /* narrow phones: keep only icons up top so the left and right groups do not overlap */
-@media(max-width:600px){.tl .room b,.tl .room span,#pt{display:none}.room{padding:4px 6px}}
+@media(max-width:600px){.tl .room b,.tl .room span{display:none}.room{padding:4px 6px}}

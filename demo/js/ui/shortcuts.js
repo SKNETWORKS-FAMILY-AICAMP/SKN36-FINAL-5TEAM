@@ -22,7 +22,7 @@
  const toShelf=k=>{const md=k===4?OWN:MOODS[k];const p=k===4?V(OWN.pos.x+1.5,OWN.pos.z):V(md.pos.x,md.pos.z+1.5);
   walkTo(p,k===4?-PI/2:PI,k===4?'주인장 서가':SHN[k]+' 서가',()=>{if(k===4)return;litIdx=k;shelfLight.color.setHex(md.c);shelfLight.position.set(md.pos.x,2.6,md.pos.z-.2);setTimeout(()=>{if(fetch_.st==='idle'&&litIdx===k)litIdx=-1},7000)})};
  // 숲 지도: 길·구역·온실을 위에서 본 모양 그대로 그린다 (입구가 아래 가운데, 온실이 한가운데)
- const ZC=['#f2a8be','#b9a0d8','#7fb07a','#8ecfd0','#c9b48a','#e59a5b','#bfe0d6'];
+ const ZD=['#e0708f','#9474c2','#5d9a58','#3fa3a8','#a5854a','#d57a35'];
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pP.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});z0=Math.min(z0,GH.z-6)-13;x0-=13;x1+=11;z1+=6;
  const VW=x1-x0,VH=z1-z0,fs=VW/27,pd=pP.map((p,k)=>(k?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('');
  const msv=document.getElementById('mapsvg');msv.setAttribute('viewBox',`0 0 ${VW.toFixed(1)} ${VH.toFixed(1)}`);
@@ -32,13 +32,15 @@
  h+=`<path d="${sP.filter(p=>p.x>x0&&p.x<x1).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#a9d3de" stroke-width="${fs*.6}"/><ellipse cx="${POND.x-x0}" cy="${POND.z-z0}" rx="${POND.r*1.12}" ry="${POND.r}" fill="#a9d3de"/>`;
  h+=CUT.map((c,i)=>`<path d="${c.getSpacedPoints(8).map((p,n)=>(n?'L':'M')+(p.x-x0).toFixed(1)+' '+(p.z-z0).toFixed(1)).join('')}" fill="none" stroke="#d9c49c" ${i?`stroke-width="${fs*.24}" stroke-dasharray="${fs*.4} ${fs*.3}"`:`stroke-width="${fs*.65}" stroke-linecap="round"`}/>`).join('');
  h+=`<path d="${pd}" fill="none" stroke="#d9c49c" stroke-width="${fs*.9}" stroke-linecap="round" stroke-linejoin="round"/>`;
- const gx=GH.x-x0,gz=GH.z-z0;h+=`<g class="zp" data-z="${GI}"><rect x="${gx-6}" y="${gz-4.5}" width="12" height="9" rx="1.5" fill="#bfe0d6" stroke="#fff" stroke-width="${fs*.25}"/><path d="M${gx-6} ${gz}h12M${gx-2} ${gz-4.5}v9M${gx+2} ${gz-4.5}v9" stroke="#fff" stroke-width="${fs*.15}"/>`+
+ // 다녀온 곳(.been)에만 보이는 잎. 점 오른쪽 위로 돋는다 (d가 -1이면 왼쪽)
+ const leaf=(x,z,d)=>`<g transform="translate(${x} ${z}) scale(${fs*d} ${fs})"><g class="lf"><path d="M0 0C.1-1.5 1-2.2 2.5-2.2 2.5-.7 1.6.1 0 0Z" fill="#4f9a4a" stroke="#fff" stroke-width=".26" stroke-linejoin="round" paint-order="stroke"/><path d="M.3-.3L1.6-1.45" stroke="#e2f2d6" stroke-width=".17" stroke-linecap="round"/></g></g>`;
+ const gx=GH.x-x0,gz=GH.z-z0;h+=`<g class="zp" data-z="${GI}"><rect class="zd" x="${gx-6}" y="${gz-4.5}" width="12" height="9" rx="1.5" style="--c:#7fc4b0" stroke-width="${fs*.25}"/><path class="zl" d="M${gx-6} ${gz}h12M${gx-2} ${gz-4.5}v9M${gx+2} ${gz-4.5}v9" stroke-width="${fs*.15}"/>${leaf(gx+6.4,gz-2.6,1)}`+
   `<text x="${gx}" y="${gz-6.2}" font-size="${fs}" text-anchor="middle" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">온실</text></g>`;
  ST.forEach((st,i)=>{if(i===GI)return;const x=st.trig.x-x0,z=st.trig.z-z0,dn=st===S_BAMBOO||st===S_HUT||st===S_LAV;
-  h+=`<g class="zp" data-z="${i}"><circle cx="${x}" cy="${z}" r="${fs*2.2}" fill="transparent"/><circle cx="${x}" cy="${z}" r="${fs*.75}" fill="${ZC[i]}" stroke="#fff" stroke-width="${fs*.22}"/>`+
+  h+=`<g class="zp" data-z="${i}"><circle cx="${x}" cy="${z}" r="${fs*2.2}" fill="transparent"/><circle class="zd" cx="${x}" cy="${z}" r="${fs*.75}" style="--c:${ZD[i]}" stroke-width="${fs*.25}"/>${leaf(x+(i?1:-1)*fs*.45,z-fs*.45,i?1:-1)}`+
   `<text x="${i?Math.min(Math.max(x,fs*3.4),VW-fs*3.4):x+fs*1.1}" y="${i?(dn?z+fs*1.75:z-fs*1.1):z+fs*.35}" font-size="${fs}" text-anchor="${i?'middle':'start'}" fill="#4a3f38" stroke="#f6f4e8" stroke-width="${fs*.35}" stroke-linejoin="round" paint-order="stroke">${ZONES[i]}</text></g>`});
  h+=`<circle id="mme" r="${fs*1.15}" fill="none" stroke="#e9a37a" stroke-width="${fs*.35}"/><circle id="mme2" r="${fs*.45}" fill="#e9a37a"/><g id="mpin" visibility="hidden"><path d="M0 0c-${fs*.7} -${fs*1.1} -${fs*1.1} -${fs*1.6} -${fs*1.1} -${fs*2.1}a${fs*1.1} ${fs*1.1} 0 1 1 ${fs*2.2} 0c0 ${fs*.5} -${fs*.4} ${fs} -${fs*1.1} ${fs*2.1}z" fill="#e0362c"/><circle cy="-${fs*2.1}" r="${fs*.4}" fill="#fff"/></g>`;
- msv.innerHTML=h;
+ msv.innerHTML=h;msv.querySelectorAll('.zp').forEach(g=>{g.setAttribute('role','button');g.setAttribute('tabindex',0)}); // 키보드로도 고를 수 있게
  // 왼쪽 위 작은 지도 버튼 (지금 위치 점)
  const mb=document.querySelector('#mapb svg'),k30=28/Math.max(VW,VH),ox=(30-VW*k30)/2,oz=(30-VH*k30)/2;
  mb.innerHTML=`<path d="${pP.filter((p,k)=>k%6===0||k===PN).map((p,k)=>(k?'L':'M')+((p.x-x0)*k30+ox).toFixed(1)+' '+((p.z-z0)*k30+oz).toFixed(1)).join('')}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><circle id="mbme" r="2.6" fill="#f4a77e" stroke="#fff" stroke-width="1"/>`;
@@ -53,12 +55,14 @@
  // 작은 지도: 화면에 늘 떠 있고 접었다 펼 수 있다. 컴퓨터는 이름까지, 휴대폰은 아주 작게. 누르면 큰 지도가 열린다
  const mini=document.getElementById('mini'),mfold=on=>{mini.classList.toggle('fold',on);document.body.classList.toggle('minifold',on);try{localStorage.setItem('gy-mini',on?'0':'1')}catch(e){}};
  document.getElementById('miniopen').innerHTML=`<svg viewBox="0 0 ${VW.toFixed(1)} ${VH.toFixed(1)}" aria-hidden="true">${h.slice(0,h.indexOf('<circle id="mme"'))}<g id="nme"><circle r="${fs*2}" fill="#e9703f" opacity=".25"/><path d="M0 ${-fs*1.7}L${fs*1.15} ${fs*1.1}L0 ${fs*.5}L${-fs*1.15} ${fs*1.1}Z" fill="#e2602f" stroke="#fff" stroke-width="${fs*.3}" stroke-linejoin="round"/></g></svg>`;
+ mapVisit();
  const nme=document.getElementById('nme');setInterval(()=>{if(me&&!mini.classList.contains('fold'))nme.setAttribute('transform',`translate(${(me.g.position.x-x0).toFixed(1)} ${(me.g.position.z-z0).toFixed(1)}) rotate(${(-yaw*180/PI).toFixed(0)})`)},150);
  document.getElementById('miniopen').addEventListener('click',e=>{const g=!MOB.matches&&e.target.closest('.zp');if(g&&breathing<=0){toZone(+g.dataset.z);return}openMap()});
  document.getElementById('minifold').addEventListener('click',()=>{mfold(true);document.getElementById('mapb').focus()});
  document.getElementById('mapb').addEventListener('click',()=>mfold(false));
  {let f=null;try{f=localStorage.getItem('gy-mini')}catch(e){}mfold(f==='0')}
  msv.addEventListener('click',e=>{const g=e.target.closest('.zp');if(!g)return;const i=+g.dataset.z;if(i===GI)sel('z',GI,'온실',gx,gz-4.5);else sel('z',i,ZONES[i],ST[i].trig.x-x0,ST[i].trig.z-z0)});
+ msv.addEventListener('keydown',e=>{const g=e.target.closest('.zp');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
  shelfBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;sel('s',k,SHN[k]+(k===4?'의 서가':' 서가'),null)});
  mgo.addEventListener('click',()=>{if(!pickZ)return;closeSheet(msh);const [kind,i]=pickZ;if(kind==='z')toZone(i);else toShelf(i)});
  // 휴대폰 메뉴 ⋯ : 위쪽 버튼을 한곳에 모은다 (원래 버튼을 눌러 상태는 그대로)

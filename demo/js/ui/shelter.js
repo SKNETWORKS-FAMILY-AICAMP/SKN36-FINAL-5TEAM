@@ -3,8 +3,8 @@
 let yaw=0,dist=8,target=null,drag=null,walk=null,cur=-1,breathing=0,auto=false;
 start();
 const visited=new Set(),saved=[];
-const prog=document.getElementById('prog');prog.innerHTML=ZONES.map((n,i)=>`<button class="pd" data-z="${i}" aria-label="${n}"><i></i></button>`).join('')+'<span id="pt">쉼터 0/'+ST.length+'</span>';
-const dots=[];prog.querySelectorAll('.pd').forEach(b=>dots[+b.dataset.z]=b.querySelector('i'));
+// 다녀온 쉼터: 지도의 빈 점이 채워지고 작은 잎이 돋는다. 숫자는 지도 아래에 늘 보인다
+const pt=document.getElementById('pt'),mapVisit=()=>{pt.textContent='다녀온 쉼터 '+visited.size+'/'+ST.length;document.querySelectorAll('.zp').forEach(g=>{const i=+g.dataset.z,on=visited.has(i);g.classList.toggle('been',on);if(g.hasAttribute('role'))g.setAttribute('aria-label',ZONES[i]+(on?', 다녀온 곳':', 아직 안 간 곳'))})};
 const card=document.getElementById('card'),cn=document.getElementById('cn'),ct=document.getElementById('ct'),cq=document.getElementById('cq'),cb=document.getElementById('cb');
 // 쉼터에 오면 이름만 작게 보이고, 누르면 설명과 시가 펼쳐진다. 떠나면 다시 접힌다
 const cmore=document.getElementById('cmore');let cardI=-1;
@@ -18,7 +18,7 @@ const savedBtn=document.getElementById('saved'),drawer=document.getElementById('
 const SAVE_MAX=10,today=()=>new Date().toLocaleDateString('sv');
 const keep=()=>{try{localStorage.setItem('gy-saved2',JSON.stringify({d:today(),items:saved}))}catch(e){}};
 const renderSaved=()=>{savedBtn.textContent='담은 문장 '+saved.length+'/'+SAVE_MAX;document.getElementById('dmail').hidden=!saved.length;if(!saved.length)return;dlist.innerHTML='';saved.forEach(x=>{const p=document.createElement('p');const sm=document.createElement('small');sm.textContent=x.t;p.textContent=x.q;p.prepend(sm);dlist.appendChild(p)})};
-const markVisit=i=>{if(visited.has(i))return;visited.add(i);dots[i].classList.add('on');document.getElementById('pt').textContent='쉼터 '+visited.size+'/'+ST.length};
+const markVisit=i=>{if(visited.has(i))return;visited.add(i);mapVisit()};
 // one day's sentences: shelter lines and book lines together, up to 10, cleared when the date changes
 // 쉼터의 시와 단비의 책에 같은 구절이 있으면 한 번만 센다. 줄바꿈, 빗금, 문장부호는 빼고 견준다
 const bareQ=q=>q.replace(/[^0-9A-Za-z가-힣]/g,''),isSaved=q=>saved.some(x=>bareQ(x.q)===bareQ(q));
@@ -34,6 +34,7 @@ let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
 const keepVisit=()=>{try{localStorage.setItem('gy-visit7',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
 const restStep=(dt,moving)=>{if(cur<0||moving||cur!==restI||visited.has(cur)||landEl.classList.contains('on')){restI=cur;restT=0;return}restT+=dt;if(restT<REST_S)return;markVisit(cur);keepVisit();if(visited.size===ST.length)doneChime()};
 try{const v=JSON.parse(localStorage.getItem('gy-visit7')||'{}');if(v.d===today()&&Array.isArray(v.v))v.v.forEach(i=>{if(Number.isInteger(i)&&ST[i])markVisit(i)})}catch(e){}
+mapVisit();
 try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q,r:x.r&&typeof x.r==='object'?x.r:null})});renderSaved();keep()}catch(e){}
 // send the day's sentences to one's own mail: opens the mail app with them written in, nothing goes through us
 const copyText=t=>{const a=document.createElement('textarea'),f=document.activeElement;a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();f&&f.focus&&f.focus();return ok};
