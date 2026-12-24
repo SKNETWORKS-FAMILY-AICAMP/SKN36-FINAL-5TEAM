@@ -71,28 +71,24 @@ const OWN={n:'주인장의 서가',c:0xf6b5b0,face:-PI/2},FEAT={},GHS={cases:[]}
  {const o=add(new T.BoxGeometry(.6,2.4,1.9),M(0xd9b48c),-5.5,1.4,-.6,g);for(let r=0;r<2;r++){add(new T.BoxGeometry(.5,.06,1.8),M(0xc9a27a),-5.42,.95+r*.85,-.6,g);books(g,-5.3,.98+r*.85,-1.35,7,PI/2)}
   const so=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshLambertMaterial({map:signTex('주인장의 서가 · 이란',600,150,52)}));so.rotation.y=PI/2;so.position.set(-5.17,2.85,-.6);g.add(so);back(so,1.9,.5);
   OWN.strip=new T.MeshPhongMaterial({color:0xf6b5b0,emissive:0xf6b5b0,emissiveIntensity:.25,shininess:0,specular:0});add(new T.BoxGeometry(.05,.07,1.8),OWN.strip,-5.18,2.55,-.6,g).castShadow=false}
- // 단비의 추천 5권: 단비와 마주 서면 둘 사이로 보이는 동쪽 벽의 긴 선반. 표지가 방 안쪽을 본다
- {const X=5.62,Z=.5,w=M(0xe6cba4),d=M(0xd9b48c);add(new T.BoxGeometry(.5,.08,4.5),w,X-.08,2.42,Z,g);[-1.7,1.7].forEach(k=>add(new T.BoxGeometry(.3,.3,.1),d,X,2.24,Z+k,g));add(new T.BoxGeometry(.06,1.95,4.5),M(0xf6ead2),X+.2,3.38,Z,g);
-  FEAT.fronts=[];FEAT.hit=[];FEAT.books=[0,1,2,3,4].map(i=>{const m=new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:0,specular:0});const c=document.createElement('canvas');c.width=210;c.height=300;const t=new T.CanvasTexture(c);FEAT.fronts.push([c,t]);
-   const b=add(new T.BoxGeometry(.76,1.08,.08),[m,m,m,m,new T.MeshBasicMaterial({map:t,color:0xf8f2e8}),m],X-.12,3.0,Z+(i-2)*.84,g);b.rotation.order='YXZ';b.rotation.y=-PI/2;b.rotation.x=-.08;FEAT.hit.push(b);
-   return m});
+ // 단비의 추천 5권: 계절 가판대에만 놓는다. fronts는 표지 그림 다섯 장, hit은 누를 수 있는 책
+ {const w=M(0xe6cba4),d=M(0xd9b48c);
+  FEAT.hit=[];FEAT.fronts=[0,1,2,3,4].map(()=>{const c=document.createElement('canvas');c.width=210;c.height=300;return [c,new T.CanvasTexture(c)]});
   FEAT.cv=document.createElement('canvas');FEAT.cv.width=512;FEAT.cv.height=150;FEAT.tex=new T.CanvasTexture(FEAT.cv);
-  const fs=new T.Mesh(new T.PlaneGeometry(2.3,.66),new T.MeshBasicMaterial({map:FEAT.tex,color:0xf8f2e8}));fs.position.set(X+.1,3.95,Z);fs.rotation.y=-PI/2;g.add(fs);
   // 계절 가판대: 하나를 봄·여름에는 온실 밖(차양 아래), 가을·겨울에는 온실 안에 둔다. 자리를 바꾸려면 FEAT_OUT만 고친다
   {const st=new T.Group(),aw=new T.Group(),sd=M(0xf3ead8);g.add(st);st.add(aw);
    add(new T.BoxGeometry(3.4,.09,.8),w,0,.82,0,st);add(new T.BoxGeometry(3.1,.06,.6),d,0,.34,0,st);add(new T.BoxGeometry(3.3,.08,.05),d,0,.9,.37,st);
    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>add(new T.CylinderGeometry(.055,.055,.82,6),d,a*1.55,.41,b*.3,st));
    [-1.1,-.4,.9].forEach((x,n)=>[[0xb9d3a6,0xf4b896,0xcfe0c8][n],0xfffaf2,0xe8b0a0,0xa9c3d6].forEach((c,q)=>add(new T.BoxGeometry(.42,.07,.32),M(c),x+(q%2)*.03,.41+q*.075,.02,st)));
    [-1.58,1.58].forEach(k=>add(new T.CylinderGeometry(.03,.03,1.75,6),d,k,1.7,-.32,st));add(new T.BoxGeometry(3.2,.05,.05),d,0,2.56,-.33,st);
-   add(new T.BoxGeometry(2.1,.62,.05),M(0xf6ead2),0,2.52,-.3,st);const sn=new T.Mesh(new T.PlaneGeometry(2,.575),fs.material);sn.position.set(0,2.52,-.27);st.add(sn);
+   add(new T.BoxGeometry(2.1,.62,.05),M(0xf6ead2),0,2.52,-.3,st);const sn=new T.Mesh(new T.PlaneGeometry(2,.575),new T.MeshBasicMaterial({map:FEAT.tex,color:0xf8f2e8}));sn.position.set(0,2.52,-.27);st.add(sn);
    for(let q=0;q<9;q++)add(new T.BoxGeometry(.4,.04,1.05),M(q%2?0xfffaf2:0xb3cfa0),(q-4)*.4,3.02,.12,aw).rotation.x=.3;
    [-1.5,1.5].forEach(x=>{add(new T.CylinderGeometry(.11,.09,.16,8),M(0xf7c9a8),x,.95,.05,st);add(new T.IcosahedronGeometry(.17,0),M(0x9cc58f),x,1.13,.05,st)});
    FEAT.fronts.forEach(([,t],i)=>{const b=add(new T.BoxGeometry(.52,.745,.07),[sd,sd,sd,sd,new T.MeshBasicMaterial({map:t,color:0xf8f2e8}),sd],(i-2)*.58,1.22,.08,st);b.rotation.x=-.24;FEAT.hit.push(b)});
    const FEAT_OUT={spring:1,summer:1};FEAT.obs=[];FEAT.tag=new T.Object3D();
    // zone: 가판대 앞에 서는 자리(표지가 팝업으로 열리는 곳)
    FEAT.put=s=>{const o=FEAT.isOut=!!FEAT_OUT[s];st.position.set(3.55,o?.05:.2,o?5.35:3.95);st.rotation.y=o?0:PI;aw.visible=o;FEAT.tag.position.set(GH.x+3.55,.75,GH.z+(o?5.85:3.45));
-    FEAT.zone=o?[GH.x+1.6,GH.x+5.5,GH.z+5.9,GH.z+7.9]:[GH.x+1.9,GH.x+5.2,GH.z+2.55,GH.z+3.6];FEAT.obs.forEach((b,i)=>b.x=(i===0)===o?GH.x+3.55:1e6)};FEAT.put('spring')}
-  FEAT.mk=new T.Object3D();FEAT.mk.position.set(GH.x+X-.2,2.3,GH.z-.1)}
+    FEAT.zone=o?[GH.x+1.6,GH.x+5.5,GH.z+5.9,GH.z+7.9]:[GH.x+1.9,GH.x+5.2,GH.z+2.55,GH.z+3.6];FEAT.obs.forEach((b,i)=>b.x=(i===0)===o?GH.x+3.55:1e6)};FEAT.put('spring')}}
  [[-3.4,.6],[ -1,2.2]].forEach(([x,z])=>{add(new T.CylinderGeometry(.75,.75,.08,14),M(0xfffaf2),x,.95,z,g);add(new T.CylinderGeometry(.07,.1,.85,6),M(0xe6cba4),x,.52,z,g);add(new T.CylinderGeometry(.12,.09,.18,10),M(0xffffff,false),x+.2,1.08,z,g)});
  add(new T.BoxGeometry(3,1.1,.8),M(0xcfe0c8),3,.75,.6,g);add(new T.BoxGeometry(3.1,.08,.9),M(0xe6cba4),3,1.33,.6,g);add(new T.BoxGeometry(.5,.6,.4),M(0xf4a77e),3.9,1.67,.5,g);
  [[-5.2,3.6],[-5.2,-2.6],[5.2,-2.6],[5,-1]].forEach(([x,z])=>{add(new T.CylinderGeometry(.35,.28,.5,8),M(0xf7c9a8),x,.45,z,g);add(new T.IcosahedronGeometry(.75,0),M(0x9cc58f),x,1.3,z,g);add(new T.IcosahedronGeometry(.5,0),M(0xb3d59a),x+.3,1.9,z,g)});
