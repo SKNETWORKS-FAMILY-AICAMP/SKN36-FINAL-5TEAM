@@ -6,8 +6,8 @@ const findIn=(t,q)=>{const at=[];let a='';[...t].forEach((c,i)=>{if(!/[\s/―—
 // 글을 한 줄씩 쓰면서 담은 구절에 옅은 초록을 칠한다(css의 mark.sv). 책 펼치기, 쉼터 카드, 책 카드가 함께 쓴다
 const markInto=(el,t,q,poem)=>{const cs=[...t],m=findIn(t,q)||[0,0];let p=0;t.split('\n').forEach(l=>{const n=[...l].length,d=document.createElement('div');d.className=l.trim()?(poem?'pl':'pp'):'gap';
   const a=Math.max(p,m[0]),b=Math.min(p+n,m[1]);if(b>a){const k=document.createElement('mark');k.className='sv';k.textContent=cs.slice(a,b).join('');d.append(cs.slice(p,a).join(''),k,cs.slice(b,p+n).join(''))}else d.textContent=l;el.appendChild(d);p+=n+1});return m[1]>0};
-// 카드의 전문과 단락: 이미 담은 구절이면 칠해서 보인다
-const fullInto=(el,t,q,poem)=>{el.classList.toggle('poem',!!poem);if(t&&q&&isSaved(q)){el.textContent='';markInto(el,t,q,poem)}else if(poem)poemInto(el,t);else el.textContent=t||''};
+// 카드의 전문과 단락: 카드에 보인 구절이 어디인지 늘 칠해서 보인다 (담지 않았어도)
+const fullInto=(el,t,q,poem)=>{el.classList.toggle('poem',!!poem);if(t&&q&&findIn(t,q)){el.textContent='';markInto(el,t,q,poem)}else if(poem)poemInto(el,t);else el.textContent=t||''};
 const bc=document.getElementById('bcard');
 // the book first, then the piece inside it: 이란 · 『사랑에 관한 6가지 단상』 중 「너에게」 · 퍼플 · 2023
 const srcOf=r=>[r.author,r.coll&&('『'+r.coll+'』'+(r.work&&r.work!==r.coll?' 중 「'+r.work+'」':'')),r.pub,r.year].filter(Boolean).join(' · ');
