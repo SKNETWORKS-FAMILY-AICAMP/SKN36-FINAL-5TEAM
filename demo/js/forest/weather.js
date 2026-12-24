@@ -43,7 +43,8 @@ const npcUmbStep=wet=>npcUmb.forEach(({c,u})=>{const p=c.g.position,on=wet&&!(Ma
 const uB=document.getElementById('umb');let umbOn=true;try{umbOn=localStorage.getItem('gy-umb')!=='0'}catch(e){}
 const syncUmb=()=>{const wet=WX.k==='rain'||WX.k==='snow';uB.hidden=!wet;uB.setAttribute('aria-pressed',umbOn)};
 uB.addEventListener('click',()=>{umbOn=!umbOn;try{localStorage.setItem('gy-umb',umbOn?'1':'0')}catch(e){}syncUmb()});
-const setWeather=(k,show)=>{if(!WXK.includes(k))k='clear';WX.k=k;
+// 비와 눈은 계절을 따른다: 겨울에는 늘 눈, 다른 계절에는 늘 비. 주소로 정했거나 실제 서울 날씨여도 같아서, 눈 오는 겨울에 빗소리가 섞이지 않는다
+const setWeather=(k,show)=>{if(!WXK.includes(k))k='clear';if(k==='rain'||k==='snow')k=season==='winter'?'snow':'rain';if(wxForced)wxForced=k;WX.k=k;
  Object.assign(WT,{dark:{clear:0,cloudy:.5,rain:1,snow:.6}[k],wet:k==='rain'?1:0,rain:k==='rain'?1:0,snow:k==='snow'?1:0});syncUmb();if(show){toast();syncURL()}};
 // 빗소리: 숲 소리가 켜져 있고 비가 올 때만. 수목원에서 녹음한 소리(sounds/rain.js)를 처음 비가 올 때 한 번 불러오고, 못 불러오면 만든 소리로 낸다
 let rainSnd=null,rainRec=null;
@@ -61,7 +62,7 @@ const rainAudio=(on,inn)=>{if(!ac)return;try{
  if(on&&!rainSnd){const r=rainSnd={inn};(RAIN_KIND==='made'?Promise.resolve(null):loadRain()).then(b=>{if(rainSnd!==r)return;try{
    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();r.rec=!!b;s.buffer=b||madeRain();s.loop=true;if(b){s.loopStart=.15;s.loopEnd=37.65}
    f.type='lowpass';f.frequency.value=r.inn?900:RAINS[b?RAIN_KIND:'made'][0];g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start(0,b?.15:0);Object.assign(r,{s,f,g});rainTone(r,.8)}catch(e){}})}
- else if(!on&&rainSnd){const r=rainSnd;rainSnd=null;if(r.s){r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>{try{r.s.stop();r.g.disconnect()}catch(e){}},2200)}}
+ else if(!on&&rainSnd){const r=rainSnd;rainSnd=null;if(r.s){r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{try{r.s.stop();r.g.disconnect()}catch(e){}},900)}}
  else if(on&&rainSnd.inn!==inn){rainSnd.inn=inn;if(rainSnd.s)rainTone(rainSnd,.5)}}catch(e){}};
 const wxTop=new T.Color(),wxBot=new T.Color(),wxC=new T.Color(),GD=[new T.Color(0x9ea8ad),new T.Color(0xc4c9c6),new T.Color(0xb3b9b7)],GN=[new T.Color(0x1e252c),new T.Color(0x2c333a),new T.Color(0x262c32)];
 const wxStep=(dt,t)=>{const k=Math.min(1,dt*.8);Object.keys(WN).forEach(n=>WN[n]+=(WT[n]-WN[n])*k);

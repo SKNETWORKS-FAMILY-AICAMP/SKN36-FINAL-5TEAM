@@ -1,6 +1,6 @@
 // 단비 대화창: 보내기, 답 보여 주기, 서버가 없을 때 규칙으로 답하기
 const send=text=>{text=text.trim().slice(0,100);if(!text)return;const m=document.createElement('div');m.className='m';m.textContent=text;log.appendChild(m);
- const care=careOf(text); // 위기 신호를 가장 먼저 본다
+ const care=careOf(text);chat._care=care>=1.5; // 위기 신호를 가장 먼저 본다
  if(!care&&OWNER_ASK.test(text)){const w=document.createElement('div');w.className='l';w.textContent='주인장의 서가에서 한 권 꺼내 올게요. 이 카페를 연 이란 작가님의 이야기예요.';log.appendChild(w);log.scrollTop=log.scrollHeight;ownIntro();return}
  const w=document.createElement('div');w.className='l';w.textContent='마음을 듣고 있어요…';log.appendChild(w);log.scrollTop=log.scrollHeight;say(lib,'음, 그렇군요',1600);
  const stop=t=>{w.textContent=t;log.scrollTop=log.scrollHeight;say(lib,'내일 또 만나요',2400)};
@@ -14,8 +14,9 @@ const bookRow=(r,ri)=>{const d=document.createElement('div'),cv=document.createE
  d.className='bk';cv.className='cov';h.className='qh';h.textContent='추천하는 책';b.textContent='『'+r.book+'』';sc.className='src';bookSrc(sc,r);by.className='cvby';by.hidden=true;tx.append(h,b,sc,by);d.append(cv,tx);paintCover(cv,by,r,ri,MOODS[ri]);return d};
 const hand=(w,r,ri,dk,qc)=>{lastRi=ri;
  w.textContent='잠시만요, '+MOODS[ri].n+'에서 한 권 꺼내 올게요…';log.scrollTop=log.scrollHeight;say(lib,'잠시만요, 꺼내 올게요',1800);
- fetchBook(ri,()=>{showBook(qc||r,ri,dk);w.textContent=r.say;if(r.q){const q=document.createElement('q');q.textContent=r.q;w.appendChild(q)}w.appendChild(bookRow(r,ri));const t=document.createElement('div');t.className='tags';
-  [dk].forEach(v=>{const sp=document.createElement('span');sp.textContent=v;t.appendChild(sp)});w.appendChild(t);log.scrollTop=log.scrollHeight;if(r.q)say(lib,r.q,4200,1);else say(lib,'천천히 읽어 보세요',2600);let sv=setTimeout(()=>{sv=0;serve(dk)},4400);
+ // 답을 기다리는 사이 온실을 나섰으면 카드는 띄우지 않고 대화창에만 적어 둔다. 109 안내가 든 답은 밖에서도 대화창을 연다
+ fetchBook(ri,()=>{const here=atDanbi();if(here)showBook(qc||r,ri,dk);else{lbook.visible=false;litIdx=-1;if(/109/.test(r.say||''))chat.classList.add('on')}if(/109/.test(r.say||''))chat._care=true;w.textContent=r.say;if(r.q){const q=document.createElement('q');q.textContent=r.q;w.appendChild(q)}w.appendChild(bookRow(r,ri));const t=document.createElement('div');t.className='tags';
+  [dk].forEach(v=>{const sp=document.createElement('span');sp.textContent=v;t.appendChild(sp)});w.appendChild(t);log.scrollTop=log.scrollHeight;if(here){if(r.q)say(lib,r.q,4200,1);else say(lib,'천천히 읽어 보세요',2600)}let sv=setTimeout(()=>{sv=0;if(atDanbi())serve(dk)},4400);
   const b=document.createElement('button');b.className='go';b.textContent='『'+r.book+'』 '+(r.own?'주인장 서가에서 찾기':'찾으러 가기');b.addEventListener('click',()=>{if(sv){clearTimeout(sv);sv=0;serve(dk)}seekBook(r)});w.appendChild(b);
   const mb=document.createElement('button');mb.className='go more';mb.textContent=MORE_ASK;mb.addEventListener('click',()=>{mb.disabled=true;bc.classList.remove('on');if(sv){clearTimeout(sv);sv=0}send(MORE_ASK)});w.appendChild(mb);if(qc)quoteTalk(qc);log.scrollTop+=w.getBoundingClientRect().top-log.getBoundingClientRect().top})}; // start at the librarian's words and the book, the passage is just below
 // the passage gets its own bubble, apart from the book above it

@@ -1,7 +1,7 @@
 // 걸어가기, 숲 지도, 휴대폰 메뉴, 첫 방문 카드, 이어서 걷기
 // ---- 2026-12-21 설문 반영: 바로 가기·숲 지도·첫 방문 카드·휴대폰 메뉴·이어서 쓰기 ----
 {const G=window.GY,fade=document.getElementById('jfade'),MOB=matchMedia('(max-width:600px)');
- const stopAll=()=>{chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=-1;beacon.visible=false;ownSeek=null;walk=null;yawT=null;target=null;route=[];auto=false};
+ const stopAll=()=>{if(chat.classList.contains('on'))chatLeft=1;chat.classList.remove('on');bc.classList.remove('on');lbook.visible=false;litIdx=-1;goal=-1;beacon.visible=false;ownSeek=null;walk=null;yawT=null;target=null;route=[];auto=false};
  // 바로 가기: 짧게 화면을 덮었다 걷어 내며 그 자리로 옮긴다 (1초 이내)
  const jumpTo=(p,rot,after)=>{if(breathing>0)endBreath(false);stopAll();const go=()=>{me.g.position.set(p.x,0,p.z);const r=rot==='lib'?Math.atan2(lib.g.position.x-p.x,lib.g.position.z-p.z):rot;me.g.rotation.y=r+PI;yaw=r+PI;cur=-2;if(rot==='lib')meetDanbi(true);
    if(reduce){after&&after();return}requestAnimationFrame(()=>{fade.classList.remove('on');after&&setTimeout(after,250)})};

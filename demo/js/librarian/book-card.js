@@ -32,7 +32,9 @@ const qBy=(el,r)=>{el.textContent=r.qwarn&&!r.qok?r.qwarn+' 마음이 편할 때
 const putQ=r=>{const q=document.getElementById('bc-q'),b=document.getElementById('bc-warn'),hide=!!r.qwarn&&!r.qok;q.textContent=r.q||'';q.style.display=r.q&&!hide?'':'none';b.hidden=!hide;qBy(document.getElementById('bc-qby'),r)};
 const bookSrc=(el,r)=>{el.textContent=srcOf(r);if(/^https?:\/\//i.test(r.external_url||'')){const a=document.createElement('a');a.href=r.external_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='책 정보 보기';el.append(' · ',a)}};
 document.getElementById('bc-warn').addEventListener('click',()=>{const r=bc._r;if(!r)return;r.qok=true;putQ(r);bcSaveSync()});
-const showBook=(r,i,dk)=>{openCard(false);const md=i===4?OWN:MOODS[i];bc._own=i===4;document.getElementById('bc-go').textContent=i===4?'이 자리에서 펼쳐 읽기':r.own?'주인장 서가에서 찾기':'숲에서 이 책 찾기';bc.classList.toggle('quo',!!r.quo);bc.setAttribute('aria-label',r.quo?'오늘의 구절':'단비가 고른 책');showCover(r,i,md);
+// 단비와 이야기할 수 있는 자리인지: 온실 안
+const atDanbi=()=>inGHp(me.g.position);let chatLeft=0; // 대화 중에 자리를 옮김 1, 온실 밖으로 나섬 2
+const showBook=(r,i,dk)=>{openCard(false);bc._in=atDanbi();bc._at=me.g.position.clone();const md=i===4?OWN:MOODS[i];bc._own=i===4;document.getElementById('bc-go').textContent=i===4?'이 자리에서 펼쳐 읽기':r.own?'주인장 서가에서 찾기':'숲에서 이 책 찾기';bc.classList.toggle('quo',!!r.quo);bc.setAttribute('aria-label',r.quo?'오늘의 구절':'단비가 고른 책');showCover(r,i,md);
  document.getElementById('bc-shelf').textContent=r.quo?'오늘의 구절':md.n+'에서 꺼냈어요';document.getElementById('bc-t').textContent=r.quo?'「'+r.book+'」':'『'+r.book+'』';{const y=document.getElementById('bc-why');y.textContent=r.quo?'':r.why||r.say;y.hidden=!y.textContent}putQ(r);bookSrc(document.getElementById('bc-src'),r);
  {const fb=document.getElementById('bc-full'),ft=document.getElementById('bc-ft');ft.hidden=true;ft.textContent='';const isP=r.kind==='poem'&&!!r.full;fullInto(ft,r.full||r.para||'',r.q,isP);fb.hidden=true;fb.dataset.o=r.kind==='poem'&&r.full?'시 전문 보기':'앞뒤 단락 읽기';fb.dataset.c=r.kind==='poem'&&r.full?'전문 접기':'단락 접기';fb.textContent=fb.dataset.o;fb.setAttribute('aria-expanded','false')}{const e=document.getElementById('bc-dk');e.hidden=!dk;e.textContent=dk+'와 함께'}
  bc._r=r;bc._i=i;bc._dk=dk;bcSaveSync();document.getElementById('bc-go').hidden=!!r.quo;bc.classList.add('on')};
@@ -49,6 +51,6 @@ document.getElementById('bc-go').addEventListener('click',()=>{bc.classList.remo
 // the owner's shelf hands over a different passage each visit, and a drink with it
 const rotGet=()=>{try{return JSON.parse(localStorage.getItem('gy-rot')||'{}')}catch(e){return {}}},rotSet=(k,v)=>{try{const o=rotGet();o[k]=v;localStorage.setItem('gy-rot',JSON.stringify(o))}catch(e){}};
 const rndNot=(n,last)=>{if(n<2)return 0;let k=Math.floor(Math.random()*(n-1));if(k>=last)k++;return k};
-const ownIntro=()=>{const ownN=rndNot(OWN_P.length,rotGet().own??-1);rotSet('own',ownN);const p=OWN_P[ownN%OWN_P.length],r=Object.assign({},OWN_BOOKS[0],{q:p.q,work:p.work,para:p.para}),dk=p.dk||pick(SEAS[season].drinks,ownN);say(lib,'주인장 이란 작가님의 책, 꺼내 드릴게요',2200);
- fetchBook(4,()=>{showBook(r,4,dk);say(lib,p.q,4200,1);setTimeout(()=>serve(dk),4400)})};
+const ownIntro=()=>{if(!atDanbi())return;const ownN=rndNot(OWN_P.length,rotGet().own??-1);rotSet('own',ownN);const p=OWN_P[ownN%OWN_P.length],r=Object.assign({},OWN_BOOKS[0],{q:p.q,work:p.work,para:p.para}),dk=p.dk||pick(SEAS[season].drinks,ownN);say(lib,'주인장 이란 작가님의 책, 꺼내 드릴게요',2200);
+ fetchBook(4,()=>{if(!atDanbi()){lbook.visible=false;litIdx=-1;return}showBook(r,4,dk);say(lib,p.q,4200,1);setTimeout(()=>atDanbi()&&serve(dk),4400)})};
 let ownSeen=false;const ownTag=document.createElement('div');ownTag.className='tag own';ownTag.innerHTML='<i>주인장</i>';ownTag.appendChild(document.createTextNode('이란의 서가'));document.body.appendChild(ownTag);

@@ -37,7 +37,7 @@ const frame=()=>{
  let ni=-1,nd=1e9;ST.forEach((st,i)=>{const d=Math.hypot(me.g.position.x-st.trig.x,me.g.position.z-st.trig.z);if(d<nd){nd=d;ni=i}});
  const near=inGHp(me.g.position)?GI:nd<(ni===GI?6:4.5)?ni:-1;
  if(near!==cur){cur=near;showCard(cur)}
- restStep(dt,moving);featStep(dt,moving);
+ restStep(dt,moving);leaveStep(moving);featStep(dt,moving);
  if(goal>=0&&!route.length&&near===goal)found();
  if((goal>=0||walk||target)&&!drag)yawT=me.g.rotation.y+PI;
  if(beacon.visible)beacon.material.opacity=(.16+(reduce?0:Math.sin(t*2.4)*.06))*(1-nightT*.3);
