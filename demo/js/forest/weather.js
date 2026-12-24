@@ -38,11 +38,20 @@ const syncUmb=()=>{const wet=WX.k==='rain'||WX.k==='snow';uB.hidden=!wet;uB.setA
 uB.addEventListener('click',()=>{umbOn=!umbOn;try{localStorage.setItem('gy-umb',umbOn?'1':'0')}catch(e){}syncUmb()});
 const setWeather=(k,show)=>{if(!WXK.includes(k))k='clear';WX.k=k;
  Object.assign(WT,{dark:{clear:0,cloudy:.5,rain:1,snow:.6}[k],wet:k==='rain'?1:0,rain:k==='rain'?1:0,snow:k==='snow'?1:0});syncUmb();if(show){toast();syncURL()}};
-// gentle rain sound, only while the forest sound is switched on
-let rainSnd=null;const rainAudio=on=>{if(!ac)return;try{
- if(on&&!rainSnd){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3+(Math.random()*2-1)*.25}
-  const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();g.gain.linearRampToValueAtTime(.05,ac.currentTime+2);rainSnd={s,g}}
- else if(!on&&rainSnd){const r=rainSnd;rainSnd=null;r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setValueAtTime(r.g.gain.value,ac.currentTime);r.g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);setTimeout(()=>{try{r.s.stop()}catch(e){}},1400)}}catch(e){}};
+// 빗소리: 숲 소리가 켜져 있고 비가 올 때만. 수목원에서 녹음한 소리(sounds/rain.js)를 처음 비가 올 때 한 번 불러오고, 못 불러오면 만든 소리로 낸다
+let rainSnd=null,rainRec=null;
+const loadRain=()=>rainRec||(rainRec=new Promise(ok=>{const to=setTimeout(()=>ok(null),15000),end=b=>{clearTimeout(to);window.GOYO_RAIN=null;ok(b&&b.duration>37.8?b:null)};
+ const s=document.createElement('script');s.src='sounds/rain.js';s.onerror=()=>end(null);
+ s.onload=()=>{try{const t=atob(window.GOYO_RAIN),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);const p=ac.decodeAudioData(a.buffer,end,()=>end(null));if(p&&p.catch)p.catch(()=>{})}catch(e){end(null)}};document.head.appendChild(s)}));
+const madeRain=()=>{const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.04*(Math.random()*2-1))/1.04;d[i]=l*3+(Math.random()*2-1)*.25}return b};
+// 온실 안에서는 유리 지붕 너머로 들리듯 작고 부드럽게
+const rainTone=(r,t)=>{const now=ac.currentTime;r.f.frequency.setTargetAtTime(r.inn?900:r.rec?12000:1400,now,t);r.g.gain.setTargetAtTime((r.rec?.25:.05)*(r.inn?.6:1),now,t)};
+const rainAudio=(on,inn)=>{if(!ac)return;try{
+ if(on&&!rainSnd){const r=rainSnd={inn};loadRain().then(b=>{if(rainSnd!==r)return;try{
+   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();r.rec=!!b;s.buffer=b||madeRain();s.loop=true;if(b){s.loopStart=.15;s.loopEnd=37.65}
+   f.type='lowpass';f.frequency.value=r.inn?900:b?12000:1400;g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start(0,b?.15:0);Object.assign(r,{s,f,g});rainTone(r,.8)}catch(e){}})}
+ else if(!on&&rainSnd){const r=rainSnd;rainSnd=null;if(r.s){r.g.gain.cancelScheduledValues(ac.currentTime);r.g.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>{try{r.s.stop();r.g.disconnect()}catch(e){}},2200)}}
+ else if(on&&rainSnd.inn!==inn){rainSnd.inn=inn;if(rainSnd.s)rainTone(rainSnd,.5)}}catch(e){}};
 const wxTop=new T.Color(),wxBot=new T.Color(),wxC=new T.Color(),GD=[new T.Color(0x9ea8ad),new T.Color(0xc4c9c6),new T.Color(0xb3b9b7)],GN=[new T.Color(0x1e252c),new T.Color(0x2c333a),new T.Color(0x262c32)];
 const wxStep=(dt,t)=>{const k=Math.min(1,dt*.8);Object.keys(WN).forEach(n=>WN[n]+=(WT[n]-WN[n])*k);
  const hp=me.g.position,inGH=Math.abs(hp.x-GH.x)<6.5&&Math.abs(hp.z-GH.z)<5,D=WN.dark,W=WN.wet;
@@ -58,7 +67,7 @@ const wxStep=(dt,t)=>{const k=Math.min(1,dt*.8);Object.keys(WN).forEach(n=>WN[n]
  const S=WN.snow*(inGH?0:1);snowP.visible=SN>0&&S>.02;if(snowP.visible){flakeM.opacity=.9*S;snowP.position.set(hp.x,0,hp.z);
   for(let i=0;i<SN;i++){const o=i*3;let y=snowA[o+1]-dt*(.9+(i%5)*.12);snowA[o]+=Math.sin(t*.8+snowO[i])*dt*.3;if(y<0){y+=RH;snowA[o]=(Math.random()-.5)*2*RB;snowA[o+2]=(Math.random()-.5)*2*RB}snowA[o+1]=y}snowG.attributes.position.needsUpdate=true}
  umb.visible=umbOn&&(WX.k==='rain'||WX.k==='snow')&&!inGH&&!hbook.visible;
- rainAudio(sndOn&&WX.k==='rain'&&!document.hidden)};
+ rainAudio(sndOn&&WX.k==='rain'&&!document.hidden,inGH)};
 setWeather(wxForced||'clear');
 const wxFetch=()=>{if(wxForced)return;const c=new AbortController(),to=setTimeout(()=>c.abort(),6000);
  fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=weather_code&timezone=Asia%2FSeoul',{signal:c.signal}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(to);const w=j&&j.current?j.current.weather_code:null;if(typeof w!=='number'||wxForced)return;

@@ -56,7 +56,7 @@ def page(request):
 @require_safe
 def page_file(request, path):
     """화면이 쓰는 모양(css), 동작(js), 그림, 3D 모델. 정해 둔 폴더 밖의 파일은 내보내지 않는다."""
-    if path.split("/")[0] not in ("css", "js", "mini", "models"):
+    if path.split("/")[0] not in ("css", "js", "mini", "models", "sounds"):
         raise Http404
     response = serve(request, path, document_root=settings.DEMO_DIR)
     response["Cache-Control"] = "no-cache"  # 파일을 고치면 새로고침만으로 바뀌게, 쓰기 전에 바뀌었는지 묻는다

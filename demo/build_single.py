@@ -2,7 +2,7 @@
 
     python demo/build_single.py            # demo/goyo_single.html 을 만든다
 
-그림(mini/)과 3D 모델(models/)은 합치지 않는다. 합친 파일과 같은 폴더에 함께 두어야 한다.
+그림(mini/), 3D 모델(models/), 소리(sounds/)는 합치지 않는다. 합친 파일과 같은 폴더에 함께 두어야 한다.
 """
 import re
 from pathlib import Path
