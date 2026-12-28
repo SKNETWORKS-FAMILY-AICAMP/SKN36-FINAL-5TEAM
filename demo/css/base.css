@@ -19,13 +19,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f8e3
 .room button:hover,.room a.ex:hover{background:rgba(255,255,255,.14)}
 .room a.ex{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .room b{font-size:17px;margin-left:4px}.room span{opacity:.8;font-size:14px}
-.prog{display:flex;gap:6px;align-items:center;border-radius:999px;padding:8px 14px;font-size:13px}
-.prog i{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8)}
-.prog .sg{display:flex;align-items:center;gap:6px}.prog .sg+.sg{margin-left:2px;padding-left:8px;border-left:1px solid rgba(255,255,255,.28)}
-.prog .si{border:0;background:transparent;width:28px;height:28px;margin:-4px -2px;padding:0;border-radius:50%;display:grid;place-items:center}.prog .si svg{width:17px;height:17px}.prog .si:hover,.prog .si.on{background:rgba(255,255,255,.22)}
-@media(max-width:600px){.prog .sg:not(.open) .pd{display:none}.prog .sg+.sg{padding-left:6px}.tl #prog{order:3}.tl .row2{order:2}}
-.prog .pd{border:0;background:transparent;padding:6px;margin:-6px -3px;border-radius:50%;display:grid;place-items:center}.prog .pd:hover i{background:rgba(255,255,255,.45)}.prog .pd:hover i.on{background:#f8e3a3}
-.prog i.on{background:#f8e3a3;border-color:#f8e3a3}
+#pt{font-size:12px;line-height:1.3;border-radius:999px;padding:4px 11px}
+@media(max-width:600px){.tl .row2{order:2}.tl #pt{order:5;padding:3px 9px}}
 .sm{font-size:13px;border-radius:999px;padding:6px 12px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.22);min-height:32px}
 .row2{display:flex;gap:6px;flex-wrap:wrap}
 .tr{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5}
@@ -33,6 +28,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f8e3
 .pills button{width:40px;height:40px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center}
 .pills button[hidden]{display:none}
 .pills button:hover,.pills button[aria-pressed=true]{background:rgba(255,255,255,.18)}
+/* 위쪽의 글자 없는 아이콘: 마우스를 올리거나 키보드로 옮겨 가면 이름(aria-label)이 아래에 나온다. 손가락으로 누르는 화면에서는 나오지 않는다 */
+.room,.tr .pills:not(.seasons){position:relative;z-index:3}.room button,.tr .pills:not(.seasons) button{position:relative}
+.room button::after,.mnav .mf::after,.tr .pills:not(.seasons) button::after{content:attr(aria-label);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:5px 11px;border-radius:999px;background:#fffaf0;color:#4a3f38;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.22);opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+@media(hover:hover){.room button:hover::after,.mnav .mf:hover::after,.tr .pills:not(.seasons) button:hover::after{opacity:1;visibility:visible}
+.room button:focus-visible::after,.mnav .mf:focus-visible::after,.tr .pills:not(.seasons) button:focus-visible::after{opacity:1;visibility:visible}}
 .seasons button{width:auto;min-width:44px;padding:0 12px;border-radius:999px;font-size:14px}
 .seasons button[aria-pressed=true]{background:rgba(255,255,255,.3);font-weight:700}
 .me-dot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe2cf,#f4b896)}

@@ -1,5 +1,11 @@
 /* 바로 가기, 숲 지도, 휴대폰 메뉴, 첫 방문 카드 */
 
+/* 쉼터 카드: 풍경을 가리지 않게 이름만 작게 두고, 누르면 설명과 시를 펼친다 */
+.card .cmore{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0;border:0;background:none;color:inherit;text-align:left}
+.card .cmore svg.i{flex:none;stroke:#7d8f6e;transition:transform .25s ease}.card.open .cmore svg.i{transform:rotate(180deg)}.card.open .cmore b{flex:1}
+.card:not(.open){width:auto;max-width:calc(100% - 32px);padding:0 12px 0 16px;border-radius:999px;background:rgba(255,251,242,.86);box-shadow:0 4px 14px rgba(60,70,40,.18)}
+.card:not(.open)>small,.card:not(.open)>q,.card:not(.open)>.ft,.card:not(.open)>.ftxt{display:none}.card:not(.open) b{font-size:15px;white-space:nowrap}
+
 /* ---- 2026-12-21 설문 반영: 숲 지도 바로 가기, 첫 방문 그림 카드, 휴대폰 배치 ---- */
 /* 첫 화면 버튼 두 개: 컴퓨터는 나란히, 휴대폰은 위아래로. 크기는 똑같이. 숲길은 초록, 온실은 노랑 기운만 도는 비치는 유리. --a는 색의 진하기, 밤에는 밝은 글자 */
 #land{--a:.3;--lit:1.08;--tg:196,240,160;--ty:255,234,140;--gink:#1c3515;--yink:#3f2d05;--halo:0 0 8px rgba(255,255,255,.6)}#land.night{--a:.17;--lit:.8;--tg:150,225,130;--ty:255,214,96;--gink:#f3fde8;--yink:#fff9e0;--halo:0 1px 5px rgba(20,14,34,.8)}
@@ -15,22 +21,47 @@
 #jfade{position:fixed;inset:0;z-index:15;background:#fbf6ec;opacity:0;pointer-events:none;transition:opacity .3s ease}#jfade.on{opacity:1}
 #mapb svg.mm{width:30px;height:30px}
 #more{display:none}
+/* 작은 지도: 접으면 왼쪽 위 지도 단추로 줄어든다 */
+.mnav{position:relative;width:232px;border-radius:18px;background:rgba(251,246,236,.88);box-shadow:0 6px 18px rgba(60,70,40,.22);padding:6px}
+.mnav .mo{display:block;width:100%;padding:0;border:0;background:none}.mnav .mo svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 340px)}
+.mnav .mo svg>rect{opacity:.55}.mnav .mo svg>path:last-of-type{stroke:#c08f4a}.mnav .mo text{font-size:7px}.mnav .zp{cursor:pointer}
+.mnav .mf{padding:0;z-index:1;position:absolute;right:4px;top:4px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(239,230,214,.95);color:#4a3f38;display:grid;place-items:center}.mnav .mf svg.i{stroke:#4a3f38}
+.mnav.fold{display:none}body:not(.minifold) #mapb{display:none}
 .gsheet{position:fixed;inset:0;z-index:12;display:none;background:rgba(40,30,20,.35)}.gsheet.on{display:block}
 .gsheet .sp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#fbf6ec;color:#4a3f38;border-radius:24px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .gsheet .sx{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#efe6d6;color:#4a3f38;font-size:18px}
 .gsheet .grab{display:none;width:44px;height:5px;border-radius:3px;background:#d8ccb8;margin:-4px auto 10px}
-#mapsh svg.big{display:block;width:100%;height:min(56vh,460px)}
-#mapsh .zp{cursor:pointer}
+#mapsh svg.big{display:block;width:100%;height:auto;max-height:56vh;margin-top:44px}
+#mapsh .zp{cursor:pointer}#mapsh .zp:focus{outline:none}#mapsh .zp:focus-visible .zd{stroke:#4a3f38}
+/* 지도의 쉼터: 안 간 곳은 흐린 빈 점, 다녀온 곳은 진한 점에 작은 잎 */
+.zd{fill:#fbf8ec;stroke:var(--c);opacity:.8}.zl{stroke:#7fc4b0;fill:none;opacity:.55}.been .zd{fill:var(--c);stroke:#fff;opacity:1}.been .zl{stroke:#fff;opacity:1}
+.lf{transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}.been .lf{transform:scale(1)}
+@media(prefers-reduced-motion:reduce){.lf{transition:none}}
+/* 눕힌 휴대폰: 지도가 납작해지지 않게 작은 크기로 고정한다 */
+@media(min-width:601px) and (max-height:480px){.mnav{width:150px;border-radius:14px;padding:4px}.mnav .mo svg{max-height:none}.mnav .mo text,.mnav .lf{display:none}.mnav circle.zd{transform-box:fill-box;transform-origin:center;transform:scale(1.5)}.mnav #nme path{transform:scale(1.4)}}
 .shelves{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
 .shelves button{border:0;border-radius:18px;padding:8px 12px;min-height:40px;background:#efe6d6;color:#4a3f38;font-size:14px}
 .shelves button.hl{background:#f6d9c6;box-shadow:inset 0 0 0 2px #e9a37a}
 .shelves button[aria-pressed=true]{background:#4a3f38;color:#fbf6ec;box-shadow:none}
 .gsheet .go{width:100%;min-height:54px;border:0;border-radius:27px;background:#4a3f38;color:#fbf6ec;font-size:18px}.gsheet .go:disabled{opacity:.4}
 .gsheet .go small{opacity:.75;margin-left:8px;font-size:15px}
-#menush .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:40px}
-#menush .mg button{border:0;border-radius:16px;min-height:52px;background:#efe6d6;color:#4a3f38;font-size:15px;padding:6px}
-#menush .mg button[aria-pressed=true]{background:#4a3f38;color:#fbf6ec}
-#menush .mg .w2{grid-column:span 2}
+/* 점 세 개 메뉴: 묶음마다 옅은 색을 달리한다. 계절은 둥근 그림, 켜고 끄는 것은 스위치, 나머지는 누르면 바로 하는 단추 */
+#menush .mg{display:grid;gap:10px;margin-top:34px}
+#menush .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-radius:20px;padding:10px 12px 12px}
+#menush .ms.scene{background:#e9f3df}#menush .ms.mine{background:#fbe9de}#menush .ms.shop{background:#fdf3d2}
+#menush h4{grid-column:1/-1;margin:0 2px;font:700 15px "Gowun Batang",serif;color:#5f5247}
+#menush .ms button{border:0;background:none;color:#4a3f38;font-size:15px;padding:0;min-height:48px}
+#menush i{display:grid;place-items:center;flex:none;font-style:normal}#menush svg.i{width:24px;height:24px;stroke:currentColor}
+#menush .mpick{display:flex;flex-direction:column;align-items:center;gap:4px}
+#menush .mpick i{width:54px;height:54px;border-radius:50%;border:3px solid transparent}
+#menush .spring i{background:#f9d5df;color:#a84a68}#menush .summer i{background:#cbe8c4;color:#3c7040}#menush .autumn i{background:#f8d3b0;color:#a5551c}#menush .winter i{background:#d5e6f3;color:#3f6a8c}
+#menush .mpick[aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 2.5px currentColor}#menush .mpick[aria-pressed=true] span{font-weight:700}
+#menush .ms .msw{grid-column:span 2;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:16px;background:rgba(255,255,255,.72);text-align:left;margin-top:4px}
+#menush .msw span{flex:1;white-space:nowrap}
+#menush .msw em{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:#c9cdbf;transition:background .2s}#menush .msw em::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+#menush .msw[aria-pressed=true]{background:#fff}#menush .msw[aria-pressed=true] em{background:#5f9455}#menush .msw[aria-pressed=true] em::after{transform:translateX(16px)}#menush .msw[aria-pressed=true] i{color:#4b7d42}
+#menush .mact{grid-column:span 2;display:flex;align-items:center;gap:10px;text-align:left}
+#menush .mact i{width:44px;height:44px;border-radius:14px;background:#fff}#menush .mine .mact i{color:#b9603a}#menush .shop .mact i{color:#94700f}
 #guide{position:fixed;inset:0;z-index:13;display:none;place-items:center;background:rgba(40,30,20,.38)}#guide.on{display:grid}
 #guide .gc{width:min(340px,calc(100% - 48px));background:#fbf6ec;color:#4a3f38;border-radius:26px;padding:20px 20px 14px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
 #guide .art{height:220px;border-radius:18px;overflow:hidden}#guide .art svg{width:100%;height:100%;display:block}
@@ -41,18 +72,33 @@
 #guide .nx{border:0;min-height:48px;padding:0 26px;border-radius:24px;background:#4a3f38;color:#fbf6ec;font-size:17px}
 .bar .lm{display:none}
 @media(max-width:600px){
- .tr .pills,.tr #seasons,.tr #time,.tl #prog,.tl #reset{display:none!important}
+ .tr .pills,.tr #seasons,.tr #time,.tl #reset{display:none!important}
  #more{display:grid;width:48px;height:48px;border:0;border-radius:50%;place-items:center}
+ .mnav{width:116px;border-radius:14px;padding:4px;background:rgba(251,246,236,.9);order:4}.mnav #nme path{transform:scale(1.7)}.mnav #nme circle{transform:scale(1.5)}.mnav .mo text,.mnav .lf{display:none}.mnav .zd{transform-box:fill-box;transform-origin:center;transform:scale(1.7)}.mnav rect.zd{transform:none}.mnav .mf{right:-20px;top:-6px;width:32px;height:32px;box-shadow:0 2px 6px rgba(60,70,40,.25)}
+ body:has(.chat.on) .mnav,body:has(.bcard.on) .mnav,body:has(.chat.on) #pt,body:has(.bcard.on) #pt{display:none}
  .bar{padding:4px 6px;align-items:flex-end;overflow:visible}
  .bar #a-br{order:1}.bar #a-lb{order:2}.bar #a-bk{order:3}
- .bar #a-lb{flex:0 0 86px;height:86px;min-height:0;margin:-30px 4px 0;border-radius:50%;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
+ .bar #a-lb{flex:0 0 104px;height:86px;min-height:0;margin:-30px 2px 0;border-radius:43px;white-space:nowrap;background:#e9a37a;color:#3d2f27;border:4px solid rgba(255,251,242,.92);box-shadow:0 10px 22px rgba(40,30,20,.3)}
  .bar #a-lb svg.i{stroke:#3d2f27;width:28px;height:28px}.bar .ld{display:none}.bar .lm{display:inline}
- .chat{left:0;right:0;bottom:0;width:auto;max-height:66vh;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ .chat{left:0;right:0;bottom:0;width:auto;max-height:66%;border-radius:24px 24px 0 0;z-index:9;padding-bottom:max(14px,env(safe-area-inset-bottom))}
  /* 휴대폰: 대화창이 열려 있으면 책·구절 카드를 그 위쪽에 둔다 (예전에는 대화창 뒤에 가려졌다) */
- .chat:has(~.bcard.on){max-height:56vh}.chat.on~.bcard{top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-8px);max-height:calc(44vh - 24px);overflow:auto;padding-bottom:0}.chat.on~.bcard.on{transform:translate(-50%,0)}
- .chat.on~.bcard .ft{position:sticky;bottom:0;margin:0 -20px;padding:6px 20px 12px;background:rgba(255,251,242,.97)}
+ .chat:has(~.bcard.on){max-height:56%}.chat.on~.bcard{top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-8px);max-height:calc(44% - 24px);padding-bottom:12px}.chat.on~.bcard.on{transform:translate(-50%,0)}
+ /* 전문을 펼쳐 읽는 동안에는 대화창 위로 화면 가득 연다 */
+ .chat.on~.bcard:has(.ftxt:not([hidden])){max-height:calc(100% - 24px);z-index:10}
  .chat .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat .chips button{min-height:48px}
  .card{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px)}
  .gsheet .sp{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:88%;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
  .gsheet .grab{display:block}
 }
+/* 세로가 짧은 화면에서도 단추가 다 보이게 */
+.card.open{max-height:calc(100% - 140px);display:flex;flex-direction:column}.card.open>*{flex:none}.card.open .ftxt:not([hidden]){flex:0 1 auto;min-height:0;max-height:34vh;max-height:34dvh}
+@media(max-height:600px){.bpanel{padding:10px 14px}.bpanel .sub,.bpanel h4:not(.go1){display:none}.bpanel .routs{margin-top:6px;gap:6px}.bpanel .routs button{min-height:40px}.bpanel .rd{min-height:0;margin-top:6px}.bpanel .mus{margin:6px 0}.bpanel .go1{margin:4px 0 6px}.bpanel .durs button{min-height:46px}.bpanel .disc{margin-top:6px;font-size:12px}}
+/* 휴대폰에서 단비에게 글을 쓰는 동안: 키패드로 화면이 짧아지면 보기 단추를 접고 대화와 입력란에 자리를 준다 */
+@media(max-width:760px) and (max-height:600px){.chat:has(#q:focus){max-height:calc(100% - 8px);z-index:13;padding-top:8px}.chat:has(#q:focus) .chips{display:none}.chat.on:has(#q:focus)~.bcard.on{display:none}}
+/* 개인정보처리방침: 숲길 화면 왼쪽 아래 구석. 좁은 화면에서는 행동 바 바로 위 */
+.privb{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:4;border:0;border-radius:999px;padding:7px 11px;background:rgba(255,253,248,.62);color:#4a3f38;font:12px/1.4 "Gowun Dodum",system-ui,sans-serif;cursor:pointer}
+.privb:hover{background:rgba(255,253,248,.92)}.privb:focus-visible{outline:3px solid #c9612f;outline-offset:2px}
+@media(max-width:760px){.privb{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 82px);font-size:11px}}
+#privsh{font:15px/1.7 "Gowun Dodum",system-ui,sans-serif}#privsh .sp{width:min(560px,calc(100% - 32px));padding:22px 24px 26px;word-break:keep-all;overflow-wrap:anywhere}
+#privsh h3{margin:0 48px 10px 0;font:700 21px/1.4 "Gowun Batang",serif}#privsh h4{margin:16px 0 4px;font:700 16px/1.5 "Gowun Batang",serif;color:#5f7a50}#privsh p{margin:0 0 6px}#privsh .sx{position:sticky;float:right;right:0;top:0;margin:-6px -8px 0 8px}
+@media(max-width:760px){#privsh .sp{width:auto}}

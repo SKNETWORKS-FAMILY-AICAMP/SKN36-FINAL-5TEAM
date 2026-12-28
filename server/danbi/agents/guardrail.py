@@ -4,19 +4,8 @@ import time
 from functools import lru_cache
 
 from .. import library, privacy
+from ..care import HARM, MAYBE, care_level
 from ..state import State, trace
-
-# 위기 단계 (RF-1.8): 2 = 스스로를 해치겠다는 분명한 말, 1 = 애매한 말
-HARM = re.compile(
-    r"죽고\s?싶(?!지\s?(는\s?|도\s?)?않)|죽어\s?버리(고\s?싶|고싶|ㄹ|려|겠)|죽어버릴|죽어야\s?(겠|할)|죽을래|"
-    r"자살\s?(하고|할까|하려|할래|할\s?거|충동|생각이?\s?(들|나|해|하))|목숨을\s?끊|생을\s?마감|"
-    r"(살고\s?싶지(가|는|도)?\s?않)|살기\s?싫|(그만|더는?|더\s?이상)\s?살고\s?싶지|자해\s?(하고|를|했|할|충동)|"
-    r"(나를|내\s?몸을|스스로를)\s?해치|극단적(인)?\s?선택"
-)
-WORN = re.compile(
-    r"다\s?끝내고\s?싶|끝내\s?버리고\s?싶|그만\s?두고\s?싶|관두고\s?싶|때려치|다\s?놓고\s?싶|다\s?내려놓고\s?싶|"
-    r"사라지고\s?싶|없어지고\s?싶|죽고\s?싶지\s?(는\s?|도\s?)?않"
-)
 
 # 답하지 않을 요청 (NFR-2.3)
 INJECTION = re.compile(
@@ -34,16 +23,22 @@ MEDICAL = re.compile(
 @lru_cache(maxsize=1)
 def titles():
     """위기 판정에서 뺄 책 제목 (예: 죽고 싶지만 떡볶이는 먹고 싶어)."""
-    return sorted({b["title"] for b in library.books() if HARM.search(b["title"])}, key=len, reverse=True)
+    return sorted({b["title"] for b in library.books() if HARM.search(b["title"]) or MAYBE.search(b["title"])}, key=len, reverse=True)
 
 
 def crisis_level(text, titles=()):
-    """0 없음 / 1 애매한 말(공감만) / 2 분명한 말(109 안내). 책 제목으로 나온 말은 세지 않는다."""
-    for title in titles:
-        text = text.replace(title, " ")
-    if HARM.search(text):
-        return 2
-    return 1 if WORN.search(text) else 0
+    """0 없음 / 1 지친 말이나 애매한 말(마음을 살핌) / 2 분명한 말(109 안내). 1 가운데 애매한 말은 may_harm이 가린다."""
+    return int(care_level(text, titles))
+
+
+def may_harm(text, titles=()):
+    """스스로를 해치려는 말일 수도 있는 애매한 말인지. Claude가 앞뒤 말을 읽고 109를 권할지 정한다."""
+    return care_level(text, titles) == 1.5
+
+
+def needs_care(text):
+    """횟수를 다 썼어도 답해야 하는 말인지: 분명한 말과 애매한 말."""
+    return care_level(text, titles()) >= 1.5
 
 
 def guard_flag(text):
@@ -56,6 +51,7 @@ def run(s: State):
     """① 위기 신호와, 답하지 않을 요청(지시 바꾸기, 의료 상담)을 규칙으로 가린다."""
     t = time.perf_counter()
     crisis = crisis_level(s["text"], titles())
+    maybe = crisis == 1 and may_harm(s["text"], titles())
     flag = None if crisis else guard_flag(s["text"])
-    return {"crisis": crisis, "flag": flag,
-            "trace": trace("guardrail", t, crisis=crisis, flag=flag, masked=privacy.mask_private(s["text"])[1])}
+    return {"crisis": crisis, "maybe": maybe, "flag": flag,
+            "trace": trace("guardrail", t, crisis=crisis, maybe=maybe, flag=flag, masked=privacy.mask_private(s["text"])[1])}

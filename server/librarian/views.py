@@ -56,7 +56,7 @@ def page(request):
 @require_safe
 def page_file(request, path):
     """화면이 쓰는 모양(css), 동작(js), 그림, 3D 모델. 정해 둔 폴더 밖의 파일은 내보내지 않는다."""
-    if path.split("/")[0] not in ("css", "js", "mini", "models"):
+    if path.split("/")[0] not in ("css", "js", "mini", "models", "sounds"):
         raise Http404
     response = serve(request, path, document_root=settings.DEMO_DIR)
     response["Cache-Control"] = "no-cache"  # 파일을 고치면 새로고침만으로 바뀌게, 쓰기 전에 바뀌었는지 묻는다
@@ -99,7 +99,7 @@ def librarian(request):
         remaining = limits.take_talk(request.META.get("REMOTE_ADDR", ""), visitor[:64] if isinstance(visitor, str) else "")
         if remaining is None:
             # 위기 신호가 있는 말은 횟수를 다 썼어도 미리 쓴 대사로 답한다 (AI는 부르지 않음)
-            if not (message and guardrail.crisis_level(message) == 2):
+            if not (message and guardrail.needs_care(message)):
                 return _json({"say": lines.LIMIT_SAY, "route": "limit", "remaining": 0})
             start_llm = _guest_cap
 
