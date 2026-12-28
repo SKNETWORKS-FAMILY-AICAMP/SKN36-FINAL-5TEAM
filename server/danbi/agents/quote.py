@@ -1,5 +1,8 @@
 """⑤ 구절 인용: 읽는 서가의 작품에서 손님 마음에 어울리는 한 대목을 고른다."""
+import hashlib
 import json
+import logging
+import os
 import random
 import re
 from functools import lru_cache
@@ -13,6 +16,9 @@ from ..library import WEATHER_WORDS, not_ready, reading_shelf
 from ..passages import excerpts
 from ..state import State, skipped, within
 
+log = logging.getLogger("danbi")
+
+INDEX = settings.BASE_DIR / "data" / "quote_index.npz"  # 구절을 미리 숫자로 바꿔 둔 값. 글은 담지 않는다
 COVERS = settings.GOYO_DATA_DIR / "reading_shelf" / "covers.json"  # 작품별로 확인한 책과 표지, 필명을 쓰는 작가의 이름. 없으면 표지 없이 보여 준다
 WEATHER_ASK = {"rain": "비 오는 날 빗소리", "snow": "눈 내리는 겨울날"}
 CHOICES = 4  # Claude에게 보여 줄 구절 후보 수
@@ -32,11 +38,46 @@ def _quote(h, text):
             "in_book": info}
 
 
+_precomputed = {}  # chunk id → 그 대목 구절들의 벡터
+
+
+def load_vectors():
+    """읽는 서가의 모든 구절을 미리 숫자로 바꿔 둔다. 손님이 몰려도 구절마다 다시 셈하지 않는다.
+
+    구절이나 모델이 하나라도 바뀌면 key가 달라져, 서버를 켤 때 새로 만든다."""
+    rs = reading_shelf()
+    rows = [(r["id"], [m for _, m in excerpts(SimpleNamespace(**{"section": "", **r}))]) for r in rs.rows]
+    key = hashlib.sha256(json.dumps([rs.model_name, rows], ensure_ascii=False).encode()).hexdigest()
+    vectors = None
+    if INDEX.exists():
+        try:
+            with np.load(INDEX) as z:
+                if str(z["key"]) == key:
+                    vectors = z["vectors"]
+        except Exception:  # 파일이 깨졌으면 새로 만든다
+            pass
+    if vectors is None:
+        log.info("구절을 미리 계산하는 중이에요. 몇 분 걸려요.")
+        texts = list(dict.fromkeys(m for _, ms in rows for m in ms))  # 같은 구절은 한 번만 셈한다
+        at = {m: i for i, m in enumerate(texts)}
+        vectors = np.asarray(rs.embedder(texts, True), dtype=np.float32)[[at[m] for _, ms in rows for m in ms]]
+        INDEX.parent.mkdir(exist_ok=True)
+        part = INDEX.with_suffix(".part.npz")  # 다 쓴 뒤에 이름을 바꿔, 도중에 꺼져도 반쪽 파일이 남지 않게 한다
+        np.savez(part, key=key, vectors=vectors)
+        os.replace(part, INDEX)
+    out, start = {}, 0
+    for chunk_id, ms in rows:
+        out[chunk_id] = vectors[start:start + len(ms)]
+        start += len(ms)
+    _precomputed.update(out)
+
+
 @lru_cache(maxsize=None)
 def _vectors(chunk_id):
-    """작품 한 대목의 짧은 구절들을 숫자로 바꾼 값. 한 번 셈하면 기억해 두어 노트북이 바빠도 빨리 고른다."""
-    rs = reading_shelf()
-    return np.asarray(rs.embedder([m for _, m in _excerpts(chunk_id)], True), dtype=np.float32)
+    """작품 한 대목의 짧은 구절들을 숫자로 바꾼 값. 미리 셈해 둔 것이 아직 없으면 그 자리에서 셈한다."""
+    if chunk_id in _precomputed:
+        return _precomputed[chunk_id]
+    return np.asarray(reading_shelf().embedder([m for _, m in _excerpts(chunk_id)], True), dtype=np.float32)
 
 
 _found = {}  # 검색에서 만난 글 (chunk id → 검색 결과)

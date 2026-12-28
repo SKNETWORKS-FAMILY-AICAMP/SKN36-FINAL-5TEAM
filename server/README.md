@@ -11,7 +11,7 @@
 .\.venv\Scripts\python.exe server\manage.py runserver                  # 서버 켜기 (끄기: Ctrl+C)
 ```
 
-"단비 준비 완료"가 뜨면 브라우저에서 http://127.0.0.1:8000 을 엽니다. 3D 숲길이 열리고 단비 대화창이 이 서버와 이야기합니다. 읽는 서가 작품이 바뀐 뒤 처음 켤 때는 색인을 다시 만드느라 몇 분 걸립니다.
+"단비 준비 완료"가 뜨면 브라우저에서 http://127.0.0.1:8000 을 엽니다. 3D 숲길이 열리고 단비 대화창이 이 서버와 이야기합니다. 처음 켤 때와 읽는 서가 작품이 바뀐 뒤 처음 켤 때는 색인과 구절 벡터(`server/data/quote_index.npz`)를 새로 만드느라 몇 분 걸립니다. 그동안에는 미리 정한 책과 구절로 답합니다.
 
 ```powershell
 .\.venv\Scripts\python.exe server\manage.py test librarian                                  # 자동 시험 (무료)

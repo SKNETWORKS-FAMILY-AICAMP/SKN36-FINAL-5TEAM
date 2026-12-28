@@ -7,7 +7,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from django.conf import settings
 
 from .. import lines, llm, privacy, rules
-from ..state import State, pool, trace
+from ..state import State, llm_pool, trace
 from . import books as book_agent
 from . import quote as quote_agent
 
@@ -77,7 +77,7 @@ def run(s: State):
     except llm.CapReached as e:
         return {"route": "cap", "trace": trace("danbi", t, "fallback", error=str(e))}
     try:
-        future = pool.submit(llm.ask, _prompt(
+        future = llm_pool.submit(llm.ask, _prompt(
             s["text"], s["feel"], crisis, s["maybe"], books, quotes, s["drink"]["name"], s["season"], s["night"], s["weather"]))
         ans, usage = future.result(timeout=settings.LLM_TIMEOUT_SECONDS)
         settle(usage["cost_krw"])

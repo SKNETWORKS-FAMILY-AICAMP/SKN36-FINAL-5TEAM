@@ -45,6 +45,7 @@ def warm_up():
         book_agent.book_vectors()
         quote.pick("따뜻한 차 한 잔", SLOW)
         quote.prepare()
+        quote.load_vectors()
     finally:
         warming.clear()
 

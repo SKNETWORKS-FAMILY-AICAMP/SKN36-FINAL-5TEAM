@@ -1,8 +1,10 @@
 """자동 시험. LLM과 검색 모델은 가짜로 바꿔 돈이 들지 않고 빠르게 끝난다."""
 import json
 import re
+import tempfile
 import unittest
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -138,6 +140,35 @@ class RuleTests(SimpleTestCase):
         self.assertEqual(got["say"], "첫 문장이에요.")
         with self.assertRaises(llm.LLMError):
             llm._salvage('{"book":2,"quote":0,"why":"이')
+
+
+class QuoteVectorTests(SimpleTestCase):
+    """구절을 미리 셈해 두기: 한 번 만들면 다시 쓰고, 작품이나 모델이 바뀌면 새로 만든다."""
+
+    def load(self, folder, text, model="m1"):
+        calls = []
+
+        def embed(texts, is_query):
+            calls.append(list(texts))
+            return [[float(len(t)), 1.0] for t in texts]
+
+        rows = [{"id": i, "title": "시", "text": t, "search_text": t} for i, t in (("a", text), ("b", "다른 글"))]
+        shelf = SimpleNamespace(rows=rows, embedder=embed, model_name=model)
+        cut = lambda h: [(s, s) for s in h.text.split("/")]
+        with (patch.object(quote, "reading_shelf", lambda: shelf), patch.object(quote, "excerpts", cut),
+              patch.object(quote, "INDEX", Path(folder) / "q.npz"), patch.dict(quote._precomputed, clear=True)):
+            quote.load_vectors()
+            return len(calls), {k: v[:, 0].tolist() for k, v in quote._precomputed.items()}
+
+    def test_reuse_and_rebuild(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = self.load(folder, "하나/둘둘")
+            self.assertEqual(first, (1, {"a": [2, 2], "b": [4]}))
+            self.assertEqual(self.load(folder, "하나/둘둘"), (0, first[1]))
+            self.assertEqual(self.load(folder, "하나/둘둘둘"), (1, {"a": [2, 3], "b": [4]}))
+            self.assertEqual(self.load(folder, "하나/둘둘둘", "m2")[0], 1)
+            (Path(folder) / "q.npz").write_bytes(b"broken")
+            self.assertEqual(self.load(folder, "하나/둘둘둘", "m2")[0], 1)
 
 
 class LlmCallTests(SimpleTestCase):
