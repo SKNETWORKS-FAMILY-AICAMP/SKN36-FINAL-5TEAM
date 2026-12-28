@@ -19,12 +19,19 @@ const geoOf=n=>{let g=null;n.traverse(x=>{if(x.isMesh&&!g)g=x.geometry});return 
 GLB('treeparts').then(N=>{[[blobs,'canopy'],[cones,'pinetier'],[trunks,'trunk'],[rocks,'rock']].forEach(([im,n])=>{const g=geoOf(N[n]);if(g)im.geometry=g})}).catch(e=>console.warn('tree models',e));
 let CHN=null,meKind='f';
 const ME_LOOK={f:{hair:0x8a6450,cloth:0xfdf3e6,apron:0xf8dc97,pants:0xe9dccb,hat:0xf4a77e},m:{hair:0x4a382e,cloth:0xcfe4ef,apron:0xf8dc97,pants:0xbcd3e0,hat:0}};
+// 한 덩어리로 만든 바지와 신발에서 한쪽 다리(k=-1은 x<0, 1은 x>0)만 떼어 엉덩이 기준으로 옮긴다. 같은 모델은 한 번만 자른다
+const LEGG=new Map(),legHalf=(g0,k,pv)=>{const key=g0.uuid+k;if(LEGG.has(key))return LEGG.get(key);const g=g0.index?g0.toNonIndexed():g0,P=g.attributes.position,names=Object.keys(g.attributes),out={};names.forEach(n=>out[n]=[]);
+ for(let i=0;i<P.count;i+=3){if((P.getX(i)+P.getX(i+1)+P.getX(i+2))*k<=0)continue;
+  for(let j=0;j<3;j++)names.forEach(n=>{const A=g.attributes[n];for(let q=0;q<A.itemSize;q++)out[n].push(A.array[(i+j)*A.itemSize+q])})}
+ const h=new T.BufferGeometry();names.forEach(n=>h.setAttribute(n,new T.Float32BufferAttribute(out[n],g.attributes[n].itemSize)));h.translate(-pv.x,-HIP,-pv.z);LEGG.set(key,h);return h};
 const dressC=c=>{if(!CHN)return;const N=CHN,o=c.o,k=c===lib?'danbi':(c===me&&meKind==='m')?'guestm':'guest',ak=k==='guestm'?'guest':k;
  const dress=src=>{const x=src.clone();x.position.set(0,0,0);const cm={Skin:o.skin,Cloth:o.cloth,Apron:o.apron,Pants:o.pants,Hair:o.hair,Hat:o.hat||0xf4a77e};
   x.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;if(cm[m.material.name]!==undefined){m.material=m.material.clone();m.material.color.setHex(cm[m.material.name]);if(m.material.name==='Skin'&&m.material.emissive){m.material.emissive.setHex(0xffd9c4);m.material.emissiveIntensity=.2}}});return x};
  (c.mdl||[]).forEach(x=>x.parent&&x.parent.remove(x));
- c.b.children.filter(x=>x.isMesh).forEach(x=>c.b.remove(x));[c.aL,c.aR].forEach(a=>a.children.filter(x=>x.isMesh).forEach(x=>a.remove(x)));
- c.mdl=[[c.b,dress(N[k+'_body'])],[c.aL,dress(N[ak+'_armL'])],[c.aR,dress(N[ak+'_armR'])]];
+ c.b.children.filter(x=>x.isMesh).forEach(x=>c.b.remove(x));[c.aL,c.aR,c.lL,c.lR].forEach(a=>a.children.filter(x=>x.isMesh).forEach(x=>a.remove(x)));
+ const body=dress(N[k+'_body']),legs=[],halves=[];body.traverse(m=>{if(m.isMesh&&(m.material.name==='Pants'||m.material.name==='Shoe'))legs.push(m)});
+ legs.forEach(m=>{m.parent.remove(m);[[c.lL,-1],[c.lR,1]].forEach(([l,k])=>{const x=new T.Mesh(legHalf(m.geometry,k,l.position),m.material);x.castShadow=x.receiveShadow=true;halves.push([l,x])})});
+ c.mdl=[...halves,[c.b,body],[c.aL,dress(N[ak+'_armL'])],[c.aR,dress(N[ak+'_armR'])]];
  if(k!=='danbi'&&o.hat)c.mdl.push([c.b,dress(N.guest_hat)]);
  c.mdl=c.mdl.map(([p,x])=>(p.add(x),x))};
 const setMe=k=>{meKind=k==='m'?'m':'f';Object.assign(me.o,ME_LOOK[meKind]);if(!me.o.hat)delete me.o.hat;dressC(me);try{localStorage.setItem('gy-avatar',meKind)}catch(e){}};

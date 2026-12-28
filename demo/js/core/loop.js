@@ -8,7 +8,7 @@ const doneChime=()=>{if(!ac||!sndOn)return;const t0=ac.currentTime+.05,out=ac.cr
  [1046.5,1318.5,1568,2093,1568,2093].forEach((f,k)=>{const t=t0+k*.16+(k>3?.12:0);[[1,1,2.4],[2,.06,.8]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.07,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})});
  setTimeout(()=>{try{out.disconnect()}catch(e){}},4000)};
 // 저절로 걷는 빠르기: 온실 안은 좁으니 더 천천히. 출발할 때 서서히 빨라지고 다 와서는 서서히 멈춘다
-const IN_V=2;let autoV=0,gait=0,yawV=0; // yawV: 화면이 저절로 도는 빠르기. 풍경이 휙 지나가지 않게 한 번에 도는 빠르기를 정해 둔다
+const IN_V=2;let autoV=0,gait=0,walkerGait=0,walkerV=0,meV=4,yawV=0; // yawV: 화면이 저절로 도는 빠르기. 풍경이 휙 지나가지 않게 한 번에 도는 빠르기를 정해 둔다
 const autoSpeed=(left,dt)=>{let v=goal>=0?goalV:walk&&walk.v||4;if(inGHp(me.g.position))v=Math.min(v,IN_V);if(!route.length)v=Math.min(v,.7+left*1.6);autoV+=(v-autoV)*Math.min(1,dt*3.5);return autoV};
 const frame=()=>{
  if(MOONS[season]&&moonM.map!==MOONS[season]){moonM.map=MOONS[season];moonM.needsUpdate=true}
@@ -23,13 +23,14 @@ const frame=()=>{
  const moving=mv.lengthSq()>0;
  if(moving){const left=target?mv.length():1e9;mv.normalize();me.g.position.addScaledVector(mv,Math.min(left,(goal>=0||auto?autoSpeed(left,dt):4.3)*(keys['shift']?2:1)*dt,keys['shift']?1:.42));const r=inW(me.g.position.x,me.g.position.z);if(r>1){me.g.position.x=WOX+(me.g.position.x-WOX)/r;me.g.position.z=WC+(me.g.position.z-WC)/r}
   let d=Math.atan2(mv.x,mv.z)-me.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.g.rotation.y+=d*Math.min(1,dt*(auto&&inGHp(me.g.position)?5:10))}
- if(!moving)autoV=0;gait+=dt*(auto&&moving?Math.max(6,Math.min(10,autoV*2.5)):10);
+ if(!moving)autoV=0;if(brW)meV=1.15;else if(moving)meV=goal>=0||auto?autoV:4.3*(keys['shift']?2:1);gait+=dt*gaitRate(meV);
  collide(me.g.position);unstick(dt);me.g.position.y=bridgeY(me.g.position);
  const inGH=Math.abs(me.g.position.x-GH.x)<6&&Math.abs(me.g.position.z-GH.z)<4.5;if(inGH)me.g.position.y=.2;
  me.walk+=((moving||brW?1:0)-me.walk)*Math.min(1,dt*(brW?3:8));
  marker.material.opacity=Math.max(0,marker.material.opacity-dt*.6);
  // walker NPC
- const u=.08+(Math.sin(t*.025)*.5+.5)*.5,wp=path.getPointAt(u),wt=path.getTangentAt(u);walker.g.position.set(wp.x+1,bridgeY(wp),wp.z);walker.g.rotation.y=Math.atan2(wt.x,wt.z)+(Math.cos(t*.025)<0?PI:0);walker.walk=1;
+ const u=.08+(Math.sin(t*.025)*.5+.5)*.5,wp=path.getPointAt(u),wt=path.getTangentAt(u);{const p=walker.g.position,v=dt>0?Math.min(4,Math.hypot(wp.x+1-p.x,wp.z-p.z)/dt):0;if(dt>0)walkerV=v;walkerGait+=dt*gaitRate(walkerV);walker.walk+=((reduce?0:Math.min(1,v/.5))-walker.walk)*Math.min(1,dt*4)} // 나아가는 만큼만 걷고, 돌아서려고 멈출 때는 발도 멈춘다
+ walker.g.position.set(wp.x+1,bridgeY(wp),wp.z);walker.g.rotation.y=Math.atan2(wt.x,wt.z)+(Math.cos(t*.025)<0?PI:0);
  stepLib(dt);drawFeat();
  {const od=Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z);if(ownSeen&&od>4.5&&!bc.classList.contains('on'))ownSeen=false}
  if(!ownSeen&&fetch_.st==='idle'&&!bc.classList.contains('on')&&Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z)<2.4){ownSeen=true;say(lib,'그 서가는 주인장 이란 작가님의 자리예요. 한 권 보여 드릴까요?',3600);setTimeout(()=>{if(fetch_.st==='idle'&&!bc.classList.contains('on'))ownIntro()},1600)}
@@ -50,7 +51,7 @@ const frame=()=>{
   if(bi!==brIdx){brIdx=bi;const R=ROUT[brRout],per=Math.max(1,Math.floor(brTotal/10/R.steps.length));bmove.textContent=R.steps[Math.floor(bi/per)%R.steps.length];if(bi%2===0)musChord(bi/2)}
   if(inh!==brInh){brInh=inh;musBreath(inh)}
   if(brW)brWalkStep(dt,cy,inh);else if(!reduce)yaw+=dt*.08;if(breathing<=0)endBreath(true)}
- all.forEach(c=>{const sw=reduce?0:Math.sin((c===me?gait:c===lib?libGait:t*10)+c.phase);c.b.position.y=c.walk*Math.abs(sw)*.07+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
+ all.forEach(c=>{const ph=(c===me?gait:c===lib?libGait:walkerGait)+c.phase,sw=reduce?0:Math.sin(ph);c.b.position.y=(reduce?0:stepLegs(c,ph,c===me?meV:c===lib?libV:walkerV))+(reduce?0:Math.sin(t*1.6+c.phase)*.015);
   if(!(c===me&&hbook.visible)&&!(c===lib&&fetch_.st==='pick')){c.aL.rotation.x=c.walk*sw*.6;c.aR.rotation.x=-c.walk*sw*.6}
   if(c===reader||c===guest){c.aL.rotation.x=-1.1;c.aR.rotation.x=-1.1}
   if(c.bubT>0){c.bubT-=dt;if(c.bubT<=0)c.bub.classList.remove('on')}});

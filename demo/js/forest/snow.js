@@ -10,7 +10,7 @@ const prM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.Cus
  fragmentShader:'varying float vA;varying vec2 vU;float e(vec2 c,vec2 r){return 1.-smoothstep(.62,1.,length((vU-c)/r));}void main(){float s=max(max(e(vec2(0.,.34),vec2(.9,.66)),e(vec2(0.,-.46),vec2(.76,.54))),e(vec2(0.,-.05),vec2(.7,.7)));float rim=smoothstep(.1,.9,s)*(1.-.25*smoothstep(-.4,.9,vU.y));gl_FragColor=vec4(mix(vec3(1.),vec3(.64,.71,.82),rim*vA),1.);}'});
 const prints=new T.InstancedMesh(prG,prM,PRN);prints.frustumCulled=false;prints.renderOrder=1;prints.visible=false;scene.add(prints);
 const prO=new T.Object3D(),onSnow=(x,z)=>season==='winter'&&!(Math.abs(x-GH.x)<6.35&&Math.abs(z-GH.z)<4.85)&&!bridgeY({x,z})&&Math.hypot((x-POND.x)/1.12,z-POND.z)>POND.r+.5&&dmin(sP,x,z)>2.1;
-const stamp=(c,side)=>{const a=c.g.rotation.y,x=c.g.position.x+Math.cos(a)*side*.17,z=c.g.position.z-Math.sin(a)*side*.17;if(!onSnow(x,z))return false;
+const stamp=(c,side)=>{const a=c.g.rotation.y,x=c.g.position.x+Math.cos(a)*side*.17+Math.sin(a)*.15,z=c.g.position.z-Math.sin(a)*side*.17+Math.cos(a)*.15;if(!onSnow(x,z))return false;
  const i=PR.i;PR.i=(i+1)%PRN;prO.position.set(x,.066+i*.00004,z);prO.rotation.set(0,a+PI+side*-.1,0);prO.updateMatrix();prints.setMatrixAt(i,prO.matrix);prints.instanceMatrix.needsUpdate=true;PR.a[i]=1;return true};
 // ---- 뽀드득 소리: 숲 소리가 켜져 있을 때, 내 발이 닿는 순간에만 작게
 // 직접 녹음한 소리로 바꾸려면 sounds/에 파일을 넣고 SNOW_REC에 이름을 적는다. 만드는 법은 demo/README.md에 있다
@@ -31,10 +31,10 @@ const crunch=side=>{const amp=side>0?1:SNOW_SOFT[1];if(!amp||!sndOn||!ac||docume
  s.buffer=rec?snRec:snB[k];s.playbackRate.value=.92+Math.random()*.16;g.gain.value=(rec?.3:.075)*amp*(.85+Math.random()*.3);s.connect(g);
  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=side*.15;g.connect(p).connect(ac.destination)}else g.connect(ac.destination);
  rec?s.start(0,k*SNOW_LEN,SNOW_LEN):s.start()}catch(e){}};
-// ---- 걷는 동작에 맞춰 왼발, 오른발. 걸음이 바닥에 닿는 때(sin이 0을 지날 때)에 자국을 남긴다
-const feet=new Map(),footStep=(c,ph)=>{const k=Math.floor(ph/PI),p=c.g.position;let f=feet.get(c);if(!f){feet.set(c,f={k,x:p.x,z:p.z});return}
+// ---- 걷는 동작에 맞춰 왼발, 오른발. 앞으로 뻗은 발이 바닥에 닿는 때(sin이 1이나 -1일 때)에 그 발 자리에 자국을 남긴다
+const feet=new Map(),footStep=(c,ph)=>{const k=Math.floor((ph-PI/2)/PI),p=c.g.position;let f=feet.get(c);if(!f){feet.set(c,f={k,x:p.x,z:p.z});return}
  if(k===f.k)return;f.k=k;const d=Math.hypot(p.x-f.x,p.z-f.z);if(d<.3)return;f.x=p.x;f.z=p.z;if(d>4)return;const side=k%2?1:-1;if(stamp(c,side)&&c===me)crunch(side)};
 const snowStep=(dt,t)=>{const w=season==='winter';if(!w){if(PR.n){PR.a.fill(0);prA.array.fill(0);prA.needsUpdate=true;PR.n=0;prints.visible=false}return}
- if(!landEl.classList.contains('on')){footStep(me,brW?brW.st*PI+.1:gait+me.phase);if(!reduce)footStep(walker,t*10+walker.phase);footStep(lib,libGait+lib.phase)}
+ if(!landEl.classList.contains('on')){footStep(me,gait+me.phase);if(!reduce)footStep(walker,walkerGait+walker.phase);footStep(lib,libGait+lib.phase)}
  const v=dt/(WN.snow>.4?16:30);let n=0;for(let i=0;i<PRN;i++){if(PR.a[i]<=0)continue;PR.a[i]=Math.max(0,PR.a[i]-v);prA.array[i]=Math.min(1,PR.a[i]*2.2);n++}
  if(n||PR.n)prA.needsUpdate=true;PR.n=n;prints.visible=n>0};
