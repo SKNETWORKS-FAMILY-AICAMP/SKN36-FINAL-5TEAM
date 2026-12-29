@@ -7,7 +7,9 @@ from typing import Annotated, Any, TypedDict
 
 from django.conf import settings
 
-pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="danbi")
+pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="danbi")  # 책과 구절 고르기 (CPU를 쓰는 일)
+# Claude의 답은 기다리기만 하므로 자리를 따로 넉넉히 둔다. 손님이 몰려도 고르기에 밀려 Claude를 못 부르는 일이 없다
+llm_pool = ThreadPoolExecutor(max_workers=100, thread_name_prefix="danbi-llm")
 
 
 class State(TypedDict, total=False):
