@@ -3,8 +3,8 @@
 let yaw=0,dist=8,target=null,drag=null,walk=null,cur=-1,breathing=0,auto=false;
 start();
 const visited=new Set(),saved=[];
-// 다녀온 쉼터: 지도의 빈 점이 채워지고 작은 잎이 돋는다. 숫자는 지도 아래에 늘 보인다
-const pt=document.getElementById('pt'),mapVisit=()=>{pt.textContent='다녀온 쉼터 '+visited.size+'/'+ST.length;document.querySelectorAll('.zp').forEach(g=>{const i=+g.dataset.z,on=visited.has(i);g.classList.toggle('been',on);if(g.hasAttribute('role'))g.setAttribute('aria-label',ZONES[i]+(on?', 다녀온 곳':', 아직 안 간 곳'))})};
+// 다녀온 쉼터: 지도의 빈 점이 채워지고 작은 잎이 돋는다. 목표처럼 보이지 않게 숫자는 세어 보이지 않는다
+const mapVisit=()=>{document.querySelectorAll('.zp').forEach(g=>{const i=+g.dataset.z,on=visited.has(i);g.classList.toggle('been',on);if(g.hasAttribute('role'))g.setAttribute('aria-label',ZONES[i]+(on?', 다녀온 곳':', 아직 안 간 곳'))})};
 const card=document.getElementById('card'),cn=document.getElementById('cn'),ct=document.getElementById('ct'),cq=document.getElementById('cq'),cb=document.getElementById('cb');
 // 쉼터에 오면 이름만 작게 보이고, 누르면 설명과 시가 펼쳐진다. 떠나면 다시 접힌다
 const cmore=document.getElementById('cmore');let cardI=-1;
@@ -32,7 +32,7 @@ const saveItem=it=>{if(saved.some(x=>x.k===it.k)||isSaved(it.q))return 'dup';if(
 // 쉼터에 3초 머무르면 다녀간 곳으로 채워진다. 누를 것은 없다
 let restI=-1,restT=0;const REST_S=3,landEl=document.getElementById('land');
 const keepVisit=()=>{try{localStorage.setItem('gy-visit7',JSON.stringify({d:today(),v:[...visited]}))}catch(e){}};
-const restStep=(dt,moving)=>{if(cur<0||moving||cur!==restI||visited.has(cur)||landEl.classList.contains('on')){restI=cur;restT=0;return}restT+=dt;if(restT<REST_S)return;markVisit(cur);keepVisit();if(visited.size===ST.length)doneChime()};
+const restStep=(dt,moving)=>{if(cur<0||moving||cur!==restI||visited.has(cur)||landEl.classList.contains('on')){restI=cur;restT=0;return}restT+=dt;if(restT<REST_S)return;markVisit(cur);keepVisit()};
 try{const v=JSON.parse(localStorage.getItem('gy-visit7')||'{}');if(v.d===today()&&Array.isArray(v.v))v.v.forEach(i=>{if(Number.isInteger(i)&&ST[i])markVisit(i)})}catch(e){}
 mapVisit();
 try{localStorage.removeItem('gy-saved');const v=JSON.parse(localStorage.getItem('gy-saved2')||'{}');if(v.d===today()&&Array.isArray(v.items))v.items.slice(0,SAVE_MAX).forEach(x=>{if(x&&typeof x.k==='string'&&x.k.startsWith('b:')&&typeof x.q==='string'&&!saved.some(y=>y.k===x.k))saved.push({k:x.k,t:String(x.t||''),q:x.q,r:x.r&&typeof x.r==='object'?x.r:null})});renderSaved();keep()}catch(e){}

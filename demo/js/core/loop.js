@@ -4,9 +4,6 @@ setTimeout(()=>document.getElementById('hint').style.opacity=0,8000);
 const clock=new T.Clock(),tmp=new T.Vector3(),fwd=new T.Vector3(),rgt=new T.Vector3(),mv=new T.Vector3();
 const bridgeY=p=>{const dx=p.x-br.c.x,dz=p.z-br.c.z,ca=Math.cos(-br.a),sa=Math.sin(-br.a);const lx=dx*ca+dz*sa,lz=-dx*sa+dz*ca;if(Math.abs(lx)<1.3&&Math.abs(lz)<3.6)return .28+(1-(lz/3.6)**2)*.75;return 0};
 const place=(c,y)=>{tmp.copy(c.g.position);tmp.y+=y;tmp.project(camera);if(tmp.z>1||tmp.z<-1)return null;return [(tmp.x+1)/2*innerWidth,(1-tmp.y)/2*innerHeight]};
-const doneChime=()=>{if(!ac||!sndOn)return;const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
- [1046.5,1318.5,1568,2093,1568,2093].forEach((f,k)=>{const t=t0+k*.16+(k>3?.12:0);[[1,1,2.4],[2,.06,.8]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.07,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})});
- setTimeout(()=>{try{out.disconnect()}catch(e){}},4000)};
 // 저절로 걷는 빠르기: 온실 안은 좁으니 더 천천히. 출발할 때 서서히 빨라지고 다 와서는 서서히 멈춘다
 const IN_V=2;let autoV=0,gait=0,walkerGait=0,walkerV=0,meV=4,yawV=0; // yawV: 화면이 저절로 도는 빠르기. 풍경이 휙 지나가지 않게 한 번에 도는 빠르기를 정해 둔다
 const autoSpeed=(left,dt)=>{let v=goal>=0?goalV:walk&&walk.v||4;if(inGHp(me.g.position))v=Math.min(v,IN_V);if(!route.length)v=Math.min(v,.7+left*1.6);autoV+=(v-autoV)*Math.min(1,dt*3.5);return autoV};
@@ -66,7 +63,7 @@ const frame=()=>{
   const hp=me.g.position,pc=SEAS[season].part;leaves.forEach(l=>{const d=l.userData,f=((t*d.sp*.12*pc.fall+d.o)%1);l.position.set(hp.x+d.x+Math.sin(t*pc.sway+d.o)*pc.amp,9-f*9,hp.z+d.z+Math.cos(t*.5+d.o)*pc.amp*.4);l.rotation.set(t*d.sp*pc.spin+d.o,t*.7*pc.spin,d.o);l.scale.setScalar(pc.size);l.visible=d.i<pc.n&&(pc.night||nightT<.6)});
   sparks.forEach(sp=>{const d=sp.userData;const uu=(d.u+t*.012)%1,p=stream.getPointAt(uu),tg=stream.getTangentAt(uu);sp.position.set(p.x-tg.z*d.off,.08,p.z+tg.x*d.off);sp.rotation.z=Math.atan2(tg.x,tg.z);sp.material.opacity=.6*(1-L.ice)});
   flies.forEach(f=>{const d=f.userData;f.position.set(d.x+Math.sin(t*.5+d.o)*1.2,1+Math.sin(t*.8+d.o)*.6,d.z+Math.cos(t*.4+d.o)*1.2);f.visible=nightT>.05})}
- nightT+=(night-nightT)*Math.min(1,dt*1.5);stepSeason(dt);applyTime(nightT);wxStep(dt,t);snowStep(dt,t);
+ nightT+=(night-nightT)*Math.min(1,dt*1.5);stepSeason(dt);applyTime(nightT);wxStep(dt,t);snowStep(dt,t);bellStep(dt,t,moving);
  const hp=me.g.position;stepView(dt,moving);
  sun.position.set(hp.x+18,30,hp.z+10);sun.target.position.set(hp.x,0,hp.z);
  renderer.render(scene,camera);
