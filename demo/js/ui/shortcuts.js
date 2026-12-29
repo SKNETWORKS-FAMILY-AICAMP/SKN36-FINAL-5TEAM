@@ -7,7 +7,7 @@
    if(reduce){after&&after();return}requestAnimationFrame(()=>{fade.classList.remove('on');after&&setTimeout(after,250)})};
   if(reduce){go();return}fade.classList.add('on');setTimeout(go,320)};
  G.jumpTo=jumpTo;
- G.toDanbi=()=>jumpTo(LIB_SPOT,'lib',openChat);
+ G.toDanbi=()=>jumpTo(LIB_SPOT,'lib',()=>{ringBell();openChat()});
  // 산책하는 걸음은 4. 어디든 20초 안에 닿게 하고(여유를 두고 19초), 사서에게는 15초쯤에 닿게 한다
  const STROLL=4;
  // 걸어가기: 산책로를 따라 저절로 걸어가고, 도착하면 after를 한다. 길이 정말 막혔을 때만 바로 옮긴다
