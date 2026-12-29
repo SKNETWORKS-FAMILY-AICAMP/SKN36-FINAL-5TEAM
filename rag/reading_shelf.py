@@ -8,6 +8,8 @@
   '인력거꾼', '별'처럼 낱말이 분명한 질문은 키워드 쪽이, 분위기 질문은 의미 쪽이 잡아 준다.
 - 각 청크 앞에 작품 제목·작가·줄거리·분위기(reading_shelf/_work_info.json)를 붙여 색인한다.
   청크 하나만 봐서는 어떤 작품인지 알기 어려운 문제를 줄인다.
+- 긴 청크는 벡터만 여러 조각(머리글까지 256토큰)으로 나눠 만든다. 모델이 읽는 길이를 넘는 뒷부분도 뜻으로 찾기 위해서다.
+  청크의 의미 점수는 조각 점수 중 가장 높은 값이다. 결과로 돌려주는 글, 청크 번호, 키워드 검색은 나누지 않는다.
 - 저장: Chroma (로컬 폴더에 저장, 다시 실행하면 그대로 씀). chunks.jsonl 이 바뀌면 자동으로 다시 만든다.
 - 저작권 구분: 청크마다 rights 가 있다. public_domain(만료 저작물) / author_consent(계약 작가 이용 허락 작품,
   동의를 받은 작품) / own(본인 작품). 작가 이용 허락 작품을 인용할 때는 작가 이름을 꼭 함께 보여 준다.
@@ -34,8 +36,11 @@ LOOKUP = "lookup"
 ROOT = pathlib.Path(__file__).resolve().parent.parent          # goyo-data/
 CHUNKS = ROOT / "reading_shelf" / "chunks.jsonl"
 WORK_INFO = ROOT / "reading_shelf" / "_work_info.json"   # 작품별 줄거리·분위기 (검색 보강용)
-INDEX_VERSION = "4"  # 색인 만드는 방식이 바뀌면 올린다 (자동 재색인)
+INDEX_VERSION = "5"  # 색인 만드는 방식이 바뀌면 올린다 (자동 재색인)
 RRF_K = 60
+PIECE_TOKENS = 256    # 벡터 하나에 담는 글의 최대 길이 (머리글 포함)
+PIECE_OVERLAP = 30    # 이웃한 조각끼리 겹치는 길이
+PIECE_MARK = "@@"     # 둘째 조각부터의 색인 번호: '청크 번호@@1'
 STORE = pathlib.Path(os.environ.get("GOYO_RAG_STORE", ROOT / "rag_store"))
 COLLECTION = "reading_shelf"
 DEFAULT_MODEL = os.environ.get("GOYO_EMBED_MODEL", "intfloat/multilingual-e5-small")
@@ -75,6 +80,7 @@ def sentence_transformer_embedder(model_name: str = DEFAULT_MODEL) -> Embedder:
         return model.encode(list(texts), normalize_embeddings=True,
                             batch_size=16, show_progress_bar=not is_query).tolist()
     embed.model_name = model_name
+    embed.count_tokens = lambda t: len(model.tokenizer(("passage: " if e5 else "") + t, truncation=False, verbose=False)["input_ids"])
     return embed
 
 
@@ -102,6 +108,60 @@ def doc_text(row: dict, info: dict) -> str:
     if row.get("_summary"):
         return head
     return f"{head}\n{row['search_text']}"
+
+
+def _units(body: str, budget: int, count: Callable[[str], int]) -> list:
+    """글을 문장·행 단위로 나눈다. 이어 붙이면 원래 글과 같다. 한 단위가 budget 보다 길면 띄어쓰기에서 나눈다."""
+    out = []
+    for u in re.findall(r".+?(?:[.!?。…]+[\"'”’」』)]*\s+|\n+|$)", body, flags=re.S):
+        if count(u) <= budget:
+            out.append(u)
+            continue
+        cur = ""
+        for w in re.findall(r"\s*\S+\s*", u):
+            if cur and count(cur + w) > budget:
+                out.append(cur)
+                cur = ""
+            cur += w
+        out.append(cur)
+    return out
+
+
+def split_text(row: dict, info: dict, count: Optional[Callable[[str], int]]) -> list:
+    """doc_text 를 PIECE_TOKENS 이하 조각으로 나눈다. 조각마다 머리글을 붙인다. 토큰을 셀 수 없으면 나누지 않는다."""
+    full = doc_text(row, info)
+    if count is None or row.get("_summary") or count(full) <= PIECE_TOKENS:
+        return [full]
+    head = doc_text(dict(row, _summary=True), info) + "\n"
+    empty = count("")  # 접두어와 문장 기호의 길이
+    units = _units(row["search_text"], max(20, PIECE_TOKENS - count(head)), lambda t: count(t) - empty)
+
+    def fits(i, j):
+        return count(head + "".join(units[i:j])) <= PIECE_TOKENS
+
+    out, i = [], 0
+    while True:
+        j = i + 1
+        while j < len(units) and fits(i, j + 1):
+            j += 1
+        out.append(head + "".join(units[i:j]))
+        if j >= len(units):
+            return out
+        start = j  # 다음 조각은 앞 조각 끝의 문장 몇 개부터 겹쳐 시작한다
+        while start - 1 > i and count("".join(units[start - 1:j])) - empty <= PIECE_OVERLAP and fits(start - 1, j + 1):
+            start -= 1
+        i = start
+
+
+class _Pooled:
+    """조각 벡터 묶음. `묶음 @ 질문` 은 청크마다 가장 높은 조각 점수를 돌려준다."""
+
+    def __init__(self, vectors: np.ndarray, starts: np.ndarray):
+        self.vectors, self.starts = vectors, starts  # starts: 청크마다 첫 조각이 있는 줄
+        self.shape, self.nbytes = (len(starts), vectors.shape[1]), vectors.nbytes
+
+    def __matmul__(self, q):
+        return np.maximum.reduceat(self.vectors @ q, self.starts)
 
 
 def index_rows(rows: list, info: dict) -> list:
@@ -184,13 +244,20 @@ class ReadingShelf:
         # 의미 검색은 색인 전체와 정확히 비교한다 (청크 1~2천 개라 빠름).
         # Chroma 의 근사 검색(HNSW)은 calm_ok 같은 조건을 걸면 가장 비슷한 청크를 놓칠 때가 있다.
         got = self.col.get(include=["embeddings"])
-        self._emb_ids = list(got["ids"])
-        self._emb = np.asarray(got["embeddings"], dtype=np.float32) if len(self._emb_ids) else np.zeros((0, 1))
+        at = {}  # 청크 번호 → 조각들이 있는 줄
+        for i, id_ in enumerate(got["ids"]):
+            at.setdefault(id_.split(PIECE_MARK)[0], []).append(i)
+        self._emb_ids = list(at)
+        self._emb = np.zeros((0, 1))
+        if at:
+            starts = np.cumsum([0] + [len(v) for v in at.values()])[:-1]
+            self._emb = _Pooled(np.asarray(got["embeddings"], dtype=np.float32)[[i for v in at.values() for i in v]], starts)
 
     # ---------- 색인 ----------
     def needs_rebuild(self) -> bool:
         meta = self.col.metadata or {}
         return (self.col.count() == 0
+                or meta.get("vectors") != self.col.count()  # 다 넣은 뒤에만 적는 수. 없거나 다르면 도중에 끊긴 색인이다
                 or meta.get("chunks_hash") != _file_hash(self.chunks_path, self.work_info_path)
                 or meta.get("model") != self.model_name)
 
@@ -200,23 +267,26 @@ class ReadingShelf:
         rows = index_rows(load_chunks(self.chunks_path), info)
         self.client.delete_collection(COLLECTION)
         self.col = self.client.create_collection(COLLECTION, metadata={
-            "hnsw:space": "cosine", "chunks_hash": _file_hash(self.chunks_path, self.work_info_path),
-            "model": self.model_name})
-        for i in range(0, len(rows), batch):
-            part = rows[i:i + batch]
+            "hnsw:space": "cosine", "model": self.model_name})
+        done = {"chunks_hash": _file_hash(self.chunks_path, self.work_info_path), "model": self.model_name}
+        count = getattr(self.embedder, "count_tokens", None)
+        pieces = [(r, n, text) for r in rows for n, text in enumerate(split_text(r, info, count))]
+        for i in range(0, len(pieces), batch):
+            part = pieces[i:i + batch]
             self.col.add(
-                ids=[r["id"] for r in part],
-                embeddings=self.embedder([doc_text(r, info) for r in part], False),
-                documents=[r["search_text"] for r in part],
+                ids=[f"{r['id']}{PIECE_MARK}{n}" if n else r["id"] for r, n, _ in part],
+                embeddings=self.embedder([text for _, _, text in part], False),
+                documents=["" if n else r["search_text"] for r, n, _ in part],  # 글과 원문은 첫 조각에만 둔다
                 metadatas=[{
                     "title": r["title"], "author": r["author"], "lang": r["lang"],
                     "category": r["category"], "source": r["source"],
                     "calm_ok": bool(r["calm_ok"]),
                     # Chroma 메타데이터는 목록을 못 담아서 '|' 로 잇는다
                     "content_warnings": "|".join(r["content_warnings"]),
-                    "text": r["text"],
+                    "text": "" if n else r["text"],
                     "rights": r["rights"],
-                } for r in part])
+                } for r, n, _ in part])
+        self.col.modify(metadata={**done, "vectors": len(pieces)})
         self._load_keyword_index()
         return sum(not r.get("_summary") for r in rows)
 
@@ -319,9 +389,8 @@ class ReadingShelf:
     def works(self, mode: str = LOOKUP) -> list:
         """색인에 들어 있는 작품 목록 [(제목, 작가, calm_ok)].
         소설집처럼 일부 장만 위로 추천에서 빠지는 작품은 calm_ok=True (추천 가능한 장이 있음) 로 한 번만 나온다."""
-        got = self.col.get(include=["metadatas"])
         out = {}
-        for m in got["metadatas"]:
+        for m in self.rows:
             key = (m["title"], m["author"])
             out[key] = out.get(key, False) or bool(m["calm_ok"])
         return sorted((t, a, ok) for (t, a), ok in out.items() if mode == LOOKUP or ok)
