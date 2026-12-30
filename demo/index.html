@@ -78,7 +78,7 @@
  <button class="go" id="mgo" disabled>걸어가기<small id="mgon"></small></button></div></section>
 <section class="gsheet" id="featsh" role="dialog" aria-labelledby="feath"><div class="sp"><button class="sx" aria-label="추천 책 닫기">✕</button><h3 id="feath">단비의 추천 5권</h3><div id="featls"></div></div></section>
 <section class="gsheet" id="booksh" role="dialog" aria-label="담은 구절을 펼친 책"><div class="sp"><button class="sx" aria-label="책 덮기">✕</button>
-  <div class="obk"><div class="obl"><div class="obc" id="ob-cover"></div><div class="obm"><b id="ob-t"></b><small id="ob-src"></small><small id="ob-by" hidden></small></div></div><div class="obr" id="ob-text" tabindex="0"></div></div>
+  <div class="obk"><div class="obl"><div class="obc" id="ob-cover"></div><div class="obm"><b id="ob-t"></b><small id="ob-src"></small><small id="ob-by" hidden></small><a id="ob-buy" hidden></a></div></div><div class="obr" id="ob-text" tabindex="0"></div></div>
   <div class="obn"><button type="button" id="ob-prev" aria-label="앞 장">‹</button><span id="ob-n" aria-live="polite"></span><button type="button" id="ob-next" aria-label="다음 장">›</button></div></div></section>
 <section class="gsheet" id="menush" aria-label="메뉴"><div class="sp"><div class="grab"></div><button class="sx" aria-label="메뉴 닫기">✕</button><div class="mg" id="mgrid"></div></div></section>
 <section id="guide" aria-label="숲길 안내"><div class="gc"><div class="art" id="gart"></div><p id="gtx"></p><div class="dots" id="gdots"><i></i><i></i><i></i></div>
@@ -96,7 +96,7 @@
 <section class="bcard" id="bcard" aria-live="polite" aria-label="단비가 고른 책">
   <div class="cov" id="bc-cover"><span id="bc-ct"></span></div>
   <div><small id="bc-shelf"></small><b id="bc-t"></b><p id="bc-why"></p><q id="bc-q"></q><small class="qby" id="bc-qby" hidden></small><button type="button" class="full" id="bc-warn" hidden>구절 펼쳐 보기</button><small class="src" id="bc-src"></small><small class="cvby" id="bc-cvby" hidden></small><button type="button" class="full" id="bc-full" aria-controls="bc-ft" aria-expanded="false" hidden>시 전문 보기</button><div class="ftxt" id="bc-ft" hidden></div><span class="dk" id="bc-dk"></span></div>
-  <div class="ft"><button id="bc-x">닫기</button><button id="bc-save">문장 담기</button><button class="go" id="bc-go">숲에서 이 책 찾기</button></div>
+  <div class="ft"><a id="bc-buy" hidden></a><button id="bc-x">닫기</button><button id="bc-save">문장 담기</button><button class="go" id="bc-go">숲에서 이 책 찾기</button></div>
 </section>
 <section class="pick" id="pick" aria-label="아바타 고르기"><div class="pk"><b>숲길을 함께 걸을 나를 골라 주세요</b><small>오른쪽 위 동그라미 버튼으로 언제든 바꿀 수 있어요</small><div class="pkr"><button data-k="f"><img src="models/avatar_f.png" alt="베레모를 쓴 여자 게스트"><span>여자 게스트</span></button><button data-k="m"><img src="models/avatar_m.png" alt="짧은 머리의 남자 게스트"><span>남자 게스트</span></button></div></div></section>
 <section class="donc" id="donc" role="dialog" aria-modal="true" aria-labelledby="donh"><div class="dk2">

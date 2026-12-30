@@ -12,10 +12,10 @@ const seekBook=r=>{if(r.api){bc._r=r;bc._i=r.sh;bc._dk=r.dk;bc._own=false}if(r.o
  const go=routeFor(st.trig,19,4);route=go?go.pts:[st.trig.clone()];goalV=go?go.v:8;target=route.shift();auto=true;walk=null;
  beacon.position.set(st.trig.x,20,st.trig.z);beacon.visible=true;
  say(me,'『'+r.book+'』 찾으러 가는 중',2400);
- hintEl.textContent='『'+r.book+'』은 '+st.n+'에 있어요';hintEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>hintEl.style.opacity=0,3200)};
+ hintEl.textContent=josa('『'+r.book+'』','은','는')+' '+st.n+'에 있어요';hintEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>hintEl.style.opacity=0,3200)};
 const found=()=>{const st=ST[goal];faceT=yawT!==null?yawT:yaw;goal=-1;route=[];beacon.visible=false;
  const r=bc._r;if(r&&!bc._own){showBook(r,bc._i,bc._dk);document.getElementById('bc-shelf').textContent=st.n+'에서 찾았어요';const ft=document.getElementById('bc-ft');if(ft.textContent)ft.hidden=false;document.getElementById('bc-go').hidden=true;say(me,'여기 있었네요',2400)}
  else{hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true);say(me,'여기 있었네요. '+st.q,5200,1)}};
 document.getElementById('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)});
-const qi=document.getElementById('q'),qn=document.getElementById('qn');const qCount=()=>{const n=[...qi.value].length;qn.textContent=n+'/100';qn.classList.toggle('full',n>=100)};qi.addEventListener('input',qCount);
+const qi=document.getElementById('q'),qn=document.getElementById('qn');const qCount=()=>{const n=[...qi.value].length;qn.textContent=n+'/100';qn.classList.toggle('full',n>=100)};qi.addEventListener('input',()=>{qCount();if(qi.value.trim())window.GY.comeToDanbi()});
 document.getElementById('ask').addEventListener('submit',e=>{e.preventDefault();send(qi.value);qi.value='';qCount()});

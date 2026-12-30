@@ -52,12 +52,12 @@ def run(s: State):
     """감정을 읽어 서가를 정한다. 모델이 실패하거나 자신이 없으면 단어 규칙으로 정한다."""
     t = time.perf_counter()
     text, crisis, flag, visit = s["text"], s["crisis"], s["flag"], s["visit"]
-    more, work = False, None
+    more, work, author = None, None, None
     if flag:
         feel = {"label": None, "confidence": 0.0, "shelf": rules.SLOW, "source": "guardrail", "ask_again": False}
-    elif not crisis and visit.get("shelf") in rules.SHELVES and rules.MORE.search(text) and not rules.keyword_shelf(text):
+    elif not crisis and visit.get("shelf") in rules.SHELVES and (rules.MORE.search(text) or rules.MORE_QUOTE.search(text)) and not rules.keyword_shelf(text):
         # "다른 책도 보여 주세요": 바로 앞의 서가와 감정을 이어 쓴다 (RF-2.4)
-        more = True
+        more = "quote" if rules.MORE_QUOTE.search(text) else "book"
         feel = {"label": visit.get("label"), "confidence": 0.0, "shelf": visit["shelf"], "source": "visit", "ask_again": False}
     elif not crisis and rules.OWNER_ASK.search(text):
         feel = {"label": None, "confidence": 0.0, "shelf": rules.OWNER, "source": "keyword", "ask_again": False}
@@ -66,10 +66,11 @@ def run(s: State):
         if not crisis:
             try:
                 work = quote.find_work(text)
+                author = None if work else quote.find_author(text)
             except Exception:
-                work = None
-            if work:
+                work = author = None
+            if work or author:
                 feel["ask_again"] = False
     query = "천천히 쉬어 가는 하루" if flag else rules.SHELVES[feel["shelf"]] if more else text
-    return {"feel": feel, "more": more, "work": work, "query": query,
+    return {"feel": feel, "more": more, "work": work, "author": author, "query": query,
             "trace": trace("emotion", t, label=feel["label"], confidence=feel["confidence"], source=feel["source"])}
