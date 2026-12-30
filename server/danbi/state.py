@@ -28,8 +28,9 @@ class State(TypedDict, total=False):
     flag: str | None
     # 감정 읽기가 채우는 칸
     feel: dict
-    more: bool
+    more: str | None  # "book" 다른 책, "quote" 다른 구절
     work: str | None
+    author: str | None
     query: str
     # 책, 음료, 구절이 채우는 칸
     books: list

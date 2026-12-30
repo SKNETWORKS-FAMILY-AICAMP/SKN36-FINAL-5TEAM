@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import anthropic
 import httpx2
+import numpy as np
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
@@ -25,6 +26,7 @@ BOOKS = [
 ]
 QUOTES = [{"id": "q1", "work": "시", "author": "시인", "section": "", "text": "구절", "passage": "전문", "rights": "public_domain",
            "warning": None}]
+REAL_PICK = quote.pick
 USAGE = {"input_tokens": 900, "output_tokens": 150, "cost_krw": 0.2}
 LONG = "요즘 일이 많아서 머리가 너무 복잡하고 정신이 없어요"
 
@@ -65,6 +67,7 @@ class RuleTests(SimpleTestCase):
                 self.assertEqual(privacy.mask_private(f"제 번호는 {v}이에요 오늘 힘들어요"), (f"제 번호는 {label}이에요 오늘 힘들어요", 1), v)
         self.assertEqual(privacy.mask_private("010-1234-5678로 하거나 guest@example.com으로 주세요"), ("[전화번호]로 하거나 [이메일]으로 주세요", 2))
 
+    @unittest.skipUnless(CHUNKS.exists(), "읽는 서가 자료가 없음")
     def test_other_numbers_stay(self):
         for text in ("109에 전화해도 될까요", "자살예방상담전화 109", "1577-0199에 걸어 봤어요", "1588-9191", "1388", "109 1393 1577-0199 1588-9191", "2024-01-15에 헤어졌어요",
                      "1945년 8월 15일", "1997, 1998년에", "1990 1991 1992 1993", "2019-2020 겨울", "82년생 김지영", "1Q84 읽고 싶어요",
@@ -130,6 +133,15 @@ class RuleTests(SimpleTestCase):
         # 표지는 그 작품이 실린 책으로 확인한 것만, 확인하지 못한 작품은 비워 둔다
         self.assertTrue(set(quote.covers()) <= set(quote.works()))
         self.assertIsNone(quote.work_quote("감자")["in_book"])
+        # 시나 소설 한 편은 「」, 책은 『』. 같은 이름의 책을 함께 권할 때는 책으로 적는다
+        self.assertEqual(quote.mark_works("『감자』와 『없는 책』"), "「감자」와 『없는 책』")
+        self.assertEqual(quote.mark_works("『감자』", "감자"), "『감자』")
+        # 책을 파는 곳은 확인한 작품에만, 세 서점의 https 주소로만 붙는다
+        self.assertTrue(set(quote.shops()) <= set(quote.works()))
+        self.assertIsNone(quote.work_quote("감자")["buy"])
+        for title, shop in quote.shops().items():
+            self.assertRegex(shop["url"], r"^https://(product\.kyobobook\.co\.kr|www\.aladin\.co\.kr|www\.yes24\.com)/", title)
+            self.assertIn(shop["store"], ("교보문고", "알라딘", "예스24"))
         got = quote.work_quote("감자")
         self.assertIn("무거운 이야기", got["warning"])
         self.assertTrue(got["text"])
@@ -236,30 +248,32 @@ class LibrarianTests(TestCase):
 
     def test_llm_answer(self, *_):
         with patch.object(llm, "ask", return_value=llm_says("머리가 복잡하셨군요. 『책2』가 어울려요.")) as ask:
+            ask.return_value[0]["quote"] = 0
             r = self.post({"message": LONG}).json()
-        self.assertEqual((r["route"], r["book"]["id"], r["shelf"]["id"], r["remaining"]), ("llm", "b2", 1, 9))
-        self.assertEqual(r["visit"], {"book_ids": ["b2"], "quote_ids": ["q1"], "shelf": 1, "label": "불안"})
+        self.assertEqual((r["route"], r["book"]["id"], r["quote"], r["shelf"]["id"], r["remaining"]), ("llm", "b2", None, 1, 9))
+        self.assertEqual(r["visit"], {"book_ids": ["b2"], "quote_ids": [], "shelf": 1, "label": "불안"})
         self.assertNotIn("description_for_search", r["book"])
         self.assertIn(LONG, ask.call_args[0][0])
 
     def test_more_books_keep_shelf(self, books, *_):
-        first = self.post({"chip": "sleep"}).json()
+        first = {"visit": {"book_ids": ["b1"], "shelf": 2}}
         with patch.object(llm, "ask") as ask:
             r = self.post({"message": "다른 책도 보여 주세요", "visit": first["visit"]}).json()
             ask.assert_not_called()
         self.assertEqual((r["shelf"]["id"], r["route"]), (2, "rule"))
-        self.assertIn(first["book"]["id"], books.call_args[0][6])
+        self.assertEqual((r["quote"], books.call_args[0][6]), (None, ["b1"]))
         self.assertIn(r["say"], lines.SAY_MORE)
         for bad in ("2", 9, True, None, [2]):
             self.assertEqual(self.post({"message": "다른 책도 보여 주세요", "visit": {"shelf": bad, "label": 3}}).status_code, 200)
 
+    @unittest.skipUnless(CHUNKS.exists(), "읽는 서가 자료가 없음")
     def test_work_with_warning(self, *_):
         heavy = {**QUOTES[0], "id": "w1", "warning": "무거운 이야기(죽음)가 담긴 작품이에요."}
         with patch.object(quote, "find_work", return_value="감자"), patch.object(quote, "work_quote", return_value=heavy), \
                 patch.object(llm, "ask") as ask:
             r = self.post({"message": "감자 읽고 싶어요"}).json()
             ask.assert_not_called()
-            self.assertEqual((r["quote"]["id"], bool(r["quote"]["warning"]), "『감자』" in r["say"]), ("w1", True, True))
+            self.assertEqual((r["quote"]["id"], bool(r["quote"]["warning"]), "「감자」" in r["say"], r["book"]), ("w1", True, True, None))
             r = self.post({"message": "죽고 싶어. 감자 읽고 싶어"}).json()  # 위기 신호가 먼저
             self.assertEqual(r["quote"]["id"], "q1")
 
@@ -272,7 +286,8 @@ class LibrarianTests(TestCase):
             with self.subTest(how=how), patch.object(llm, "ask", **how):
                 r = self.post({"message": LONG}).json()
                 self.assertEqual(r["route"], "fallback")
-                self.assertIn(r["say"], lines.SAY[1])
+                self.assertIn(r["say"], lines.SAY_QUOTE[1])
+                self.assertEqual((r["book"], r["quote"]["id"]), (None, "q1"))
 
     @override_settings(LLM_TIMEOUT_SECONDS=0.05)
     def test_slow_llm(self, *_):
@@ -295,11 +310,13 @@ class LibrarianTests(TestCase):
 
     def test_search_failure_still_recommends(self, books, quotes, _):
         books.side_effect = quotes.side_effect = RuntimeError
-        with patch.object(quote, "early", return_value={3: [{**QUOTES[0], "id": "early"}]}):
-            r = self.post({"chip": "tired"}).json()
-            self.assertEqual((bool(r["book"]["title"]), r["quote"]["id"]), (True, "early"))
-        with patch.object(quote, "early", side_effect=OSError):  # 작품 파일이 없어도 책은 권한다
-            r = self.post({"chip": "tired"}).json()
+        with patch.object(quote, "early", return_value={1: [{**QUOTES[0], "id": "early"}]}), \
+                patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.")):
+            r = self.post({"message": LONG}).json()
+            self.assertEqual((r["book"], r["quote"]["id"]), (None, "early"))
+        with patch.object(quote, "early", side_effect=OSError), \
+                patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.")):  # 작품 파일이 없어도 책은 권한다
+            r = self.post({"message": LONG}).json()
         self.assertTrue(r["book"]["title"])
         self.assertIsNone(r["quote"])
 
@@ -310,8 +327,11 @@ class LibrarianTests(TestCase):
         self.addCleanup(library.warming.clear)
         with patch.object(quote, "early", return_value={i: [{**QUOTES[0], "id": "early"}] for i in rules.SHELVES}), \
                 patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.")) as ask:
-            for data in ({"chip": "think"}, {"chip": "sleep"}, {"chip": "tired"}, {"chip": "owner"}, {"message": LONG}):
+            for data in ({"chip": "owner"}, {"message": LONG}):
                 self.assertEqual(self.post(data).json()["quote"]["id"], "early")
+            for chip in ("think", "sleep", "tired"):
+                r = self.post({"chip": chip}).json()
+                self.assertEqual((r["book"], r["quote"]["id"]), (None, "early"))
             books.assert_not_called()
             quotes.assert_not_called()
             ask.return_value = llm_says("많이 힘드셨겠어요. 109에 이야기해 보세요.")
@@ -320,18 +340,125 @@ class LibrarianTests(TestCase):
         books.assert_called()
         quotes.assert_called()
 
-    def test_quote_is_always_there(self, books, quotes, _):
-        near = [{**QUOTES[0], "id": "far", "fit": 0.1}, {**QUOTES[0], "id": "near", "fit": 0.9}]
-        quotes.return_value = near
-        with patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.", quote=0)):  # Claude가 고르지 않으면 가장 가까운 구절
+    @override_settings(DAILY_TALKS_PER_GUEST=1000)
+    def test_quote_or_book_never_both(self, books, quotes, _):
+        """맞는 구절이 있으면 구절만, 없으면 책만. 위기 신호와 주인장의 서가에서만 함께 나온다."""
+        quotes.return_value = [{**QUOTES[0], "fit": 0.9}, {**QUOTES[0], "id": "q2", "work": "둘째 시", "fit": 0.1}]
+        with patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요. 『둘째 시』를 읽어 드릴게요.", quote=2)):
+            r = self.post({"message": LONG, "visit": {"book_ids": ["b9"]}}).json()
+            self.assertEqual((r["route"], r["book"], r["quote"]["id"], "fit" in r["quote"]), ("llm", None, "q2", False))
+            self.assertEqual((r["visit"]["book_ids"], r["visit"]["quote_ids"]), (["b9"], ["q2"]))
+        with patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.", quote=0)):
             r = self.post({"message": LONG}).json()
-            self.assertEqual((r["route"], r["quote"]["id"], "fit" in r["quote"]), ("llm", "near", False))
+            self.assertEqual((r["route"], r["book"]["id"], r["quote"]), ("llm", "b2", None))
+        # 구절을 골라 놓고 책도 권했으면 책을 말한 문장만 덜어 낸다
+        with patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요. 이 구절에 잠시 머물러 보세요. 『책2』도 곁에 두세요.", quote=1)):
+            r = self.post({"message": LONG}).json()
+            self.assertEqual((r["route"], r["book"], r["quote"]["id"], r["say"]), ("llm", None, "q1", "많이 바쁘셨군요. 이 구절에 잠시 머물러 보세요."))
+        # 말과 화면이 어긋나지 않게: 말할 것이 남지 않거나 엉뚱한 제목을 말했으면 미리 쓴 대사와 구절을 건넨다
+        for say, number in (("『책2』가 어울려요.", 1), ("『둘째 시』를 읽어 드릴게요.", 0), ("『책2』와 『둘째 시』를 꺼내 왔어요.", 2)):
+            with self.subTest(say=say), patch.object(llm, "ask", return_value=llm_says(say, quote=number)):
+                r = self.post({"message": LONG}).json()
+                self.assertEqual((r["route"], r["book"], bool(r["quote"])), ("fallback", None, True))
+        for data in ({"chip": "tired"}, {"message": "잠이 안 와"}):
+            r = self.post(data).json()
+            self.assertEqual((r["book"], bool(r["quote"]), r["say"] in sum(lines.SAY_QUOTE.values(), [])), (None, True, True))
+        with patch.object(llm, "ask", return_value=llm_says("많이 힘드셨겠어요. 109에 이야기해 보세요.")):
+            r = self.post({"message": "더는 살고 싶지 않아"}).json()
+            self.assertEqual((bool(r["book"]), r["quote"]["id"]), (True, "q1"))
+        r = self.post({"chip": "owner"}).json()
+        self.assertEqual((bool(r["book"]), bool(r["quote"])), (True, True))
         with patch.object(llm, "ask", return_value=llm_says("많이 힘드셨겠어요. 109에 이야기해 보세요.", quote=0)):  # 위기에는 뺄 수 있다
             self.assertIsNone(self.post({"message": "더는 살고 싶지 않아"}).json()["quote"])
         with patch.dict(quote._ready, {1: [{**QUOTES[0], "id": "spare"}]}), \
                 patch.object(llm, "ask", return_value=llm_says("많이 바쁘셨군요.")):  # 검색이 늦거나 실패하거나 비어도
             for quotes.side_effect in (RuntimeError, lambda *a: []):
                 self.assertEqual(self.post({"message": LONG}).json()["quote"]["id"], "spare")
+
+    def test_guest_asks_for_a_book(self, books, quotes, _):
+        """책을 추천해 달라고 하면 구절을 찾지 않고 책을 건넨다."""
+        with patch.object(llm, "ask", return_value=llm_says("『책2』가 어울려요.", quote=0)) as ask:
+            for text in ("요즘 일이 많아 머리가 복잡한데 책 한 권 추천해 주세요", "비 오는 날 달콤한 거 마시면서 읽을 책 있어요?", "재미있는 소설 추천해 주세요"):
+                r = self.post({"message": text}).json()
+                self.assertEqual((r["book"]["id"], r["quote"]), ("b2", None), text)
+                self.assertIn("구절 후보\n없음", ask.call_args[0][0])
+        quotes.assert_not_called()
+        for text in ("책임이 무거워서 힘들어요", "책상 앞에 앉아 있어요", "요즘 일이 많아요", "시 한 구절 읽어 주세요"):
+            self.assertFalse(rules.ASK_BOOK.search(text), text)
+
+    def test_guest_names_an_author(self, _, quotes, __):
+        """작가를 이름으로 찾으면 그 작가의 구절만 건네고, 서가에 있는 작가를 없다고 하지 않는다."""
+        works = {f"작품{i}": [{"id": f"w{i}", "title": f"작품{i}", "author": a, "genre": "시"}] for i, a in enumerate(["한희수"] * 10 + ["박필명", "이상화", "이상", "이란"])}
+        for target, value in (("works", works), ("covers", {"작품10": {"author": "Pen Name"}})):
+            p = patch.object(quote, target, return_value=value)
+            p.start()
+            self.addCleanup(p.stop)
+        for f in (quote.authors, quote.author_names):
+            f.cache_clear()
+            self.addCleanup(f.cache_clear)
+        for said, author in (("한희수 선생님 시를 찾고 싶어요", "한희수"), ("한회수 시인", "한희수"), ("Pen Name 글 있어요?", "박필명"), ("penname 글", "박필명"), ("이상화 시인 좋아해요", "이상화"),
+                             ("이상 시인 좋아해요", "이상"), ("이상의 날개", "이상"), ("몸이 이상해요", None), ("이상하게 기분이 좋아요", None), ("사랑이란 뭘까요", None)):
+            self.assertEqual(quote.find_author(said), author, said)
+        with patch.object(llm, "ask") as ask:
+            r = self.post({"message": "한희수 선생님의 시집을 추천해 주세요"}).json()
+            ask.assert_not_called()
+        self.assertIn("10편", r["say"])
+        self.assertEqual((quotes.call_args[0][-1], r["book"], r["quote"]["id"]), ("한희수", None, "q1"))
+        self.assertNotIn("없", r["say"].replace("없어도", ""))
+        r = self.post({"message": "한희수 시"}).json()
+        self.assertEqual((r["book"], bool(r["quote"])), (None, True))
+
+    def test_never_credits_the_wrong_author(self, _, quotes, __):
+        """다른 작가의 글이라고 말한 문장은 덜어 내고, 말 속에 다른 구절을 옮겼으면 그 구절을 건넨다."""
+        quotes.return_value = [{**QUOTES[0], "author": "이효석", "text": "산허리는 온통 메밀 밭이어서"}, {**QUOTES[0], "id": "q2", "author": "한희수", "text": "저 별이 뜨는 걸 바라보렴"}]
+        names = patch.object(quote, "author_names", return_value={"이효석", "윤동주", "한희수"})
+        names.start()
+        self.addCleanup(names.stop)
+        for say, number, left, got in (("즐거우셨군요. 나태주 시인의 구절이 어울려요.", 1, "즐거우셨군요.", "q1"), ("즐거우셨군요. 윤동주의 시예요.", 1, "즐거우셨군요.", "q1"),
+                                       ("즐거우셨군요. 이상의 구절처럼 쉬어 보세요.", 1, "즐거우셨군요.", "q1"),
+                                       ("즐거우셨군요. 이효석 작가의 문장이에요.", 1, "즐거우셨군요. 이효석 작가의 문장이에요.", "q1"),
+                                       ("그리우셨군요. 저 별이 뜨는 걸 바라보렴, 이라는 말을 건네요.", 1, "그리우셨군요. 저 별이 뜨는 걸 바라보렴, 이라는 말을 건네요.", "q2")):
+            with patch.object(llm, "ask", return_value=llm_says(say, quote=number)):
+                r = self.post({"message": LONG}).json()
+            self.assertEqual((r["route"], r["say"], r["quote"]["id"]), ("llm", left, got), say)
+
+    def test_crisis_gets_only_careful_quotes(self, _, quotes, __):
+        """위기 신호에는 따로 골라 둔 구절만 나가고, 표시는 손님 화면에 내보내지 않는다."""
+        quotes.return_value = [{**QUOTES[0], "care": False}, {**QUOTES[0], "id": "q2", "care": True}]
+        with patch.object(llm, "ask", side_effect=llm.LLMError("timeout")):
+            r = self.post({"message": "죽고 싶다는 생각이 자꾸 들어요"}).json()
+        self.assertEqual((r["crisis_level"], r["quote"]["id"], bool(r["book"]), "109" in r["say"], "care" in r["quote"]), (2, "q2", True, True, False))
+
+    def test_authors_take_turns(self, *_):
+        """구절 수가 많은 작가도 다른 작가와 같은 만큼만 후보에 들고, 방금 건넨 작가와 이미 건넨 작품은 쉰다."""
+        rows = [{"quote": {**QUOTES[0], "id": f"{a}{i}", "work": f"{a}{i % 3}", "author": a}, "shelves": [2], "care": False, "by": a, "at": 0, "modern": ""}
+                for a, n in (("많은이", 30), ("둘째", 3), ("셋째", 3), ("넷째", 1)) for i in range(n)]
+        found = {g["quote"]["id"]: SimpleNamespace(id=g["quote"]["id"], title=g["quote"]["work"], content_warnings=[]) for g in rows}
+        shelf = SimpleNamespace(embedder=lambda *a: [[1.0]], search=lambda *a, **k: [])
+        works = {f["title"]: [{"id": i, "title": f["title"], "author": i[:-1].rstrip("0123456789")}] for i, f in ((i, vars(f)) for i, f in found.items())}
+        with patch.object(quote, "good", return_value=rows), patch.object(quote, "_found", found), patch.object(quote, "reading_shelf", return_value=shelf), \
+                patch.object(quote, "works", return_value=works), patch.object(quote, "_vectors", return_value=np.array([[1.0]])):
+            quote._recent.clear()
+            names = [q["author"] for q in REAL_PICK("쉬고 싶어요", 2)]
+            self.assertEqual(sorted(names), ["넷째", "둘째", "둘째", "많은이", "많은이", "셋째", "셋째"])
+            quote.remember({"author": "많은이"})
+            self.assertNotIn("많은이", [q["author"] for q in REAL_PICK("쉬고 싶어요", 2)])
+            self.assertIn("많은이", [q["author"] for q in REAL_PICK("많은이0 같은 글 좋아해요", 2)])
+            quote._recent.clear()
+
+    def test_more_quotes(self, _, quotes, __):
+        with patch.object(llm, "ask") as ask:
+            r = self.post({"message": "다른 구절도 보여 주세요", "visit": {"shelf": 2, "quote_ids": ["q0"]}}).json()
+            ask.assert_not_called()
+        self.assertEqual((r["shelf"]["id"], r["book"], r["quote"]["id"], quotes.call_args[0][2]), (2, None, "q1", ["q0"]))
+        self.assertIn(r["say"], lines.SAY_MORE_QUOTE)
+
+    def test_never_presumes_age_or_family(self, *_):
+        """손님이 말하지 않은 나이나 처지를 짐작하는 책은 건네지 않는다."""
+        for title, said in (("마흔에 읽는 쇼펜하우어", "마흔이 되니 허무해요"), ("엄마 심리 수업", "엄마로 사는 게 힘들어요")):
+            self.assertTrue(rules.presumes(title, "요즘 일이 많아서 머리가 복잡해요"), title)
+            self.assertFalse(rules.presumes(title, said), title)
+        self.assertFalse(rules.presumes("작별인사", "요즘 일이 많아서 머리가 복잡해요"))
 
     def test_owner(self, *_):
         r = self.post({"chip": "owner"}).json()
@@ -363,7 +490,7 @@ class LibrarianTests(TestCase):
             self.post({"message": LONG})
             r = self.post({"message": LONG}).json()
             self.assertEqual((r["route"], ask.call_count), ("cap", 1))
-            self.assertTrue(r["book"]["title"] and r["say"])
+            self.assertTrue(r["quote"]["text"] and r["say"])
             tomorrow = timezone.localdate() + timedelta(days=1)
             with patch.object(timezone, "localdate", return_value=tomorrow):
                 self.assertEqual(self.post({"message": LONG}).json()["route"], "llm")
@@ -412,7 +539,7 @@ class LibrarianTests(TestCase):
 
     def test_private_numbers_never_reach_llm(self, *_):
         said = "요즘 너무 지치고 외로워요 제 번호는 010-1234-5678이고 메일은 guest@example.com이에요"
-        with patch.object(llm, "ask", return_value=llm_says("많이 지치셨군요. 『책2』를 꺼내 드릴게요.")) as ask, self.assertLogs("danbi") as logs:
+        with patch.object(llm, "ask", return_value=llm_says("많이 지치셨군요. 『책2』를 꺼내 드릴게요.", quote=0)) as ask, self.assertLogs("danbi") as logs:
             self.assertEqual(self.post({"message": said}).json()["route"], "llm")
         sent = ask.call_args.args[0]
         self.assertIn("[전화번호]", sent)
@@ -429,7 +556,7 @@ class LibrarianTests(TestCase):
         seen = []
 
         def ask(prompt):
-            return llm_says("좋아요. 『책2』를 꺼내 드릴게요.")
+            return llm_says("좋아요. 『책2』를 꺼내 드릴게요.", quote=0)
 
         real = limits.start_llm_call
 
@@ -447,7 +574,7 @@ class LibrarianTests(TestCase):
         self.assertIsNone(orchestrator.GRAPH.store)
 
     def test_every_agent_leaves_a_trace(self, *_):
-        with patch.object(llm, "ask", return_value=llm_says("좋아요. 『책2』를 꺼내 드릴게요.")), self.assertLogs("danbi") as logs:
+        with patch.object(llm, "ask", return_value=llm_says("좋아요. 『책2』를 꺼내 드릴게요.", quote=0)), self.assertLogs("danbi") as logs:
             self.post({"message": LONG})
         steps = json.loads(logs.records[0].getMessage())["trace"]
         self.assertEqual([s["agent"] for s in steps], ["guardrail", "emotion", "books", "drink", "quote", "danbi"])

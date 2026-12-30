@@ -11,9 +11,16 @@ SAY_MORE = [
     "서가를 조금 더 살펴봤어요. 이 책도 지금 마음 곁에 두기 좋아요.",
     "한 권 더 골라 왔어요. 마음에 드는 쪽부터 펼쳐 보셔도 좋아요.",
 ]
-SAY_FOUND = "찾으시던 『{}』, 읽는 서가에 있어요. 한 대목과 함께 곁에 둘 책도 골라 왔어요."
+SAY_MORE_QUOTE = [
+    "그럼 다른 구절도 하나 들려 드릴게요. 천천히 읽어 보세요.",
+    "숲길 작품에서 한 구절 더 골라 왔어요. 이번에는 어떠세요?",
+    "한 구절 더 꺼내 왔어요. 마음에 드는 문장은 담아 가셔도 좋아요.",
+]
+SAY_AUTHOR = "{} 작가님의 글을 찾으셨군요. 읽는 서가에 {}편이 있어요. 그 가운데 『{}』의 한 대목을 꺼내 왔어요. 천천히 읽어 보세요."
+SAY_FOUND = "찾으시던 『{}』, 읽는 서가에 있어요. 한 대목을 꺼내 왔어요. 천천히 읽어 보세요."
 LIMIT_SAY = "오늘은 충분히 이야기 나눴어요. 내일 또 들러 주세요. 그동안 숲길을 천천히 걸어 봐요."
 ASK_AGAIN = "오늘 마음을 한마디로 더 들려주면 꼭 맞게 고를 수 있어요. 우선 천천히 걷기 좋은 책을 골라 왔어요."
+ASK_AGAIN_QUOTE = "오늘 마음을 한마디로 더 들려주면 꼭 맞게 고를 수 있어요. 우선 천천히 머물 구절을 하나 골라 왔어요."
 
 SAY = {
     CLEAR: [
@@ -41,6 +48,29 @@ SAY = {
         "주인장의 책이 궁금하셨군요. 이란 작가님의 소설 한 대목을 건네 드릴게요.",
     ],
 }
+# 구절을 건넬 때의 대사
+SAY_QUOTE = {
+    CLEAR: [
+        "생각이 많은 날엔 답을 서두르지 않아도 괜찮아요. 천천히 머물 한 구절을 골라 왔어요.",
+        "머릿속이 북적이는 날이네요. 잠시 이 구절에 눈길을 두고 숨을 골라 보세요.",
+        "마음이 엉킨 날엔 한 줄이면 충분할 때도 있어요. 이 구절을 곁에 놓아 드릴게요.",
+    ],
+    SLEEP: [
+        "잠이 오지 않는 밤엔 작은 불빛 같은 문장이 좋겠어요. 한 구절 읽어 드릴게요.",
+        "밤이 길게 느껴지는 날이네요. 곁에 가만히 있어 줄 구절을 꺼내 왔어요.",
+        "고요한 밤에 깨어 있는 마음 곁에 이 구절을 놓아 드릴게요.",
+    ],
+    TIRED: [
+        "오늘도 애 많이 쓰셨어요. 큰 나무 그늘에서 쉬듯 읽을 한 구절이에요.",
+        "지친 날엔 아무것도 하지 않아도 괜찮아요. 기대어 쉴 구절을 꺼내 왔어요.",
+        "마음이 무거운 날이네요. 천천히 숨을 고르며 읽을 구절을 골랐어요.",
+    ],
+    SLOW: [
+        "천천히 걷기 좋은 날이네요. 지금 마음에 어울리는 구절을 골라 왔어요.",
+        "걸음을 늦추면 보이는 것들이 있어요. 숲길에서 한 구절 데려왔어요.",
+        "느긋하게 머물다 가세요. 오래 간직하고 싶은 구절을 꺼내 왔어요.",
+    ],
+}
 SAY_WORN = "많이 지치셨나 봐요. 잠시 내려놓고 쉬어 가요. 곁에 둘 책을 한 권 꺼내 왔어요."
 SAY_MAYBE = "많이 힘드신가요? 마음이 버거우면 자살예방상담전화 109에서 언제든 이야기를 들어 줘요. 곁에 둘 책도 한 권 꺼내 왔어요."
 SAY_HARM = "오늘 마음이 많이 무거우셨겠어요. " + CARE109 + " 그동안 이 책이 곁에 있어 줄 거예요."
@@ -54,7 +84,7 @@ WHY = {
 WEATHER_SAY = {"rain": "빗소리 들으며 읽기 좋은 책이에요.", "snow": "눈 내리는 날 천천히 읽기 좋아요."}
 
 
-def template_say(shelf, crisis, turn, ask_again=False, flag=None, maybe=False):
+def template_say(shelf, crisis, turn, ask_again=False, flag=None, maybe=False, quote_only=False):
     if crisis == 2:
         return SAY_HARM
     if maybe:  # Claude에 연결되지 않았을 때의 애매한 말
@@ -64,5 +94,7 @@ def template_say(shelf, crisis, turn, ask_again=False, flag=None, maybe=False):
     if crisis == 1:
         return SAY_WORN
     if ask_again:
-        return ASK_AGAIN
+        return ASK_AGAIN_QUOTE if quote_only else ASK_AGAIN
+    if quote_only:
+        return SAY_QUOTE[shelf][turn % len(SAY_QUOTE[shelf])]
     return SAY[shelf][turn % len(SAY[shelf])]

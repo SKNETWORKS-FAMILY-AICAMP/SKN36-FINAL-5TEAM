@@ -76,7 +76,8 @@ class CareAnswerTests(TestCase):
                     with self.subTest(text=text):
                         r = self.post(text)
                         self.assertEqual((r["crisis_level"], r["say"].count("109")), (level, n))
-                        self.assertTrue(r["book"]["title"])  # 어느 경우에도 책은 건넨다
+                        self.assertTrue(r["book"] or r["quote"])  # 어느 경우에도 책이나 구절은 건넨다
+                self.assertTrue(r["book"] or not r["crisis_level"])  # 마음이 무거운 말에는 늘 책을 함께 놓는다
             self.assertEqual(self.post("뛰어내리고 싶어")["say"], lines.SAY_MAYBE)
 
     def test_claude_decides_unsure_words(self, *_):

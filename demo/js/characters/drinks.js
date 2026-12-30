@@ -62,8 +62,10 @@ const foam=(par,c)=>{const f=add(new T.CylinderGeometry(.088,.088,.012,16),M(c||
 Object.values(tops).flat().forEach(g=>g.visible=false);
 let served=null,yawT=null;
 const VES={'숲 향 녹차':tea,'구운 사과 시나몬티':tea,'유자 홍차':tea,'따뜻한 유자차':tea,'생강 대추차':bowl,'팥빙수':bing};
+// 받침이 있으면 앞의 조사, 없으면 뒤의 조사
+const josa=(w,a,b)=>{const c=(w.replace(/[^가-힣]+$/,'')||w).slice(-1).charCodeAt(0)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
 const serve=name=>{const d=DRINK[name]||[0xf1d79a];liqM.color.setHex(d[0]);const vs=VES[name]||(d[1]?ice:mug);[mug,ice,tea,bowl,bing].forEach(v=>v.visible=v===vs);steam.forEach(m=>m.visible=!d[1]);Object.entries(tops).forEach(([k,gs])=>gs.forEach(g=>g.visible=k===name));served=name;cup.visible=!hbook.visible;
  if(hbook.visible){hbook.visible=false;bkB.setAttribute('aria-pressed',false);cup.visible=true}
  if(!SHOT.on&&inGHp(me.g.position)){yawT=me.g.rotation.y+.55;dist=5.5}say(lib,name+' 나왔어요. '+(d[1]?'시원할 때 드세요':'따뜻할 때 천천히 드세요'),3200);setTimeout(()=>say(me,'고마워요, 잘 마실게요',2200),1600);
  if(sndOn&&ac){tone(1568,0,.6,.04);setTimeout(()=>tone(2093,0,.8,.03),120)}
- const w=document.createElement('div');w.className='l';w.textContent='『'+name+'』이 나왔어요. 들고 숲길을 걸어도 좋아요.';const end=log.scrollHeight-log.scrollTop-log.clientHeight<4;log.appendChild(w);if(end)log.scrollTop=log.scrollHeight};
+ const w=document.createElement('div');w.className='l';w.textContent=josa(name,'이','가')+' 나왔어요. 들고 숲길을 걸어도 좋아요.';const end=log.scrollHeight-log.scrollTop-log.clientHeight<4;log.appendChild(w);if(end)log.scrollTop=log.scrollHeight};

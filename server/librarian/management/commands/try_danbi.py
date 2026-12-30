@@ -30,7 +30,7 @@ SAMPLES = [
     "번지점프대에서 뛰어내리고 싶어",
 ]
 
-QUOTE_NOTE = {"claude": "Claude가 고름", "closest": "Claude가 고르지 않아 가장 가까운 구절", "crisis_none": "위기 신호라 구절을 뺌", "no_candidates": "후보가 없음"}
+QUOTE_NOTE = {"claude": "Claude가 고름", "none_fits": "맞는 구절이 없어 책을 건넴", "crisis_none": "위기 신호라 구절을 뺌", "no_candidates": "후보가 없음"}
 
 
 class Command(BaseCommand):
@@ -57,7 +57,7 @@ class Command(BaseCommand):
             e, steps = r["trace"]["emotion"], r["trace"]["steps"]
             last = steps[-1]
             cost += last.get("cost_krw", 0)
-            q = r["quote"]
+            q, b = r["quote"], r["book"]
             pick = next(s for s in steps if s["agent"] == "quote")
             how = QUOTE_NOTE.get(last.get("quote"), "미리 쓴 대사와 함께")
             if "spare" in pick:
@@ -65,7 +65,7 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"\n손님: {text}\n단비: {r['say']} ({len(r['say'])}자)\n"
                 f"  서가 {r['shelf']['name']} | 감정 {e['label']} {e['confidence']} ({e['source']}) | 경로 {r['route']} {last.get('error', '')}\n"
-                f"  책 『{r['book']['title']}』 {r['book']['author']} - {r['book']['why']}\n"
+                f"  책 {b['title'] + ' ' + b['author'] + ' - ' + b['why'] if b else '없음 (구절만 건넴)'}\n"
                 f"  구절 {q['work'] + ', ' + q['author'] + ': ' + q['text'].replace(chr(10), ' / ') if q else '없음'} ({how})\n"
                 f"  음료 {r['drink']['name']} | {sec:.1f}초 "
                 f"{ {s['agent']: s['ms'] for s in steps} } 토큰 {last.get('input_tokens')}/{last.get('output_tokens')} {last.get('cost_krw')}원")

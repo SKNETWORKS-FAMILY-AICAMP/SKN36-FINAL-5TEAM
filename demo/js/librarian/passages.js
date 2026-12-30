@@ -41,7 +41,7 @@ const OWN_P=[
  {m:3,work:'아버지, 그리고',say:'좋은 날이네요. 그 기분에 꼭 맞는 주인장의 문장이 있어요.',q:'아무 날도 아닌 날이 특별해지면 기분이 좋지.',para:'아내는 아이처럼 웃으며 밥으로 그리고 다시 갈치조림으로 젓가락을 서서히 움직였다. 주말에 외식을 하자. 아내가 놀란 듯이 바라보았다. 가만히 무슨 특별한 기념일인지 헤아리는 듯했다. 아무 날도 아닌 날이 특별해지면 기분이 좋지. 기분이 좋으면 또 다른 무언가를 할 힘이 생기고. 그냥 행복하게 잘 살자는 뜻이야. 나는 없는 질문에 학생처럼 답했다. 마치 오래된 마음 속 앙금이 씻겨 나간 듯했다.'},
  {m:3,work:'1+1',say:'설레는 마음엔 끝과 시작이 이어지는 이 장면을 골라 왔어요.',q:'끝과 시작은 마치 뫼비우스의 띠처럼 이어져 있었다.',para:'A가 차에 몸을 싣자 F가 차에 올랐다. 차가 움직이기 시작했다. 노을이 물든 저녁이 빛나고 있었다. 끝과 시작은 마치 뫼비우스의 띠처럼 이어져 있었다. A는 언제까지 F가 자신의 곁에 머물지 알 수 없었다. 하지만 아주 잠시 지금 이 순간 속에 그대로 흘러가고 싶었다.'},
  {m:'d',work:'회전목마',say:'오늘 마음을 한마디로 더 들려주면 꼭 맞게 고를 수 있어요. 우선 천천히 풍경을 바라보는 문장을 골라 왔어요.',q:'천천히 원을 그리며 돌아가는 회전목마. 그 위에 앉아 바라보는 풍경은 새롭게 다가온다.',para:'천천히 원을 그리며 돌아가는 회전목마. 그 위에 앉아 바라보는 풍경은 새롭게 다가온다. 사물은 흔들리고 색은 뒤섞인다. 반짝이는 불빛과 함께. 그 시각적 변화의 흐름을 따라서 기억들이 두서없이 찾아든다.'}];
-CLASSICS.push(...OWN_P.map(o=>Object.assign({own:1,kind:'novel',author:'이란',book:'사랑에 관한 6가지 단상',coll:'사랑에 관한 6가지 단상',pub:'퍼플',year:2023,cover:OWN_COVER},o)));
+CLASSICS.push(...OWN_P.map(o=>Object.assign({own:1,kind:'novel',author:'이란',book:'사랑에 관한 6가지 단상',coll:'사랑에 관한 6가지 단상',pub:'퍼플',year:2023,cover:OWN_COVER,buy:OWN_BOOKS[0].buy},o)));
 // each mood takes turns: the house book first, then the classics on that shelf
 // rain or snow: the shelf still follows the mood, but a passage that holds rain or snow on that shelf comes out first (passage line counts more than the full text)
 const WXW={rain:/빗|우산|장마|소나기|비바람|비가 |비는 |비를 |비에 |비 오|비 내|궂은/,snow:/눈이 |눈송이|눈발|눈꽃|눈 내|함박눈|흰 눈|겨울|눈보라/};
