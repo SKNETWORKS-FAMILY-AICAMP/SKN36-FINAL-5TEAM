@@ -30,7 +30,7 @@ const frame=()=>{
  walker.g.position.set(wp.x+1,bridgeY(wp),wp.z);walker.g.rotation.y=Math.atan2(wt.x,wt.z)+(Math.cos(t*.025)<0?PI:0);
  stepLib(dt);drawFeat();
  {const od=Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z);if(ownSeen&&od>4.5&&!bc.classList.contains('on'))ownSeen=false}
- if(!ownSeen&&fetch_.st==='idle'&&!bc.classList.contains('on')&&Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z)<2.4){ownSeen=true;say(lib,'그 서가는 주인장 이란 작가님의 자리예요. 한 권 보여 드릴까요?',3600);setTimeout(()=>{if(fetch_.st==='idle'&&!bc.classList.contains('on'))ownIntro()},1600)}
+ if(!ownSeen&&fetch_.st==='idle'&&!bc.classList.contains('on')&&Math.hypot(me.g.position.x-OWN.pos.x,me.g.position.z-OWN.pos.z)<2.4){ownSeen=true;say(lib,'그 서가는 주인장 이란 작가님의 자리예요. 한 권 보여 드릴까요?',3600);setTimeout(()=>{if(fetch_.st==='idle'&&!walk&&!qi.value&&!bc.classList.contains('on'))ownIntro()},1600)}
  // stations
  let ni=-1,nd=1e9;ST.forEach((st,i)=>{const d=Math.hypot(me.g.position.x-st.trig.x,me.g.position.z-st.trig.z);if(d<nd){nd=d;ni=i}});
  const near=inGHp(me.g.position)?GI:nd<(ni===GI?6:4.5)?ni:-1;

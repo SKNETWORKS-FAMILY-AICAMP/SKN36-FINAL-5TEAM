@@ -17,6 +17,11 @@
   if(me.g.position.distanceTo(p)>9)say(me,ro(name)+' 걸어가는 중',2400)};
  // 사서에게 말 걸기: 온실까지 걸어가서 대화창을 연다
  G.walkToDanbi=()=>walkTo(LIB_SPOT,'lib','온실',openChat,1);
+ // 온실 안 다른 자리(탁자, 서가)에서 단비에게 말을 쓰기 시작하면 일어나 걸어간다. 대화창과 쓰던 글은 그대로 두고, 앞서 받은 카드만 접는다. 차는 들고 간다
+ G.comeToDanbi=()=>{if(!atDanbi()||walk||target||goal>=0||breathing>0||me.g.position.distanceTo(HOME)<3.4)return;const go=routeFor(LIB_SPOT,19,IN_V);if(!go)return;
+  if(bc.classList.contains('on')){bc.classList.remove('on');if(fetch_.st==='idle'){lbook.visible=false;litIdx=-1}}
+  if(hbook.visible){hbook.visible=false;bkB.setAttribute('aria-pressed',false);cup.visible=!!served}
+  route=go.pts;target=route.shift();auto=true;stuckN=0;walk={p:LIB_SPOT,v:IN_V,jump:()=>{route=[];target=null;walk=null;auto=false;meetDanbi()},done:()=>meetDanbi()}};
  // 지도에서 고른 곳: 풍경을 보며 걸어간다. 바로 옮기는 것은 첫 화면의 '온실에서 책 추천받기'뿐이다
  const toZone=G.toZone=i=>{if(i===GI){walkTo(LIB_SPOT,'lib','온실',openChat);return}const st=ST[i],tg=st.tg;walkTo(st.trig,Math.atan2(tg.x,tg.z),ZONES[i],()=>{hbook.visible=true;cup.visible=false;bkB.setAttribute('aria-pressed',true)})};
  const toShelf=k=>{const md=k===4?OWN:MOODS[k];const p=k===4?V(OWN.pos.x+1.5,OWN.pos.z):V(md.pos.x,md.pos.z+1.5);
